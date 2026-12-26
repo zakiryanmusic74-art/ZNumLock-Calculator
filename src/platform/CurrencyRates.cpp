@@ -121,7 +121,7 @@ static bool ExtractJsonRate(const std::string& json, const char* code, double& o
 }
 
 bool CurrencyRates::FetchOnline(std::wstring& outMessage) {
-    HINTERNET hSession = WinHttpOpen(L"ZNumLockCalc/3.3", WINHTTP_ACCESS_TYPE_DEFAULT_PROXY,
+    HINTERNET hSession = WinHttpOpen(L"ZNumLockCalc/1.0.0", WINHTTP_ACCESS_TYPE_DEFAULT_PROXY,
                                      WINHTTP_NO_PROXY_NAME, WINHTTP_NO_PROXY_BYPASS, 0);
     if (!hSession) {
         outMessage = L"Не удалось инициализировать WinHTTP.";

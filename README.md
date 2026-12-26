@@ -1,8 +1,22 @@
-# ZNumLock Calculator
+# ZNumLock Calculator `v1.0.0`
 
 > **Язык интерфейса / Language:** программа и документация **пока доступны только на русском языке** (currently available in Russian only).
 
 **ZNumLock Calculator** — современный портативный ремейк легендарного калькулятора **NumLock Calculator 3.3**, воссозданный на **C++20 / Win32 API** со статической линковкой (`/MT`). Не требует установки, прав администратора и дополнительных DLL — запускается на чистых Windows 7, 8, 10 и 11 (x64).
+
+---
+
+## Где скачать готовый `.exe`
+
+В списке файлов этого репозитория лежит **только исходный код**. Готовый исполняемый файл **`ZNumLockCalc.exe`** находится в разделе **Releases** (внутри портативного `.zip`-архива вместе с формулами и обложками):
+
+- **Прямая ссылка на скачивание:** [ZNumLock-Calculator-v1.0.0-Portable-x64.zip](https://github.com/zakiryanmusic74-art/ZNumLock-Calculator/releases/download/v1.0.0/ZNumLock-Calculator-v1.0.0-Portable-x64.zip)
+- **Страница последнего релиза:** [Releases → Latest (`v1.0.0`)](https://github.com/zakiryanmusic74-art/ZNumLock-Calculator/releases/latest)
+
+**Как запустить:**
+1. Скачайте `ZNumLock-Calculator-v1.0.0-Portable-x64.zip`.
+2. Полностью распакуйте архив в любую папку (рядом с `.exe` должны лежать папки `Functions/` и `Обложки/`).
+3. Запустите **`ZNumLockCalc.exe`**.
 
 ---
 
@@ -60,7 +74,7 @@ build.bat
 
 Готовый портативный исполняемый файл появится в `bin\ZNumLockCalc.exe`.
 
-Готовую портативную сборку (`.exe` + `Functions/` + `Обложки/`) также можно скачать в разделе **Releases**.
+Готовую сборку (`ZNumLockCalc.exe` + `Functions/` + `Обложки/`) скачивайте в разделе **[Releases (`v1.0.0`)](https://github.com/zakiryanmusic74-art/ZNumLock-Calculator/releases/latest)**.
 
 ---
 

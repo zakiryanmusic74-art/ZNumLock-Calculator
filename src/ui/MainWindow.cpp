@@ -1338,7 +1338,7 @@ void MainWindow::ShowMainMenu() {
     else if (cmd == 1028) ExportHistoryToCsv();
     else if (cmd == 1027) ClearHistory();
     else if (cmd == 1023) SettingsDialog::Show(m_hWnd, m_settings, [this](const Storage::Settings& s) { this->ApplySettings(s); });
-    else if (cmd == 1024) MessageBoxW(m_hWnd, L"ZNumLock Calculator 3.3\n\nТочное воспроизведение оригинальной программы NumLock Calculator.\nАвтор реверс-инжиниринга: Google Antigravity & @zakiryan.\n\nПоддерживает формулы .udf, скины .apr, виды .itf,\nвызов по Insert/NumLock и автовставку в документы.", L"О программе", MB_OK | MB_ICONINFORMATION);
+    else if (cmd == 1024) MessageBoxW(m_hWnd, L"ZNumLock Calculator 1.0.0\n\nТочное воспроизведение оригинальной программы NumLock Calculator 3.3.\nАвтор реверс-инжиниринга: Google Antigravity & @zakiryan.\n\nПоддерживает формулы .udf, скины .apr, виды .itf,\nвызов по Insert/NumLock и автовставку в документы.", L"О программе", MB_OK | MB_ICONINFORMATION);
     else if (cmd == 1025) DestroyWindow(m_hWnd);
 }
 
