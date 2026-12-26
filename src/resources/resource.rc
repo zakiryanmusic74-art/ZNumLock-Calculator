@@ -1,0 +1,8 @@
+#include <windows.h>
+#include "resource.h"
+
+// Application Icon - lowest ID so Windows Explorer and Taskbar use it
+IDI_APP_ICON ICON "src\\resources\\app.ico"
+
+// DPI and visual styles manifest
+1 24 "src\\resources\\app.manifest"

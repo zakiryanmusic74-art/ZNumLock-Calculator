@@ -1,0 +1,52 @@
+;*********************************************************
+;  eXpert Calculator interface settings.
+;  .itf copyright by NA, 2000
+;      mailto: N_A@SoftHome.net
+;
+;  Very thanxt to Vladimir Potapov !!!
+;  It's really usefull and NICE calc !
+;*****************************************************
+; sh + 75
+[Main]
+HelpContext=30
+Width=560
+Height=29
+Description=Калькулятор без экранной клавиатуры, занимающий минимум места на экране
+
+[eExpression]
+Visible=1
+Top=4
+Left=65
+Height=18
+Width=470
+Font=MS Sans Serif,B,12
+
+[btClose]
+Caption=r
+Visible=1
+Top=1
+Left=537
+Height=28
+Width=18
+Font=Marlett,B,6
+Flat=1
+
+[btOptions]
+Caption=4
+Visible=1
+Top=1
+Left=1
+Height=28
+Width=16
+Font=Marlett,B,12
+Flat=0
+
+[lbTitle]
+Caption=eXpt
+Visible=1
+Top=3
+Left=19
+Height=12
+Width=20
+Tag=0
+Font=Arial,B,12

@@ -1,0 +1,585 @@
+;Для просмотра и изменения этого файла в Блокноте 
+;разверните его на весь экран и выключите перенос слов
+;(Меню Правка - Перенос по словам)
+;В файле Инженерный.itf можно найти подробные комментарии ко всем параметрам
+[Main]
+HelpContext=30
+Width=404
+Height=248
+Description=Вид, предназначенный для перевода величин, например из национальных в метрическую системы и обратно
+
+[eExpression]
+Visible=1
+Top=60
+Left=10
+Height=21
+Width=387
+Font=MS Sans Serif,B,10
+Tag=0
+
+[btExpressionFormat]
+Caption=
+Visible=1
+Top=29
+Left=10
+Height=22
+Width=38
+Font=MS Sans Serif,B,8
+Flat=1
+Tag=0
+
+[btResultFormat]
+Caption=
+Visible=1
+Top=29
+Left=358
+Height=22
+Width=38
+Font=MS Sans Serif,B,8
+Flat=1
+Tag=0
+
+[btClose]
+Caption=r
+Visible=1
+Top=8
+Left=378
+Height=18
+Width=18
+Font=Marlett,B,7
+
+
+[btMinimize]
+Caption=0
+Visible=1
+Top=8
+Left=356
+Height=18
+Width=18
+Font=Marlett,B,7
+Tag=0
+
+[btHelp]
+Caption=s
+Visible=1
+Top=8
+Left=336
+Height=18
+Width=18
+Font=Marlett,B,7
+Tag=0
+
+[btOptions]
+Caption=6
+Visible=1
+Top=8
+Left=8
+Height=18
+Width=18
+Font=Marlett,B,7
+
+
+[btAutoExecute]
+Caption=
+Visible=1
+Top=86
+Left=374
+Height=22
+Width=23
+Font=MS Sans Serif,B,8
+
+[btCopy]
+Caption=
+Visible=1
+Top=86
+Left=266
+Height=22
+Width=35
+Font=MS Sans Serif,B,8
+
+[btPaste]
+Caption=
+Visible=1
+Top=86
+Left=241
+Height=22
+Width=23
+Font=MS Sans Serif,B,8
+
+[btAutoInsert]
+Caption=
+Visible=1
+Top=86
+Left=338
+Height=22
+Width=35
+Font=MS Sans Serif,B,8
+
+[btAutoCopyClipboard]
+Visible=1
+Top=86
+Left=301
+Height=22
+Width=35
+Font=MS Sans Serif,B,8
+
+[btSwitch1]
+Caption=In&v
+Visible=1
+Top=89
+Left=8
+Height=22
+Width=40
+Font=MS Sans Serif,B,8
+Hint=Обратные функции
+
+
+[btBackSpace]
+Caption=BS
+Visible=1
+Top=144
+Left=367
+Height=30
+Width=30
+Font=MS Sans Serif,B,8
+
+
+[btClear]
+Caption=C
+Visible=1
+Top=112
+Left=367
+Height=30
+Width=30
+Font=MS Sans Serif,B,8
+
+
+[btRun]
+Caption=EqString
+Visible=1
+Top=176
+Left=367
+Height=62
+Width=30
+Font=MS Sans Serif,B,12
+
+
+[btMemClear]
+Caption=MC
+Visible=1
+Top=112
+Left=8
+Height=28
+Width=40
+Font=MS Sans Serif,B,8
+
+[btMemOut]
+Caption=M&R
+Visible=1
+Top=142
+Left=8
+Height=30
+Width=40
+Font=MS Sans Serif,B,8
+
+[btMemStore]
+Caption=&MS
+Visible=1
+Top=174
+Left=8
+Height=30
+Width=40
+Font=MS Sans Serif,B,8
+
+[btMemAdd]
+Caption=M&+
+Visible=1
+Top=207
+Left=8
+Height=30
+Width=40
+Font=MS Sans Serif,B,8
+
+[btMemSub]
+Caption=M&-
+Visible=1
+Top=160
+Left=420
+Height=30
+Width=40
+Font=MS Sans Serif,B,8
+
+
+[lbTitle]
+Caption=Перевод велични
+Visible=1
+Top=8
+Left=32
+Height=19
+Width=190
+Tag=0
+Font=Arial,BI,10
+Alignment=0
+
+[btNumPad1]
+Caption=&FootToMeter
+Visible=1
+Top=112
+Left=51
+Height=21
+Width=88
+Tag=1
+Font=MS Sans Serif,N,7
+
+[btNumPad2]
+Caption=&YardToMeter
+Visible=1
+Top=134
+Left=51
+Height=20
+Width=88
+Tag=1
+Font=MS Sans Serif,N,7
+
+[btNumPad3]
+Caption=MileTo&Km
+Visible=1
+Top=155
+Left=51
+Height=20
+Width=88
+Tag=1
+Font=MS Sans Serif,N,7
+
+
+[btNumPad4]
+Caption=&OunceToGr
+Visible=1
+Top=176
+Left=51
+Height=20
+Width=88
+Tag=1
+Font=MS Sans Serif,N,7
+
+
+[btNumPad5]
+Caption=&PoundToKg
+Visible=1
+Top=197
+Left=51
+Height=20
+Width=88
+Tag=1
+Font=MS Sans Serif,N,7
+
+
+[btNumPad6]
+Caption=&QuartToLiter
+Visible=1
+Top=218
+Left=51
+Height=20
+Width=88
+Tag=1
+Font=MS Sans Serif,N,7
+
+
+[btNumPad7]
+Caption=SqYardToSqM
+Visible=1
+Top=134
+Left=141
+Height=20
+Width=88
+Tag=1
+Font=MS Sans Serif,N,7
+
+
+[btNumPad8]
+Caption=&SeaMileToKm
+Visible=1
+Top=155
+Left=141
+Height=20
+Width=88
+Tag=1
+Font=MS Sans Serif,N,7
+
+
+[btNumPad9]
+Caption=Fa&hrToCels
+Visible=1
+Top=176
+Left=141
+Height=20
+Width=88
+Tag=1
+Font=MS Sans Serif,N,7
+
+
+[btNumPad10]
+Caption=&GalToLiter
+Visible=1
+Top=197
+Left=141
+Height=20
+Width=88
+Tag=1
+Font=MS Sans Serif,N,7
+
+
+[btNumPad11]
+Caption=HpToK&W
+Visible=1
+Top=218
+Left=141
+Height=20
+Width=88
+Tag=1
+Font=MS Sans Serif,N,7
+
+
+[btNumPad12]
+Caption=7
+Visible=1
+Top=112
+Left=233
+Height=30
+Width=30
+Tag=0
+Font=MS Sans Serif,B,8
+
+
+[btNumPad13]
+Caption=8
+Visible=1
+Top=112
+Left=267
+Height=30
+Width=30
+Tag=0
+Font=MS Sans Serif,B,8
+
+
+[btNumPad14]
+Caption=9
+Visible=1
+Top=112
+Left=300
+Height=30
+Width=30
+Tag=0
+Font=MS Sans Serif,B,8
+
+
+[btNumPad15]
+Caption=4
+Visible=1
+Top=144
+Left=233
+Height=30
+Width=30
+Tag=0
+Font=MS Sans Serif,B,8
+
+
+[btNumPad16]
+Caption=5
+Visible=1
+Top=144
+Left=267
+Height=30
+Width=30
+Tag=0
+Font=MS Sans Serif,B,8
+
+
+[btNumPad17]
+Caption=6
+Visible=1
+Top=144
+Left=300
+Height=30
+Width=30
+Tag=0
+Font=MS Sans Serif,B,8
+
+
+[btNumPad18]
+Caption=1
+Visible=1
+Top=176
+Left=233
+Height=30
+Width=30
+Tag=0
+Font=MS Sans Serif,B,8
+
+
+[btNumPad19]
+Caption=3
+Visible=1
+Top=176
+Left=300
+Height=30
+Width=30
+Tag=0
+Font=MS Sans Serif,B,8
+
+
+[btNumPad20]
+Caption=2
+Visible=1
+Top=176
+Left=267
+Height=30
+Width=30
+Tag=0
+Font=MS Sans Serif,B,8
+
+
+[btNumPad21]
+Caption=0
+Visible=1
+Top=208
+Left=233
+Height=30
+Width=30
+Tag=0
+Font=MS Sans Serif,B,8
+
+
+[btNumPad22]
+Caption=DecimalSeparator
+Visible=1
+Top=208
+Left=267
+Height=30
+Width=19
+Tag=0
+Font=MS Sans Serif,B,8
+Hint=Разделитель целой и дробной части числа
+
+
+[btNumPad23]
+Caption=(
+Visible=1
+Top=208
+Left=289
+Height=30
+Width=19
+Tag=0
+Font=MS Sans Serif,B,8
+Hint=Левая скобка
+
+
+[btNumPad24]
+Caption=)
+Visible=1
+Top=208
+Left=311
+Height=30
+Width=19
+Tag=0
+Font=MS Sans Serif,B,8
+Hint=Правая скобка
+
+
+[btNumPad25]
+Caption=/
+Visible=1
+Top=112
+Left=334
+Height=30
+Width=30
+Tag=5
+Font=MS Sans Serif,B,10
+Hint=Разделить
+
+
+[btNumPad26]
+Caption=*
+Visible=1
+Top=144
+Left=334
+Height=30
+Width=30
+Tag=5
+Font=MS Sans Serif,B,10
+Hint=Умножить
+
+
+[btNumPad27]
+Caption=-
+Visible=1
+Top=176
+Left=334
+Height=30
+Width=30
+Tag=5
+Font=MS Sans Serif,B,10
+Hint=Минус
+
+
+[btNumPad28]
+Caption=+
+Visible=1
+Top=208
+Left=334
+Height=30
+Width=30
+Tag=5
+Font=MS Sans Serif,B,10
+Hint=Плюс
+
+
+
+[btNumPad29]
+Caption=SqFootToSqM
+Visible=1
+Top=112
+Left=141
+Height=21
+Width=88
+Tag=1
+Font=MS Sans Serif,N,7
+
+
+[btNumPad30]
+Caption=SqInchToSqsm
+Visible=1
+Top=89
+Left=141
+Height=22
+Width=88
+Tag=1
+Font=MS Sans Serif,N,7
+
+
+[btNumPad31]
+Visible=1
+Top=89
+Left=51
+Height=22
+Width=88
+Tag=1
+Caption=&InchTomm
+Font=MS Sans Serif,N,7
+
+[Switch1]
+&InchTomm=mmTo&Inch
+&FootToMeter=MeterTo&Foot
+&YardToMeter=MeterTo&Yard
+MileTo&Km=&KmToMile
+&OunceToGr=GrTo&Ounce
+&PoundToKg=KgTo&Pound
+&QuartToLiter=LiterTo&Quart
+SqInchToSqsm=SqsmToSqInch
+SqFootToSqM=SqMToSqFoot
+SqYardToSqM=SqMToSqYard
+&SeaMileToKm=KmTo&SeaMile
+Fa&hrToCels=CelsToFa&hr
+&GalToLiter=LiterTo&Gal
+HpToK&W=K&WToHp
+

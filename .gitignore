@@ -1,0 +1,30 @@
+# Build artifacts
+bin/
+scratch/
+.backups/
+*.obj
+*.res
+*.pdb
+*.ilk
+*.exp
+*.lib
+*.exe
+
+# Local runtime state & personal data
+history.txt
+currency_cache.ini
+ZNumLockCalc.ini
+debug_log.txt
+
+# Nested duplicate legacy folder
+Functions/Функции/
+
+# Duplicate trailing-space skin files
+Обложки/* .apr
+Обложки/* .bmp
+
+# OS / IDE junk
+.vs/
+*.user
+Thumbs.db
+desktop.ini

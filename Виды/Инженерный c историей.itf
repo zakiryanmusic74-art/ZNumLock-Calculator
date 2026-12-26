@@ -1,0 +1,600 @@
+;Для просмотра и изменения этого файла в Блокноте 
+;разверните его на весь экран и выключите перенос слов
+;(Меню Правка - Перенос по словам)
+;В файле Инженерный.itf можно найти подробные комментарии ко всем параметрам
+
+[Main]
+HelpContext=30
+Width=370 
+Height=298 
+Description=Калькулятор для инженерных расчетов с историей вычислений
+
+[eExpression]
+Visible=1
+Top=106
+Left=8
+Height=21
+Width=311
+Font=MS Sans Serif,B,12
+
+[eHistory]
+Visible=1
+Top=32
+Left=8
+Height=66
+width=311
+Font=MS Sans Serif,B,8
+SelectedFont=MS Sans Serif,B,10
+
+[btExpressionFormat]
+Alignment=taCenter
+Visible=1
+Top=30
+Left=320
+Height=22
+Width=38
+Font=MS Sans Serif,B,8
+Flat=1
+
+[btResultFormat]
+Alignment=taCenter
+Visible=1
+Top=80
+Left=320
+Height=22
+Width=38
+Font=MS Sans Serif,B,8
+Flat=1
+
+[btTrigFormat]
+Alignment=taCenter
+Visible=1
+Top=55
+Left=320
+Height=22
+Width=38
+Font=MS Sans Serif,B,8
+Flat=1
+
+[btClose]
+Caption=r
+Visible=1
+Top=8
+Left=343
+Height=18
+Width=18
+Font=Marlett,B,7
+
+[btMinimize]
+Caption=0
+Visible=1
+Top=8
+Left=324
+Height=18
+Width=18
+Font=Marlett,B,7
+
+[btHelp]
+Caption=s
+Visible=1
+Top=8
+Left=304
+Height=18
+Width=18
+Font=Marlett,B,7
+
+
+[btOptions]
+Caption=6
+Visible=1
+Top=8
+Left=8
+Height=18
+Width=18
+Font=Marlett,B,7
+
+[btAutoExecute]
+Visible=1
+Top=133
+Left=335
+Height=22
+Width=23
+Font=MS Sans Serif,B,8
+
+[btCopy]
+Visible=1
+Top=133
+Left=227
+Height=22
+Width=35
+Font=MS Sans Serif,B,8
+
+[btPaste]
+Visible=1
+Top=133
+Left=203
+Height=22
+Width=23
+Font=MS Sans Serif,B,8
+
+[btAutoInsert]
+Visible=1
+Top=133
+Left=299
+Height=22
+Width=35
+Font=MS Sans Serif,B,8
+
+[btAutoCopyClipboard]
+Visible=1
+Top=133
+Left=263
+Height=22
+Width=35
+Font=MS Sans Serif,B,8
+
+[btSwitch1]
+Caption=In&v
+Visible=1
+Top=133
+Left=51
+Height=22
+Width=70
+Font=MS Sans Serif,B,8
+Hint=Обратные функции
+
+[btSwitch2]
+Caption=&Hyp
+Visible=1
+Top=133
+Left=122
+Height=22
+Width=70
+Font=MS Sans Serif,B,8
+Hint=Гиперболические функции
+
+[btBackSpace]
+Caption=BS
+Visible=1
+Top=162
+Left=297
+Height=25
+Width=30
+Font=MS Sans Serif,B,8
+
+[btClear]
+Caption=C
+Visible=1
+Top=162
+Left=329
+Height=25
+Width=30
+Font=MS Sans Serif,B,8
+
+[btRun]
+Caption==
+Visible=1
+Top=266
+Left=329
+Height=22
+Width=30
+Font=MS Sans Serif,B,12
+Hint=Выполнить!
+
+[btMemClear]
+Caption=MC
+Visible=1
+Top=132
+Left=8
+Height=28
+Width=40
+Font=MS Sans Serif,B,8
+
+[btMemOut]
+Caption=M&R
+Visible=1
+Top=162
+Left=8
+Height=30
+Width=40
+Font=MS Sans Serif,B,8
+
+[btMemStore]
+Caption=&MS
+Visible=1
+Top=194
+Left=8
+Height=30
+Width=40
+Font=MS Sans Serif,B,8
+
+[btMemAdd]
+Caption=M&+
+Visible=1
+Top=226
+Left=8
+Height=30
+Width=40
+Font=MS Sans Serif,B,8
+
+[btMemSub]
+Caption=M&-
+Visible=1
+Top=258
+Left=8
+Height=30
+Width=40
+Font=MS Sans Serif,B,8
+
+[lbTitle]
+Caption=Инженерный калькулятор
+Visible=1
+Top=5
+Left=32
+Height=27
+Width=240
+Tag=0
+Font=Times New Roman Cyr,BI,12
+
+[btNumPad1]
+Caption=&pi
+Visible=1
+Top=162
+Left=51
+Height=21
+Width=70
+Tag=0
+Font=MS Sans Serif,B,8
+
+[btNumPad2]
+Caption=&cos
+Visible=1
+Top=184
+Left=51
+Height=20
+Width=70
+Tag=1
+Font=MS Sans Serif,B,8
+
+[btNumPad3]
+Caption=&sin
+Visible=1
+Top=205
+Left=51
+Height=20
+Width=70
+Tag=1
+Font=MS Sans Serif,B,8
+
+[btNumPad4]
+Caption=&tan
+Visible=1
+Top=226
+Left=51
+Height=20
+Width=70
+Tag=1
+Font=MS Sans Serif,B,8
+
+[btNumPad5]
+Caption=s&ec
+Visible=1
+Top=247
+Left=51
+Height=20
+Width=70
+Tag=1
+Font=MS Sans Serif,B,8
+
+[btNumPad6]
+Caption=c&osec
+Visible=1
+Top=268
+Left=51
+Height=20
+Width=70
+Tag=1
+Font=MS Sans Serif,B,8
+
+[btNumPad7]
+Caption=e&xp
+Visible=1
+Top=184
+Left=122
+Height=20
+Width=70
+Tag=1
+Font=MS Sans Serif,B,8
+
+[btNumPad8]
+Caption=&10^X
+Function=10^
+Visible=1
+Top=205
+Left=122
+Height=20
+Width=70
+Tag=1
+Font=MS Sans Serif,B,8
+Hint=Десять в степени...
+
+[btNumPad9]
+Caption=&degtorad
+Visible=1
+Top=226
+Left=122
+Height=20
+Width=70
+Tag=1
+Font=MS Sans Serif,B,8
+
+[btNumPad10]
+Caption=gr&adtorad
+Visible=1
+Top=247
+Left=122
+Height=20
+Width=70
+Tag=1
+Font=MS Sans Serif,B,8
+
+[btNumPad11]
+Caption=dmstode&g
+Visible=1
+Top=268
+Left=122
+Height=20
+Width=70
+Tag=1
+Font=MS Sans Serif,B,8
+
+[btNumPad12]
+Caption=7
+Visible=1
+Top=162
+Left=196
+Height=30
+Width=30
+Tag=0
+Font=MS Sans Serif,B,8
+
+[btNumPad13]
+Caption=8
+Visible=1
+Top=162
+Left=228
+Height=30
+Width=30
+Tag=0
+Font=MS Sans Serif,B,8
+
+[btNumPad14]
+Caption=9
+Visible=1
+Top=162
+Left=260
+Height=30
+Width=30
+Tag=0
+Font=MS Sans Serif,B,8
+
+[btNumPad15]
+Caption=4
+Visible=1
+Top=194
+Left=196
+Height=30
+Width=30
+Tag=0
+Font=MS Sans Serif,B,8
+
+[btNumPad16]
+Caption=5
+Visible=1
+Top=194
+Left=228
+Height=30
+Width=30
+Tag=0
+Font=MS Sans Serif,B,8
+
+[btNumPad17]
+Caption=6
+Visible=1
+Top=194
+Left=260
+Height=30
+Width=30
+Tag=0
+Font=MS Sans Serif,B,8
+
+[btNumPad18]
+Caption=1
+Visible=1
+Top=226
+Left=196
+Height=30
+Width=30
+Tag=0
+Font=MS Sans Serif,B,8
+
+[btNumPad19]
+Caption=3
+Visible=1
+Top=226
+Left=260
+Height=30
+Width=30
+Tag=0
+Font=MS Sans Serif,B,8
+
+[btNumPad20]
+Caption=2
+Visible=1
+Top=226
+Left=228
+Height=30
+Width=30
+Tag=0
+Font=MS Sans Serif,B,8
+
+[btNumPad21]
+Caption=0
+Visible=1
+Top=258
+Left=196
+Height=30
+Width=30
+Tag=0
+Font=MS Sans Serif,B,8
+
+[btNumPad22]
+Caption=DecimalSeparator
+Visible=1
+Top=258
+Left=228
+Height=30
+Width=19
+Tag=0
+Font=MS Sans Serif,B,8
+
+[btNumPad23]
+Caption=(
+Visible=1
+Top=258
+Left=250
+Height=30
+Width=19
+Tag=0
+Font=MS Sans Serif,B,8
+Правая скобка
+
+[btNumPad24]
+Caption=)
+Visible=1
+Top=258
+Left=271
+Height=30
+Width=19
+Tag=0
+Font=MS Sans Serif,B,8
+Hint=Левая скобка
+
+[btNumPad25]
+Caption=/
+Visible=1
+Top=194
+Left=297
+Height=22
+Width=30
+Tag=5
+Font=MS Sans Serif,B,10
+Hint=Разделить
+
+[btNumPad26]
+Caption=*
+Visible=1
+Top=218
+Left=297
+Height=22
+Width=30
+Tag=5
+Font=MS Sans Serif,B,10
+Hint=Умножить
+
+[btNumPad27]
+Caption=-
+Visible=1
+Top=242
+Left=297
+Height=22
+Width=30
+Tag=5
+Font=MS Sans Serif,B,10
+Hint=Минус
+
+[btNumPad28]
+Caption=+
+Visible=1
+Top=266
+Left=297
+Height=22
+Width=30
+Tag=5
+Font=MS Sans Serif,B,10
+Hint=Плюс
+
+[btNumPad29]
+Caption=x^y
+Function=^
+Visible=1
+Top=194
+Left=329
+Height=22
+Width=30
+Tag=5
+Font=MS Sans Serif,B,8
+Hint=Возведение в степень
+
+[btNumPad30]
+Caption='
+Visible=1
+Top=218
+Left=329
+Height=22
+Width=30
+Tag=5
+Font=MS Sans Serif,B,8
+Hint=Знак для ввода минут и секунд в градусах
+
+[btNumPad31]
+Caption=s&qrt
+Visible=1
+Top=162
+Left=122
+Height=21
+Width=70
+Tag=1
+Font=MS Sans Serif,B,8
+
+[btNumPad32]
+Caption=D
+Visible=1
+Top=242
+Left=329
+Height=22
+Width=30
+Tag=5
+Font=MS Sans Serif,B,8
+Hint=Знак градуса
+
+[Switch1]
+&cos=arc&cos
+&sin=arc&sin
+&tan=arc&tan
+s&ec=arcs&ec
+c&osec=arcc&osec
+&cosh=arc&cosh
+&sinh=arc&sinh
+&tanh=arc&tanh
+e&xp=l&n
+&10^X=log&10
+10^=log10
+Десять в степени...=Логарифм по основанию 10
+s&qrt=s&qr
+dmstode&g=de&gtodms
+&pi=e
+&degtorad=radto&deg
+gr&adtorad=r&adtograd
+
+[Switch2]
+&cos=&cosh
+&tan=&tanh
+&sin=&sinh
+arc&sin=arc&sinh
+arc&cos=arc&cosh
+arc&tan=arc&tanh
+
+
+
+

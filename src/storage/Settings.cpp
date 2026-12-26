@@ -1,0 +1,113 @@
+#include "Settings.h"
+#include <shlobj.h>
+
+namespace Storage {
+
+Settings::Settings() = default;
+
+std::wstring Settings::GetDefaultIniPath() {
+    wchar_t path[MAX_PATH];
+    GetModuleFileNameW(nullptr, path, MAX_PATH);
+    std::wstring s = path;
+    size_t pos = s.rfind(L'\\');
+    if (pos != std::wstring::npos) {
+        return s.substr(0, pos) + L"\\ZNumLockCalc.ini";
+    }
+    return L"ZNumLockCalc.ini";
+}
+
+void Settings::Load(const std::wstring& iniPath) {
+    const wchar_t* p = iniPath.c_str();
+
+    hotkeyMode = static_cast<HotkeyMode>(GetPrivateProfileIntW(L"Hotkey", L"Mode", 0, p));
+    customModifiers = GetPrivateProfileIntW(L"Hotkey", L"Modifiers", MOD_CONTROL | MOD_ALT, p);
+    customVK = GetPrivateProfileIntW(L"Hotkey", L"VK", 'C', p);
+
+    autoInsert = GetPrivateProfileIntW(L"Options", L"AutoInsert", 0, p) != 0;
+    autoCopyClipboard = GetPrivateProfileIntW(L"Options", L"AutoCopyClipboard", 0, p) != 0;
+    autoExecute = GetPrivateProfileIntW(L"Options", L"AutoExecute", 1, p) != 0;
+    trigMode = GetPrivateProfileIntW(L"Options", L"TrigMode", 0, p);
+    inputBase = GetPrivateProfileIntW(L"Options", L"InputBase", 0, p);
+    if (inputBase < 0 || inputBase > 3) inputBase = 0;
+    resultFormat = GetPrivateProfileIntW(L"Options", L"ResultFormat", 0, p);
+    alwaysOnTop = GetPrivateProfileIntW(L"Options", L"AlwaysOnTop", 1, p) != 0;
+    smartNumPadDot = GetPrivateProfileIntW(L"Options", L"SmartNumPadDot", 1, p) != 0;
+    groupDigits = GetPrivateProfileIntW(L"Options", L"GroupDigits", 1, p) != 0;
+    startHidden = GetPrivateProfileIntW(L"Options", L"StartHidden", 0, p) != 0;
+    decimalPrecision = GetPrivateProfileIntW(L"Options", L"DecimalPrecision", -1, p);
+    if (decimalPrecision < -1) decimalPrecision = -1;
+    if (decimalPrecision > 10) decimalPrecision = 10;
+    decimalComma = GetPrivateProfileIntW(L"Options", L"DecimalComma", 0, p) != 0;
+    activeMemoryCell = GetPrivateProfileIntW(L"Options", L"ActiveMemoryCell", 0, p);
+    if (activeMemoryCell < 0 || activeMemoryCell > 9) activeMemoryCell = 0;
+    sequentialEval = GetPrivateProfileIntW(L"Options", L"SequentialEval", 0, p) != 0;
+    opacityPercent = GetPrivateProfileIntW(L"Options", L"OpacityPercent", 100, p);
+    if (opacityPercent < 30) opacityPercent = 30;
+    if (opacityPercent > 100) opacityPercent = 100;
+    wchar_t vatBuf[64] = {};
+    GetPrivateProfileStringW(L"Options", L"VatRate", L"20", vatBuf, 64, p);
+    try {
+        vatRate = std::stod(vatBuf);
+        if (vatRate < 0.0 || vatRate > 100.0) vatRate = 20.0;
+    } catch (...) {
+        vatRate = 20.0;
+    }
+    wordsCurrency = GetPrivateProfileIntW(L"Options", L"WordsCurrency", 1, p);
+    if (wordsCurrency < 0 || wordsCurrency > 12) wordsCurrency = 1;
+    wchar_t suffixBuf[64] = {};
+    GetPrivateProfileStringW(L"Options", L"InsertSuffix", L"", suffixBuf, 64, p);
+    insertSuffix = suffixBuf;
+    enableExtraHotkeys = GetPrivateProfileIntW(L"Options", L"EnableExtraHotkeys", 1, p) != 0;
+    wchar_t skinBuf[128] = {};
+    GetPrivateProfileStringW(L"Options", L"SkinFile", L"", skinBuf, 128, p);
+    skinFile = skinBuf;
+    theme = static_cast<ThemeType>(GetPrivateProfileIntW(L"Options", L"Theme", 0, p));
+    viewMode = static_cast<ViewMode>(GetPrivateProfileIntW(L"Options", L"ViewMode", 0, p));
+    uiScalePercent = GetPrivateProfileIntW(L"Options", L"ScalePercent", 125, p);
+
+    windowX = GetPrivateProfileIntW(L"Window", L"X", -1, p);
+    windowY = GetPrivateProfileIntW(L"Window", L"Y", -1, p);
+    isFirstRun = GetPrivateProfileIntW(L"State", L"IsFirstRun", 1, p) != 0;
+}
+
+void Settings::Save(const std::wstring& iniPath) {
+    const wchar_t* p = iniPath.c_str();
+
+    auto writeInt = [p](const wchar_t* sec, const wchar_t* key, int val) {
+        WritePrivateProfileStringW(sec, key, std::to_wstring(val).c_str(), p);
+    };
+
+    writeInt(L"Hotkey", L"Mode", static_cast<int>(hotkeyMode));
+    writeInt(L"Hotkey", L"Modifiers", customModifiers);
+    writeInt(L"Hotkey", L"VK", customVK);
+
+    writeInt(L"Options", L"AutoInsert", autoInsert ? 1 : 0);
+    writeInt(L"Options", L"AutoCopyClipboard", autoCopyClipboard ? 1 : 0);
+    writeInt(L"Options", L"AutoExecute", autoExecute ? 1 : 0);
+    writeInt(L"Options", L"TrigMode", trigMode);
+    writeInt(L"Options", L"InputBase", inputBase);
+    writeInt(L"Options", L"ResultFormat", resultFormat);
+    writeInt(L"Options", L"AlwaysOnTop", alwaysOnTop ? 1 : 0);
+    writeInt(L"Options", L"SmartNumPadDot", smartNumPadDot ? 1 : 0);
+    writeInt(L"Options", L"GroupDigits", groupDigits ? 1 : 0);
+    writeInt(L"Options", L"StartHidden", startHidden ? 1 : 0);
+    writeInt(L"Options", L"DecimalPrecision", decimalPrecision);
+    writeInt(L"Options", L"DecimalComma", decimalComma ? 1 : 0);
+    writeInt(L"Options", L"ActiveMemoryCell", activeMemoryCell);
+    writeInt(L"Options", L"SequentialEval", sequentialEval ? 1 : 0);
+    writeInt(L"Options", L"OpacityPercent", opacityPercent);
+    WritePrivateProfileStringW(L"Options", L"VatRate", std::to_wstring(vatRate).c_str(), p);
+    writeInt(L"Options", L"WordsCurrency", wordsCurrency);
+    WritePrivateProfileStringW(L"Options", L"InsertSuffix", insertSuffix.c_str(), p);
+    writeInt(L"Options", L"EnableExtraHotkeys", enableExtraHotkeys ? 1 : 0);
+    WritePrivateProfileStringW(L"Options", L"SkinFile", skinFile.c_str(), p);
+    writeInt(L"Options", L"Theme", static_cast<int>(theme));
+    writeInt(L"Options", L"ViewMode", static_cast<int>(viewMode));
+    writeInt(L"Options", L"ScalePercent", uiScalePercent);
+
+    writeInt(L"Window", L"X", windowX);
+    writeInt(L"Window", L"Y", windowY);
+    writeInt(L"State", L"IsFirstRun", isFirstRun ? 1 : 0);
+}
+
+} // namespace Storage

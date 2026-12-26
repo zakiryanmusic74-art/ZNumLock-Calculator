@@ -1,0 +1,608 @@
+;Для просмотра и изменения этого файла в Блокноте 
+;разверните его на весь экран и выключите перенос слов
+;(Меню Правка - Перенос по словам)
+;В файле Инженерный.itf можно найти подробные комментарии ко всем параметрам
+
+
+[Main]
+HelpContext=530
+Width=435
+Height=346
+Description=Калькулятор с кнопками для ввода больших сумм, подсчета налогов. Вариант с экраном истории вычислений и финансовыми функциями
+
+[eExpression]
+Visible=1
+Top=150
+Left=8
+Height=24
+Width=415
+Font=Arial Cyr,B,12
+Tag=0
+
+[eHistory]
+Visible=1
+Top=30
+Left=8
+Height=95
+Width=415
+Font=Arial,B,12
+SelectedFont=Arial,B,12
+
+
+[btBackSpace]
+Caption=BS
+Visible=1
+Top=183
+Left=365
+Height=26
+Width=30
+Font=MS Sans Serif,B,8
+
+[btClear]
+Caption=C
+Visible=1
+Top=183
+Left=397
+Height=26
+Width=30
+Font=MS Sans Serif,B,8
+
+
+[btResultFormat]
+Visible=1
+Top=128
+Left=385
+Height=20
+Width=38
+Font=MS Sans Serif,B,8
+Flat=1
+Alignment=taRightJustify
+
+[btExpressionFormat]
+Visible=1
+Top=128
+Left=8
+Height=20
+Width=38
+Font=MS Sans Serif,B,8
+Flat=1
+Alignment=taLeftJustify
+
+[btClose]
+Caption=r
+Visible=1
+Top=8
+Left=410
+Height=18
+Width=18
+Font=Marlett,B,7
+
+
+[btMinimize]
+Caption=0
+Visible=1
+Top=8
+Left=389
+Height=18
+Width=18
+Font=Marlett,B,7
+Tag=0
+
+[btHelp]
+Caption=s
+Visible=1
+Top=8
+Left=369
+Height=18
+Width=18
+Font=Marlett,B,7
+Tag=0
+
+[btOptions]
+Caption=6
+Visible=1
+Top=8
+Left=8
+Height=18
+Width=18
+Font=Marlett,B,7
+
+[btAutoInsert]
+Visible=1
+Top=183
+Left=169
+Height=26
+Width=40
+Font=MS Sans Serif,B,8
+
+[btAutoCopyClipboard]
+Caption=
+Visible=1
+Top=183
+Left=126
+Height=26
+Width=40
+Font=MS Sans Serif,B,8
+
+[btCopy]
+Caption=
+Visible=1
+Top=183
+Left=83
+Height=26
+Width=40
+Font=MS Sans Serif,B,8
+
+[btPaste]
+Caption=
+Visible=1
+Top=183
+Left=54
+Height=26
+Width=26
+Font=MS Sans Serif,B,8
+
+
+[btRun]
+Caption=EqString
+Visible=1
+Top=276
+Left=397
+Height=62
+Width=30
+Font=MS Sans Serif,B,12
+
+
+[btMemClear]
+Caption=MC
+Visible=1
+Top=183
+Left=8
+Height=27
+Width=42
+Font=MS Sans Serif,B,8
+
+[btMemOut]
+Caption=M&R
+Visible=1
+Top=244
+Left=8
+Height=30
+Width=42
+Font=MS Sans Serif,B,8
+
+[btMemStore]
+Caption=M&S
+Visible=1
+Top=212
+Left=8
+Height=30
+Width=42
+Font=MS Sans Serif,B,8
+
+[btMemAdd]
+Caption=M&+
+Visible=1
+Top=276
+Left=8
+Height=30
+Width=42
+Font=MS Sans Serif,B,8
+
+[btMemSub]
+Caption=M&-
+Visible=1
+Top=308
+Left=8
+Height=30
+Width=42
+Font=MS Sans Serif,B,8
+
+[lbTitle]
+Caption=Финансовый калькулятор
+Visible=1
+Top=10
+Left=30
+Height=16
+Width=278
+Tag=0
+Font=Arial,B,10
+
+
+[btNumPad1]
+Caption=0
+Visible=1
+Top=308
+Left=99
+Height=30
+Width=35
+Tag=0
+Font=MS Sans Serif,B,10
+
+
+[btNumPad2]
+Caption=1
+Visible=1
+Top=276
+Left=99
+Height=30
+Width=35
+Tag=0
+Font=MS Sans Serif,B,10
+
+
+[btNumPad3]
+Caption=2
+Visible=1
+Top=276
+Left=136
+Height=30
+Width=35
+Tag=0
+Font=MS Sans Serif,B,10
+
+
+[btNumPad4]
+Caption=3
+Visible=1
+Top=276
+Left=173
+Height=30
+Width=35
+Tag=0
+Font=MS Sans Serif,B,10
+
+
+[btNumPad5]
+Caption=4
+Visible=1
+Top=244
+Left=99
+Height=30
+Width=35
+Tag=0
+Font=MS Sans Serif,B,10
+
+
+[btNumPad6]
+Caption=5
+Visible=1
+Top=244
+Left=136
+Height=30
+Width=35
+Tag=0
+Font=MS Sans Serif,B,10
+
+
+[btNumPad7]
+Caption=6
+Visible=1
+Top=244
+Left=173
+Height=30
+Width=35
+Tag=0
+Font=MS Sans Serif,B,10
+
+
+
+[btNumPad8]
+Caption=7
+Visible=1
+Top=212
+Left=99
+Height=30
+Width=35
+Tag=0
+Font=MS Sans Serif,B,10
+
+
+[btNumPad9]
+Caption=8
+Visible=1
+Top=212
+Left=136
+Height=30
+Width=35
+Tag=0
+Font=MS Sans Serif,B,10
+
+
+[btNumPad10]
+Caption=9
+Visible=1
+Top=212
+Left=173
+Height=30
+Width=35
+Tag=0
+Font=MS Sans Serif,B,10
+
+
+
+[btNumPad11]
+Caption=DecimalSeparator
+Visible=1
+Top=308
+Left=173
+Height=30
+Width=16
+Tag=0
+Font=MS Sans Serif,B,14
+Hint=Знак, отделяющий целую и дробную часть числа (рубли от копеек)
+
+
+[btNumPad12]
+Caption=(
+Visible=1
+Top=212
+Left=397
+Height=30
+Width=14
+Tag=0
+Font=MS Sans Serif,B,10
+Hint=Открывающая скобка
+
+
+[btNumPad13]
+Caption=)
+Visible=1
+Top=212
+Left=413
+Height=30
+Width=14
+Tag=0
+Font=MS Sans Serif,B,10
+Hint=Закрывающая скобка
+
+
+[btNumPad14]
+Caption=/
+Visible=1
+Top=212
+Left=365
+Height=30
+Width=30
+Tag=5
+Font=MS Sans Serif,B,10
+Hint=Разделить
+
+
+[btNumPad15]
+Caption=*
+Visible=1
+Top=244
+Left=365
+Height=30
+Width=30
+Tag=5
+Font=Times New Roman,B,12
+Hint=Умножить
+
+
+[btNumPad16]
+Caption=-
+Visible=1
+Top=276
+Left=365
+Height=30
+Width=30
+Tag=5
+Font=MS Sans Serif,B,12
+Hint=Минус
+
+[btNumPad17]
+Caption=+
+Visible=1
+Top=308
+Left=365
+Height=30
+Width=30
+Tag=5
+Font=MS Sans Serif,B,12
+Hint=Плюс
+
+
+[btNumPad18]
+Caption=ThousandNuls
+Visible=1
+Top=308
+Left=136
+Height=30
+Width=35
+Tag=5
+Font=MS Sans Serif,B,10
+Hint=Кнопка для ввода сумм со множеством нулей
+
+
+[btNumPad19]
+Caption=%
+Visible=1
+Top=244
+Left=397
+Height=30
+Width=30
+Tag=5
+Font=MS Sans Serif,B,10
+Hint=Знак процента
+
+
+[btNumPad20]
+Caption=TAX
+Hint=Занести ставку налога
+Function=if(CellIsEmpty(99);m99:=1;NULL);if("%E"="";(M99-1)*100;M99:=%E/100+1)
+Visible=1
+Top=212
+Left=53
+Height=30
+Width=40
+Tag=4
+Font=MS Sans Serif,B,8
+
+[btNumPad21]
+Caption=TAX*
+Hint=Налог от суммы
+Function=if(not CellIsEmpty(99);%E*(M99-1);NULL);
+Visible=1
+Top=244
+Left=53
+Height=30
+Width=40
+Tag=4
+Font=MS Sans Serif,B,8
+
+[btNumPad22]
+Caption=TAX+
+Hint=Сумма плюс налог
+Function=if(not CellIsEmpty(99);%E*M99;null)
+Visible=1
+Top=276
+Left=53
+Height=30
+Width=40
+Tag=4
+Font=MS Sans Serif,B,8
+
+[btNumPad23]
+Caption=TAX-
+Hint=Сумма без налога
+Function=if(not CellIsEmpty(99);%E/M99;null);
+Visible=1
+Top=308
+Left=53
+Height=30
+Width=40
+Tag=4
+Font=MS Sans Serif,B,8
+
+[btNumPad24]
+Caption=&FVal
+Visible=1
+Top=183
+Left=215
+Height=25
+Width=70
+Tag=1
+Font=MS Sans Serif,B,8
+
+[btNumPad25]
+Caption=IPay&mt
+Visible=1
+Top=209
+Left=215
+Height=25
+Width=70
+Tag=1
+Font=MS Sans Serif,B,8
+
+[btNumPad26]
+Caption=IR&ate
+Visible=1
+Top=235
+Left=215
+Height=25
+Width=70
+Tag=1
+Font=MS Sans Serif,B,8
+
+[btNumPad27]
+Caption=&IRR
+Visible=1
+Top=261
+Left=215
+Height=25
+Width=70
+Tag=1
+Font=MS Sans Serif,B,8
+
+[btNumPad28]
+Visible=1
+Caption=&NPer
+Top=287
+Left=215
+Height=25
+Width=70
+Tag=1
+Font=MS Sans Serif,B,8
+
+[btNumPad29]
+Visible=1
+Caption=NP&V
+Top=313
+Left=215
+Height=25
+Width=70
+Tag=1
+Font=MS Sans Serif,B,8
+
+[btNumPad30]
+Visible=1
+Caption=Paym&t
+Top=183
+Left=289
+Height=25
+Width=70
+Tag=1
+Font=MS Sans Serif,B,8
+
+[btNumPad31]
+Visible=1
+Caption=PPa&ymt
+Top=209
+Left=289
+Height=25
+Width=70
+Tag=1
+Font=MS Sans Serif,B,8
+
+[btNumPad32]
+Visible=1
+Caption=&PVal
+Top=235
+Left=289
+Height=25
+Width=70
+Tag=1
+Font=MS Sans Serif,B,8
+
+[btNumPad33]
+Visible=1
+Caption=DD&B
+Top=261
+Left=289
+Height=25
+Width=70
+Tag=1
+Font=MS Sans Serif,B,8
+
+[btNumPad34]
+Visible=1
+Caption=S&LN
+Top=287
+Left=289
+Height=25
+Width=70
+Tag=1
+Font=MS Sans Serif,B,8
+
+[btNumPad35]
+Visible=1
+Caption=SY&D
+Top=313
+Left=289
+Height=25
+Width=70
+Tag=1
+Font=MS Sans Serif,B,8
+
+[btNumPad36]
+Caption=ListSeparator
+Visible=1
+Top=308
+Left=192
+Height=30
+Width=16
+Tag=0
+Font=MS Sans Serif,B,14
+Hint=Разделитель параметров функций

@@ -1,0 +1,140 @@
+;Для просмотра и изменения этого файла в Блокноте 
+;разверните его на весь экран и выключите перенос слов
+;(Меню Правка - Перенос по словам)
+
+
+[Main]
+;Файл с фоновой картинкой
+Background=Пластмасса.bmp
+
+;Если фоновый рисунок рассчитан только на один вид...
+;Exclusive=
+
+;Цвет освещеной стороны "тени"
+ShadowLtColor=$E2E0CB
+
+;Цвет темной стороны "тени"
+ShadowDkColor=$969154
+
+;Размер "тени"
+ShadowSize=2
+
+[eExpression]
+;Цвет шрифта
+FontColor=clBlack
+
+;Всплывающая или нет
+Flat=0
+
+;Прозрачность 
+Transparent=0
+
+;Если задана прозрачность - загружать ли фоновый рисунок в выпадающий список истории
+;ListBackground=0
+
+;Цвет фона. Если задана прозрачность - игнорируется
+Color=clWhite
+
+Только для eExpression - цвет кнопки выпадающего списка
+BtnColor=$E2E0CB
+
+[eHistory]
+FontColor=clBlack
+Color=clWhite
+
+[btExpressionFormat]
+FontColor=clBlack
+
+[btResultFormat]
+FontColor=clBlack
+
+[btTrigFormat]
+FontColor=clBlack
+
+
+[btClose]
+FontColor=clBlack
+Flat=0
+
+[btMinimize]
+FontColor=clBlack
+Flat=0
+
+[btHelp]
+FontColor=clBlack
+Flat=0
+
+
+[btOptions]
+FontColor=clBlack
+Flat=0
+
+[btCopy]
+FontColor=clBlack
+Flat=0
+
+[btPaste]
+FontColor=clBlack
+Flat=0
+
+[btAutoExecute]
+FontColor=clBlack
+Flat=0
+
+[btAutoInsert]
+FontColor=clBlack
+Flat=0
+
+[btAutoCopyClipboard]
+FontColor=clBlack
+Flat=0
+
+[btBackSpace]
+FontColor=clBlack
+Flat=0
+
+[btClear]
+FontColor=clBlack
+Flat=0
+
+
+[btRun]
+FontColor=clBlack
+Flat=0
+
+[btMemClear]
+FontColor=clBlack
+Flat=0
+
+[btMemOut]
+FontColor=clBlack
+Flat=0
+
+[btMemStore]
+FontColor=clBlack
+Flat=0
+
+[btMemAdd]
+FontColor=clBlack
+Flat=0
+
+
+[btMemSub]
+FontColor=clBlack
+Flat=0
+
+[lbTitle]
+FontColor=clBlack
+DisableColor=$969154
+
+[btSwitch1]
+FontColor=clBlack
+Flat=0
+
+[btSwitch2]
+FontColor=clBlack
+Flat=0
+
+[btNumPad]
+FontColor=clBlack
+Flat=0

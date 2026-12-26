@@ -1,0 +1,34 @@
+;*********************************************************
+;  Expert SeaSkin Calculator Skin.
+;  .apr copyright by NA(c), 2000.
+;     mailto: N_A@SoftHome.net
+;  Recommended: use it with 'Expert.itf'
+;
+;  Very thanxt to Vladimir Potapov !!!
+;  It's really usefull and NICE calc !
+;*****************************************************
+
+[Main]
+Background=Морской.bmp
+ShadowLtColor=$775500
+ShadowDkColor=$553311
+Color=clBlack
+Exclusive=Эксперт.itf
+
+[eExpression]
+Color=$776633
+FontColor=clWhite
+Transparent=1
+ListBackground=0
+
+[btClose]
+FontColor=clWhite
+Flat=1
+
+[btOptions]
+FontColor=clWhite
+Flat=1
+
+[lbTitle]
+FontColor=clWhite
+DisableColor=$885555

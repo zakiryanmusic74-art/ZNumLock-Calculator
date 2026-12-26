@@ -1,0 +1,133 @@
+;Для просмотра и изменения этого файла в Блокноте 
+;разверните его на весь экран и выключите перенос слов
+;(Меню Правка - Перенос по словам)
+;В файле Инженерный.itf можно найти подробные комментарии ко всем параметрам
+
+
+[Main]
+HelpContext=10
+Width=337
+Height=100
+Description=Смешанный вариант калькулятора - работа с клавиатуры+часть функций доступна при помощи мыши
+
+[lbTitle]
+Caption=NumLock Calculator
+Visible=1
+Top=8
+Left=32
+Height=17
+Width=200
+Tag=0
+Font=Times New Roman,BI,12
+
+[btResultFormat]
+Alignment=2
+Caption=
+Visible=1
+Top=70
+Left=237
+Height=22
+Width=40
+Font=MS Sans Serif,B,8
+
+[btExpressionFormat]
+Alignment=2
+Caption=
+Visible=1
+Top=70
+Left=155
+Height=22
+Width=40
+Font=MS Sans Serif,B,8
+
+[btTrigFormat]
+Alignment=taCenter
+Caption=
+Visible=1
+Flat=0
+Top=70
+Left=196
+Height=22
+Width=40
+Font=MS Sans Serif,B,8
+
+[btClose]
+Caption=r
+Visible=1
+Top=8
+Left=310
+Height=18
+Width=18
+Font=Marlett,B,7
+
+[btMinimize]
+Caption=0
+Visible=1
+Top=8
+Left=290
+Height=18
+Width=18
+Font=Marlett,B,7
+
+[btOptions]
+Caption=6
+Visible=1
+Top=8
+Left=8
+Height=18
+Width=18
+Font=Marlett,B,7
+
+[btCopy]
+Caption=
+Visible=1
+Top=70
+Left=32
+Height=22
+Width=40
+Font=MS Sans Serif,B,8
+
+[btPaste]
+Caption=
+Visible=1
+Top=70
+Left=8
+Height=22
+Width=23
+Font=MS Sans Serif,B,8
+
+[btAutoInsert]
+Caption=
+Visible=1
+Top=70
+Left=114
+Height=22
+Width=40
+Font=MS Sans Serif,B,8
+
+[btAutoCopyClipboard]
+Caption=
+Visible=1
+Top=70
+Left=73
+Height=22
+Width=40
+Font=MS Sans Serif,B,8
+
+[btRun]
+Caption==
+Visible=1
+Top=70
+Left=280
+Height=22
+Width=48
+Font=MS Sans Serif,B,12
+
+[eExpression]
+Visible=1
+Top=36
+Left=8
+Height=24
+Width=320
+Font=Arial,B,12
+

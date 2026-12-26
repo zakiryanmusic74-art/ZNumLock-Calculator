@@ -1,0 +1,97 @@
+;Для просмотра и изменения этого файла в Блокноте 
+;разверните его на весь экран и выключите перенос строк
+;(Меню Правка - Перенос по словам)
+;Для выражений применяются независимые от настроек Windows
+;настройки - списки переменных разделяются точкой с запятой ";", 
+;целая и дробная часть числа отделяется точкой "."
+;Комментарий после "//" выводится как всплывающая подсказка,
+;если функция выведена на кнопку.
+
+;Функции работы с переменными.
+ClearCell(X)=internal //Удалить содержимое переменной. MX
+ClearCells(X;Y)=internal //Удалить содержимое переменных с номера X по номер Y
+CellIsEmpty(X)=internal //Пуста ли переменная с номером X
+
+;Тригонометрические функции
+Sin(X)=internal //Синус числа
+Cos(X)=internal //Косинус числа
+Tan(X)=internal //Тангенс числа
+Sec(X)=internal //Секанс числа
+Cosec(X)=internal //Косеканс числа
+Sinh(X)=internal //Гиперболический синус числа
+Cosh(X)=internal //Гиперболический косинус числа
+Tanh(X)=internal //Гиперболический тангенс числа
+ArcSin(X)=internal //Арксинус числа - функция; обратная синусу.
+ArcCos(X)=internal //Арккосинус числа - функция; обратная косинусу
+ArcTan(X)=internal //Арктангенс числа  - функция; обратная тангенсу
+ArcSec(X)=internal //Арксеканс числа - функция; обратная секансу
+ArcCosec(X)=internal //Арккосеканс числа  - функция; обратная косекансу
+ArcSinh(X)=internal //Функция; обратная гиперболическому синусу
+ArcCosh(X)=internal //Функция; обратная гиперболическому косинусу
+ArcTanh(X)=internal //Функция; обратная гиперболическому тангенсу
+Hypot(X;Y)=internal //Длина гипотенузы треугольника с указанными катетами.
+
+;Логарифмические функции; степени..
+Ln(X)=internal //Натуральный логарифм числа
+Exp(X)=internal //Экспонента числа .То же; что и E^X 
+Log2(X)=internal //Логарифм по основанию 2
+Log10(X)=internal //Логарифм по основанию 10
+Log(X;Y)=internal //Логарифм по основанию X от Y
+SQR(X)=internal //Квадрат числа
+SQRT(X)=internal //Квадратный корень числа
+Fact(X)=internal //Факториал числа
+
+;Функции работы со строками и символами
+Len(X)=internal //Длина строки 
+Pos(X;Y)=internal //Позиция подстроки X в строке Y.
+Chr(X)=internal //Символ по его коду
+Ord(X)=internal //Код символа 
+
+;Функции перевода величин
+TimeToSec(X)=internal //Переводит время из часов; минут и секунд; в секунды
+DegToRad(X)=internal //Переводит величину угла из градусов в радианы
+RadToDeg(X)=internal //Переводит величину угла из радиан в градусы
+GradToRad(X)=internal //Переводит величину угла из градов в радианы
+RadToGrad(X)=internal //Переводит величину угла из радиан в грады
+DegToGrad(X)=internal //Переводит величину угла из градусов в грады
+GradToDeg(X)=internal //Переводит аеличину угла из градов в градусы
+SecToTime(X)=internal //Переводит время в секундах во время в часах; минутах и секундах
+DMSToDeg(X)=internal //Переводит величину в градусах; минутах и секундах в целые и десятые доли градуса
+DegToDMS(X)=internal //Переводит величину в градусах в градусы; минуты и секунды
+
+;Статистические функции
+Sum(X1...Xn)=internal //Сумма аргументов
+SumSQ(X1...Xn)=internal //Сумма квадратов аргументов
+Norm(X1..Xn)=internal //Евклидова норма аргументов
+Count(X1..Xn)=internal //Число аргументов
+Max(X1...Xn)=internal //Максимальный аргумент
+Min(X1..Xn)=internal //Минимальный аргумент
+Avg(X1..Xn)=internal //Среднее арифметическое аргументов
+Std(X1...Xn)=internal //Стандартное отклонение по генеральной совокупности аргументов
+StdP(X1...Xn)=internal //Стандартное отклонение по выборке аргументов
+VarT(X1...Xn)=internal //Сумма квадратов отклонений чисел от их среднего
+VarP(X1...Xn)=internal //Дисперсия чисел по генеральной совокупности
+VarS(X1...Xn)=internal //Дисперсия чисел по выборке 
+
+;Финансовые функции
+FVal(Rate; NPeriods; Payment; PresentValue; PaymentTime)=internal //Будущее значение вклада
+IPaymt(Rate; Period; NPeriods; PresentValue; FutureValue; PaymentTime)=internal  //Платежи по процентам за данный период
+IRate(NPeriods; Payment; PresentValue; FutureValue; PaymentTime)=internal //Процентная ставка за один период
+IRR(Guess;CashFlow1...CashFlowN)=internal //Внутренняя скорость оборота для ряда последовательных операций
+NPer(Rate; Payment; PresentValue; FutureValue; PaymentTime)=internal //Количество периодов выплаты для данного вклада
+NPV(Rate; PaymentTime; CashFlow1...CashFlowN)=internal //Чистый текущий объем вклада; используя учетную ставку; а также объемы будущих платежей 
+Paymt(Rate; NPeriods; PresentValue; FutureValue; PaymentTime)=internal //Вычисляет величину выплаты по ссуде на основе постоянных выплат и постоянной процентной ставки
+PPaymt(Rate; Period; NPeriods; PresentValue; FutureValue; PaymentTime)=internal //Величина выплаты на данный период на основе периодических постоянных платежей и постоянной процентной ставки
+PVal(Rate; NPeriods; Payment; FutureValue; PaymentTime)=internal //Текущий объем вклада
+DDB(Cost; Salvage; Life; Period)=internal //Величина амортизации имущества для указанного периода
+SLN(Cost; Salvage; Life)=internal //Величина непосредственной амортизации имущества за один период.
+SYD(Cost; Salvage; Life; Period)=internal //Годовая амортизация имущества для указанного периода
+
+;Прочие функции
+Abs(X)=internal //Абсолютное значение (модуль) числа
+Round(X;Y)=internal //Округление числа X до Y знаков после запятой
+Trunc(X)=internal //Отсекает дробную часть числа
+Int(X)=internal //Целая часть числа
+Frac(X)=internal //Дробная часть числа
+Odd(X)=internal //Проверка числа на нечетность
+Sign(X)=internal //+1 если X>0, 0 если X=0, -1 если X<0

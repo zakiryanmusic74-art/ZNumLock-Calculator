@@ -1,0 +1,847 @@
+;Для просмотра и изменения этого файла в Блокноте 
+;разверните его на весь экран и выключите перенос слов
+;(Меню Правка - Перенос по словам)
+;В файле Инженерный.itf можно найти подробные комментарии ко всем параметрам
+
+[Main]
+Description=Вид, имитирующий стандартный калькулятор Windows
+HelpContext=30
+Width=542
+Height=276
+
+[eExpression]
+Visible=1
+Top=31
+Left=8
+Height=21
+Width=526
+Font=MS Sans Serif,B,12
+Tag=0
+
+[btExpressionFormat]
+Alignment=2
+Caption=ExpressionFormat
+Visible=1
+Top=83
+Left=201
+Height=22
+Width=38
+Font=MS Sans Serif,B,8
+Flat=1
+Tag=0
+
+[btResultFormat]
+Alignment=2
+Caption=ResultFormat
+Visible=1
+Top=83
+Left=300
+Height=22
+Width=38
+Font=MS Sans Serif,B,8
+Flat=1
+Tag=0
+
+[btTrigFormat]
+Alignment=2
+Caption=TrigFormat
+Visible=1
+Top=83
+Left=251
+Height=22
+Width=40
+Font=MS Sans Serif,B,8
+Flat=1
+Tag=0
+
+
+[btClose]
+Caption=r
+Visible=1
+Top=9
+Left=515
+Height=16
+Width=18
+Font=Marlett,B,7
+Alignment=2
+
+[btMinimize]
+Caption=0
+Visible=1
+Top=9
+Left=494
+Height=16
+Width=18
+Font=Marlett,B,7
+Tag=0
+Alignment=2
+
+[btHelp]
+Caption=s
+Visible=1
+Top=9
+Left=473
+Height=16
+Width=18
+Font=Marlett,B,7
+Tag=0
+
+[btOptions]
+Caption=4
+Visible=1
+Top=9
+Left=8
+Height=16
+Width=18
+Font=Marlett,B,7
+Alignment=2
+
+[btAutoExecute]
+Caption=
+Visible=1
+Top=59
+Left=510
+Height=22
+Width=23
+Font=MS Sans Serif,B,8
+
+[btCopy]
+Caption=
+Visible=1
+Top=59
+Left=394
+Height=22
+Width=35
+Font=MS Sans Serif,B,8
+
+[btPaste]
+Caption=
+Visible=1
+Top=59
+Left=367
+Height=22
+Width=23
+Font=MS Sans Serif,B,8
+
+[btAutoInsert]
+Caption=
+Visible=1
+Top=59
+Left=470
+Height=22
+Width=35
+Font=MS Sans Serif,B,8
+
+[btAutoCopyClipboard]
+Caption=
+Visible=1
+Top=59
+Left=432
+Height=22
+Width=35
+Font=MS Sans Serif,B,8
+
+[btSwitch1]
+Caption=In&v
+Visible=1
+Top=83
+Left=8
+Height=24
+Width=91
+Font=MS Sans Serif,B,8
+Alignment=2
+Hint=Обратные функции
+
+[btSwitch2]
+Caption=H&yp
+Visible=1
+Top=83
+Left=101
+Height=24
+Width=91
+Font=MS Sans Serif,B,8
+Alignment=2
+Hint=Гиперболические функции
+
+[btBackSpace]
+Caption=BS
+Visible=1
+Top=83
+Left=344
+Height=24
+Width=94
+Font=MS Sans Serif,B,8
+Alignment=2
+
+[btClear]
+Caption=C
+Visible=1
+Top=83
+Left=441
+Height=24
+Width=92
+Font=MS Sans Serif,B,8
+Alignment=2
+
+[btRun]
+Caption=EqString
+Visible=1
+Top=205
+Left=441
+Height=30
+Width=45
+Font=MS Sans Serif,B,12
+Alignment=2
+
+[btMemClear]
+Caption=MC
+Visible=1
+Top=109
+Left=198
+Height=30
+Width=45
+Font=MS Sans Serif,B,8
+
+[btMemOut]
+Caption=M&R
+Visible=1
+Top=141
+Left=198
+Height=30
+Width=45
+Font=MS Sans Serif,B,8
+
+[btMemStore]
+Caption=&MS
+Visible=1
+Top=173
+Left=198
+Height=30
+Width=45
+Font=MS Sans Serif,B,8
+
+[btMemAdd]
+Caption=M&+
+Visible=1
+Top=205
+Left=198
+Height=30
+Width=45
+Font=MS Sans Serif,B,8
+
+[btMemSub]
+Caption=M&-
+Visible=1
+Top=294
+Left=196
+Height=30
+Width=40
+Font=MS Sans Serif,B,8
+
+[lbTitle]
+Caption=Windows инженерный калькулятор
+Visible=1
+Top=10
+Left=32
+Height=19
+Width=190
+Tag=0
+;Font=Times New Roman Cyr,BI,12
+Font=MS Sans Serif,B,8
+Alignment=0
+
+[btNumPad1]
+Caption=&pi
+Visible=1
+Top=237
+Left=198
+Height=30
+Width=45
+Tag=0
+Font=MS Sans Serif,B,8
+Alignment=2
+
+[btNumPad2]
+Caption=&degtorad
+Visible=1
+Top=109
+Left=8
+Height=30
+Width=60
+Tag=1
+Font=MS Sans Serif,N,7
+Alignment=2
+
+[btNumPad3]
+Caption=dmstode&g
+Visible=1
+Top=141
+Left=8
+Height=30
+Width=60
+Tag=1
+Font=MS Sans Serif,N,7
+Alignment=2
+
+[btNumPad4]
+Caption=&cos
+Visible=1
+Top=173
+Left=8
+Height=30
+Width=60
+Tag=1
+Font=MS Sans Serif,B,8
+Alignment=2
+
+[btNumPad5]
+Caption=&sin
+Visible=1
+Top=205
+Left=8
+Height=30
+Width=60
+Tag=1
+Font=MS Sans Serif,B,8
+Alignment=2
+
+[btNumPad6]
+Caption=&tan
+Visible=1
+Top=237
+Left=8
+Height=30
+Width=60
+Tag=1
+Font=MS Sans Serif,B,8
+Alignment=2
+
+[btNumPad7]
+Caption=&ln
+Visible=1
+Top=141
+Left=132
+Height=30
+Width=60
+Tag=1
+Font=MS Sans Serif,B,8
+Alignment=2
+
+[btNumPad8]
+Caption=s&ec
+Visible=1
+Top=141
+Left=70
+Height=30
+Width=60
+Tag=1
+Font=MS Sans Serif,B,8
+Alignment=2
+
+[btNumPad9]
+Caption=x^y
+Function=^
+Visible=1
+Top=173
+Left=70
+Height=30
+Width=60
+Tag=5
+Font=MS Sans Serif,B,8
+Alignment=2
+hint=х в степени y
+
+[btNumPad10]
+Caption=x^&3
+function=^3
+Visible=1
+Top=205
+Left=70
+Height=30
+Width=60
+Tag=2
+Font=MS Sans Serif,B,8
+Alignment=2
+Hint=Куб числа
+
+[btNumPad11]
+Caption=x^&2
+Function=^2
+Visible=1
+Top=237
+Left=70
+Height=30
+Width=60
+Tag=2
+Font=MS Sans Serif,B,8
+Alignment=2
+Hint=Квадрат числа
+
+[btNumPad12]
+Caption=7
+Visible=1
+Top=109
+Left=249
+Height=30
+Width=45
+Tag=0
+Font=MS Sans Serif,B,8
+Alignment=2
+
+[btNumPad13]
+Caption=8
+Visible=1
+Top=109
+Left=297
+Height=30
+Width=45
+Tag=0
+Font=MS Sans Serif,B,8
+Alignment=2
+
+[btNumPad14]
+Caption=9
+Visible=1
+Top=109
+Left=345
+Height=30
+Width=45
+Tag=0
+Font=MS Sans Serif,B,8
+Alignment=2
+
+[btNumPad15]
+Caption=4
+Visible=1
+Top=141
+Left=249
+Height=30
+Width=45
+Tag=0
+Font=MS Sans Serif,B,8
+Alignment=2
+
+[btNumPad16]
+Caption=5
+Visible=1
+Top=141
+Left=297
+Height=30
+Width=45
+Tag=0
+Font=MS Sans Serif,B,8
+Alignment=2
+
+[btNumPad17]
+Caption=6
+Visible=1
+Top=141
+Left=345
+Height=30
+Width=45
+Tag=0
+Font=MS Sans Serif,B,8
+Alignment=2
+
+[btNumPad18]
+Caption=1
+Visible=1
+Top=173
+Left=249
+Height=30
+Width=45
+Tag=0
+Font=MS Sans Serif,B,8
+Alignment=2
+
+[btNumPad19]
+Caption=3
+Visible=1
+Top=173
+Left=345
+Height=30
+Width=45
+Tag=0
+Font=MS Sans Serif,B,8
+Alignment=2
+
+[btNumPad20]
+Caption=2
+Visible=1
+Top=173
+Left=297
+Height=30
+Width=45
+Tag=0
+Font=MS Sans Serif,B,8
+Alignment=2
+
+[btNumPad21]
+Caption=0
+Visible=1
+Top=205
+Left=249
+Height=30
+Width=45
+Tag=0
+Font=MS Sans Serif,B,8
+Alignment=2
+
+[btNumPad22]
+Caption=DecimalSeparator
+Visible=1
+Top=205
+Left=345
+Height=30
+Width=45
+Tag=0
+Font=MS Sans Serif,B,8
+Alignment=2
+Hint=Разделитель целой и дробной части
+
+[btNumPad23]
+Caption=(
+Visible=1
+Top=109
+Left=70
+Height=30
+Width=60
+Tag=0
+Font=MS Sans Serif,B,8
+Alignment=2
+Hint=Левая скобка
+
+[btNumPad24]
+Caption=)
+Visible=1
+Top=109
+Left=132
+Height=30
+Width=60
+Tag=0
+Font=MS Sans Serif,B,8
+Alignment=2
+Hint=Правая скобка
+
+[btNumPad25]
+Caption=/
+Visible=1
+Top=109
+Left=393
+Height=30
+Width=45
+Tag=5
+Font=MS Sans Serif,B,10
+Alignment=2
+Hint=Разделить
+
+[btNumPad26]
+Caption=*
+Visible=1
+Top=141
+Left=393
+Height=30
+Width=45
+Tag=5
+Font=MS Sans Serif,B,10
+Alignment=2
+Hint=Умножить
+
+[btNumPad27]
+Caption=-
+Visible=1
+Top=173
+Left=393
+Height=30
+Width=45
+Tag=5
+Font=MS Sans Serif,B,10
+Alignment=2
+Hint=Минус
+
+[btNumPad28]
+Caption=+
+Visible=1
+Top=205
+Left=393
+Height=30
+Width=45
+Tag=5
+Font=MS Sans Serif,B,10
+Alignment=2
+Hint=Плюс
+
+[btNumPad29]
+Caption=&mod
+Visible=1
+Top=109
+Left=441
+Height=30
+Width=45
+Tag=3
+Font=MS Sans Serif,B,8
+Alignment=2
+Hint=Остаток от деления
+
+[btNumPad30]
+Caption=&or
+Visible=1
+Top=141
+Left=441
+Height=30
+Width=45
+Tag=3
+Font=MS Sans Serif,B,8
+Alignment=2
+Hint=Логическое "или"
+
+[btNumPad31]
+Caption=log&10
+Function=log10
+Visible=1
+Top=173
+Left=132
+Height=30
+Width=60
+Tag=1
+Font=MS Sans Serif,B,8
+Alignment=2
+Hint=10 в степени Х
+
+[btNumPad32]
+Caption=s&hl
+Visible=1
+Top=173
+Left=441
+Height=30
+Width=45
+Tag=3
+Font=MS Sans Serif,B,8
+Alignment=2
+Hint=Битовый сдвиг влево
+
+[btNumPad33]
+Visible=1
+Top=205
+Left=132
+Height=30
+Width=60
+Tag=1
+Caption=&fact
+Font=MS Sans Serif,B,8
+Alignment=2
+
+[btNumPad34]
+Visible=1
+Top=237
+Left=132
+Height=30
+Width=60
+Tag=1
+Caption=1&/x
+Function=1/
+Font=MS Sans Serif,B,8
+Alignment=2
+Hint=Число, обратное данному
+
+[btNumPad35]
+Visible=1
+Top=237
+Left=393
+Height=30
+Width=45
+Tag=0
+Caption=D
+Font=MS Sans Serif,B,8
+Alignment=2
+
+[btNumPad36]
+Visible=1
+Top=237
+Left=441
+Height=30
+Width=45
+Tag=0
+Caption=E
+Font=MS Sans Serif,B,8
+Alignment=2
+
+[btNumPad37]
+Visible=1
+Top=205
+Left=488
+Height=30
+Width=45
+Tag=1
+Caption=tr&ue
+Font=MS Sans Serif,B,8
+Alignment=2
+Hint=Логическая "истина"
+
+[btNumPad38]
+Visible=1
+Top=141
+Left=488
+Height=30
+Width=45
+Tag=3
+Caption=&xor
+Font=MS Sans Serif,B,8
+Alignment=2
+Hint=Логическое "исключающее или"
+
+[btNumPad39]
+Visible=1
+Top=205
+Left=297
+Height=30
+Width=45
+Tag=0
+Caption='
+Font=MS Sans Serif,B,8
+Alignment=2
+Hint=Знак для ввода минут и секунд в градусах
+
+[btNumPad40]
+Visible=1
+Top=237
+Left=345
+Height=30
+Width=45
+Tag=0
+Caption=C
+Font=MS Sans Serif,B,8
+Alignment=2
+
+[btNumPad41]
+Visible=1
+Top=237
+Left=297
+Height=30
+Width=45
+Tag=0
+Caption=B
+Font=MS Sans Serif,B,8
+Alignment=2
+
+[btNumPad42]
+Visible=1
+Top=237
+Left=249
+Height=30
+Width=45
+Tag=0
+Caption=A
+Font=MS Sans Serif,B,8
+Alignment=2
+
+[btNumPad43]
+Visible=1
+Top=109
+Left=488
+Height=30
+Width=45
+Tag=3
+Caption=&and
+Font=MS Sans Serif,B,8
+Alignment=2
+Hint=Логическое "и"
+
+[btNumPad44]
+Visible=1
+Top=237
+Left=488
+Height=30
+Width=45
+Tag=0
+Caption=F
+Font=MS Sans Serif,B,8
+Alignment=2
+
+[btNumPad45]
+Visible=1
+Top=173
+Left=488
+Height=30
+Width=45
+Tag=1
+Caption=&not
+Font=MS Sans Serif,B,8
+Alignment=2
+Hint=Логическое "не"
+
+[Switch1]
+&cos=arc&cos
+&sin=arc&sin
+&tan=arc&tan
+&cosh=arc&cosh
+&sinh=arc&sinh
+&tanh=arc&tanh
+&ln=e&xp
+log&10=&10^X
+log10=10^
+x^&2=^(1/&2)
+^2=^(1/2)
+Квадрат числа=Квадратный корень числа
+x^&3=^(1/&3)
+^3=^(1/3)
+Куб числа=Кубический корень числа
+x^y=^(1/x)
+^=^(1/
+х в степени y=Корень степени х из числа
+dmstode&g=de&gtodms
+&degtorad=radto&deg
+gr&adtorad=r&adtograd
+s&ec=cos&ec
+s&hl=s&hr
+Битовый сдвиг влево=Битовый сдвиг вправо
+tr&ue=f&alse
+Логическая "истина"=Логическая "ложь"
+&mod=div
+Остаток от деления=Целочисленное деление
+
+[Switch2]
+&cos=&cosh
+&tan=&tanh
+&sin=&sinh
+arc&sin=arc&sinh
+arc&cos=arc&cosh
+arc&tan=arc&tanh
+
+[Switch_C]
+&not=!
+&xor=&^
+&or=|
+&and=&&
+mod=%
+div=%
+s&hl=<<
+s&hr=>>
+tr&ue=~
+f&alse=~
+EqString=CEqString
+<>=CNoEqString
+
+[Switch_Pas]
+!=&not
+&^=&xor
+|=&or
+&&=&and
+%=mod
+<<=s&hl
+>>=s&hr
+~=tr&ue
+CEqString=EqString
+CNoEqString=<>
+
+[Switch_Bas]
+!=&not
+&^=&xor
+|=&or
+&&=&and
+%=mod
+<<=s&hl
+>>=s&hr
+~=tr&ue
+CEqString=EqString
+CNoEqString=<>

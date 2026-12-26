@@ -1,0 +1,2304 @@
+#include "MainWindow.h"
+#include "SettingsDialog.h"
+#include "HistoryDialog.h"
+#include "FuncsDialog.h"
+#include "NotepadDialog.h"
+#include "CurrencyDialog.h"
+#include "../core/Parser.h"
+#include "../core/OfficeTools.h"
+#include "../platform/KeyboardHook.h"
+#include "../platform/AutoInsert.h"
+#include "../resources/resource.h"
+#include <windowsx.h>
+#include <commctrl.h>
+#include <commdlg.h>
+#include <shlwapi.h>
+#include <cmath>
+
+#pragma comment(lib, "shlwapi.lib")
+#pragma comment(lib, "comdlg32.lib")
+
+namespace UI {
+
+MainWindow& MainWindow::Instance() {
+    static MainWindow inst;
+    return inst;
+}
+
+MainWindow::MainWindow() : m_udfEngine(m_engine) {}
+
+MainWindow::~MainWindow() {
+    if (m_hToolTip) DestroyWindow(m_hToolTip);
+    if (m_hFontTitle) DeleteObject(m_hFontTitle);
+    if (m_hFontNormal) DeleteObject(m_hFontNormal);
+    if (m_hFontEdit) DeleteObject(m_hFontEdit);
+    if (m_hFontResult) DeleteObject(m_hFontResult);
+    if (m_hFontSmall) DeleteObject(m_hFontSmall);
+    if (m_hFontHistory) DeleteObject(m_hFontHistory);
+    if (m_hEditBrush) DeleteObject(m_hEditBrush);
+    if (m_hHistoryBrush) DeleteObject(m_hHistoryBrush);
+    if (m_hIconBig) DestroyIcon(m_hIconBig);
+    if (m_hIconSm) DestroyIcon(m_hIconSm);
+}
+
+void MainWindow::GetBaseSize(int& baseW, int& baseH) const {
+    baseW = 370;
+    baseH = 316;
+    if (m_settings.viewMode == Storage::ViewMode::Engineering ||
+        m_settings.viewMode == Storage::ViewMode::Statistical ||
+        m_settings.viewMode == Storage::ViewMode::Financial ||
+        m_settings.viewMode == Storage::ViewMode::Converter) {
+        baseH = 264;
+    } else if (m_settings.viewMode == Storage::ViewMode::Programmer) {
+        baseH = 284;
+    } else if (m_settings.viewMode == Storage::ViewMode::Simple) {
+        baseW = 241;
+        baseH = 236;
+    }
+}
+
+bool MainWindow::HasAnyMemoryValue() const {
+    for (int i = 0; i <= 9; ++i) {
+        if (!m_engine.IsMemoryEmpty(i)) return true;
+    }
+    return false;
+}
+
+void MainWindow::EnsureWindowOnScreen(int& winX, int& winY, int winW, int winH) {
+    RECT rc = { winX, winY, winX + winW, winY + winH };
+    HMONITOR hMon = MonitorFromRect(&rc, MONITOR_DEFAULTTONEAREST);
+    MONITORINFO mi = { sizeof(MONITORINFO) };
+    if (GetMonitorInfoW(hMon, &mi)) {
+        const RECT& work = mi.rcWork;
+        if (winX + winW > work.right) winX = work.right - winW;
+        if (winY + winH > work.bottom) winY = work.bottom - winH;
+        if (winX < work.left) winX = work.left;
+        if (winY < work.top) winY = work.top;
+    }
+}
+
+void MainWindow::RecreateFonts() {
+    if (m_hFontTitle) DeleteObject(m_hFontTitle);
+    if (m_hFontNormal) DeleteObject(m_hFontNormal);
+    if (m_hFontEdit) DeleteObject(m_hFontEdit);
+    if (m_hFontSmall) DeleteObject(m_hFontSmall);
+    if (m_hFontHistory) DeleteObject(m_hFontHistory);
+
+    int hTitle = Scaled(14);
+    int hNormal = Scaled(13);
+    int hEdit = Scaled(16);
+    int hSmall = Scaled(11);
+    int hHist = Scaled(12);
+
+    m_hFontTitle = CreateFontW(hTitle, 0, 0, 0, FW_BOLD, TRUE, FALSE, FALSE, 
+                               DEFAULT_CHARSET, OUT_DEFAULT_PRECIS, CLIP_DEFAULT_PRECIS, 
+                               CLEARTYPE_QUALITY, DEFAULT_PITCH | FF_DONTCARE, L"Times New Roman");
+    m_hFontNormal = CreateFontW(hNormal, 0, 0, 0, FW_SEMIBOLD, FALSE, FALSE, FALSE, 
+                                DEFAULT_CHARSET, OUT_DEFAULT_PRECIS, CLIP_DEFAULT_PRECIS, 
+                                CLEARTYPE_QUALITY, DEFAULT_PITCH | FF_DONTCARE, L"Segoe UI");
+    m_hFontEdit = CreateFontW(hEdit, 0, 0, 0, FW_BOLD, FALSE, FALSE, FALSE, 
+                              DEFAULT_CHARSET, OUT_DEFAULT_PRECIS, CLIP_DEFAULT_PRECIS, 
+                              CLEARTYPE_QUALITY, DEFAULT_PITCH | FF_DONTCARE, L"Segoe UI");
+    m_hFontHistory = CreateFontW(hHist, 0, 0, 0, FW_NORMAL, FALSE, FALSE, FALSE, 
+                                 DEFAULT_CHARSET, OUT_DEFAULT_PRECIS, CLIP_DEFAULT_PRECIS, 
+                                 CLEARTYPE_QUALITY, DEFAULT_PITCH | FF_DONTCARE, L"Segoe UI");
+    m_hFontSmall = CreateFontW(hSmall, 0, 0, 0, FW_NORMAL, FALSE, FALSE, FALSE, 
+                               DEFAULT_CHARSET, OUT_DEFAULT_PRECIS, CLIP_DEFAULT_PRECIS, 
+                               CLEARTYPE_QUALITY, DEFAULT_PITCH | FF_DONTCARE, L"Segoe UI");
+
+    if (m_hEdit) SendMessageW(m_hEdit, WM_SETFONT, (WPARAM)m_hFontEdit, TRUE);
+    if (m_hHistory) SendMessageW(m_hHistory, WM_SETFONT, (WPARAM)m_hFontHistory, TRUE);
+}
+
+bool MainWindow::Initialize(HINSTANCE hInstance, int nCmdShow) {
+    m_hInstance = hInstance;
+
+    // Load icons
+    m_hIconBig = (HICON)LoadImageW(m_hInstance, MAKEINTRESOURCEW(IDI_APP_ICON), IMAGE_ICON, 32, 32, LR_DEFAULTCOLOR);
+    m_hIconSm = (HICON)LoadImageW(m_hInstance, MAKEINTRESOURCEW(IDI_APP_ICON), IMAGE_ICON, 16, 16, LR_DEFAULTCOLOR);
+    if (!m_hIconBig) m_hIconBig = LoadIconW(nullptr, IDI_APPLICATION);
+    if (!m_hIconSm) m_hIconSm = m_hIconBig;
+
+    // Load settings & history
+    m_settings.Load(Storage::Settings::GetDefaultIniPath());
+    m_history.Load(Storage::History::GetDefaultHistoryPath());
+
+    // Load UDF Functions
+    wchar_t exePath[MAX_PATH];
+    GetModuleFileNameW(nullptr, exePath, MAX_PATH);
+    std::wstring basePath = exePath;
+    size_t lastSlash = basePath.rfind(L'\\');
+    if (lastSlash != std::wstring::npos) {
+        basePath = basePath.substr(0, lastSlash);
+    }
+    std::wstring funcsDir = basePath + L"\\Functions";
+    if (GetFileAttributesW(funcsDir.c_str()) == INVALID_FILE_ATTRIBUTES) {
+        funcsDir = basePath + L"\\Функции";
+    }
+    m_udfEngine.LoadDirectory(funcsDir);
+
+    // Synchronize engine modes
+    m_engine.trigMode = static_cast<Core::TrigMode>(m_settings.trigMode);
+
+    // Register Window Class
+    WNDCLASSEXW wc = { sizeof(WNDCLASSEXW) };
+    wc.lpfnWndProc = MainWindow::WndProc;
+    wc.hInstance = m_hInstance;
+    wc.lpszClassName = L"ZNumLockCalcMainWindow";
+    wc.hCursor = LoadCursor(nullptr, IDC_ARROW);
+    wc.hbrBackground = nullptr; // Double buffered
+    wc.hIcon = m_hIconBig;
+    wc.hIconSm = m_hIconSm;
+    RegisterClassExW(&wc);
+
+    m_currentScale = m_settings.uiScalePercent / 100.0f;
+    // Create Fonts
+    RecreateFonts();
+
+    int baseW = 370, baseH = 316;
+    GetBaseSize(baseW, baseH);
+
+    int clientW = (int)std::round(baseW * m_currentScale);
+    int clientH = (int)std::round(baseH * m_currentScale);
+
+    DWORD style = WS_POPUP | WS_BORDER | WS_SYSMENU | WS_CLIPCHILDREN;
+    DWORD exStyle = WS_EX_APPWINDOW;
+    if (m_settings.alwaysOnTop) exStyle |= WS_EX_TOPMOST;
+
+    RECT rcWin = { 0, 0, clientW, clientH };
+    AdjustWindowRectEx(&rcWin, style, FALSE, exStyle);
+    int winW = rcWin.right - rcWin.left;
+    int winH = rcWin.bottom - rcWin.top;
+
+    int winX = (m_settings.windowX >= 0) ? m_settings.windowX : (GetSystemMetrics(SM_CXSCREEN) - winW) / 2;
+    int winY = (m_settings.windowY >= 0) ? m_settings.windowY : (GetSystemMetrics(SM_CYSCREEN) - winH) / 2;
+    EnsureWindowOnScreen(winX, winY, winW, winH);
+
+    m_hWnd = CreateWindowExW(exStyle, L"ZNumLockCalcMainWindow", L"ZNumLock Calculator", 
+                             style, winX, winY, winW, winH, nullptr, nullptr, m_hInstance, this);
+
+    if (!m_hWnd) return false;
+
+    if (m_hIconBig) SendMessageW(m_hWnd, WM_SETICON, ICON_BIG, (LPARAM)m_hIconBig);
+    if (m_hIconSm) SendMessageW(m_hWnd, WM_SETICON, ICON_SMALL, (LPARAM)m_hIconSm);
+
+    // Rounded window region
+    HRGN hRgn = CreateRoundRectRgn(0, 0, winW, winH, 6, 6);
+    SetWindowRgn(m_hWnd, hRgn, TRUE);
+
+    // Create History Memo Control (eHistory)
+    m_hHistory = CreateWindowExW(WS_EX_CLIENTEDGE, L"EDIT", L"", 
+                                 WS_CHILD | WS_VISIBLE | ES_MULTILINE | ES_AUTOVSCROLL | ES_READONLY | WS_VSCROLL, 
+                                 Scaled(8), Scaled(32), Scaled(311), Scaled(66), m_hWnd, (HMENU)102, m_hInstance, nullptr);
+    SendMessageW(m_hHistory, WM_SETFONT, (WPARAM)m_hFontHistory, TRUE);
+
+    // Subclass History Control to detect double clicks and load calculations
+    SetWindowLongPtrW(m_hHistory, GWLP_USERDATA, (LONG_PTR)this);
+    m_pOrigHistoryProc = (WNDPROC)SetWindowLongPtrW(m_hHistory, GWLP_WNDPROC, (LONG_PTR)MainWindow::HistorySubclassProc);
+
+    // Populate history from stored history
+    const auto& items = m_history.GetItems();
+    std::wstring histText;
+    for (const auto& item : items) {
+        histText += item.expression + L" = " + item.result + L"\r\n";
+    }
+    if (!histText.empty()) {
+        SetWindowTextW(m_hHistory, histText.c_str());
+        SendMessageW(m_hHistory, EM_SETSEL, (WPARAM)histText.length(), (LPARAM)histText.length());
+        SendMessageW(m_hHistory, EM_SCROLLCARET, 0, 0);
+    }
+
+    // Create Edit Control (eExpression)
+    m_hEdit = CreateWindowExW(WS_EX_CLIENTEDGE, L"EDIT", L"", 
+                              WS_CHILD | WS_VISIBLE | ES_AUTOHSCROLL | ES_LEFT, 
+                              Scaled(8), Scaled(106), Scaled(350), Scaled(22), m_hWnd, (HMENU)101, m_hInstance, nullptr);
+    SendMessageW(m_hEdit, WM_SETFONT, (WPARAM)m_hFontEdit, TRUE);
+
+    // Subclass Edit Control
+    SetWindowLongPtrW(m_hEdit, GWLP_USERDATA, (LONG_PTR)this);
+    m_pOrigEditProc = (WNDPROC)SetWindowLongPtrW(m_hEdit, GWLP_WNDPROC, (LONG_PTR)MainWindow::EditSubclassProc);
+
+    // Tray Icon
+    m_tray.Create(m_hWnd, m_hIconSm ? m_hIconSm : m_hIconBig, L"ZNumLock Calculator");
+
+    // Install Keyboard Hook
+    Platform::KeyboardHook::Instance().Install(m_hWnd, [this]() {
+        this->OnHotkeyTriggered();
+    });
+    Platform::KeyboardHook::Instance().UpdateSettings(m_settings);
+
+    // Initial Layout & View
+    m_skinNames = SkinLoader::ListSkins();
+    if (!m_settings.skinFile.empty()) {
+        m_skinLoader.Load(m_settings.skinFile);
+    }
+    ApplyOpacity();
+    ApplyLayoutForClient(clientW, clientH, winW, winH);
+
+    // If first run: prompt settings dialog first
+    if (m_settings.isFirstRun) {
+        ShowWindow(m_hWnd, SW_SHOW);
+        SetForegroundWindow(m_hWnd);
+        SetFocus(m_hEdit);
+        SettingsDialog::Show(m_hWnd, m_settings, [this](const Storage::Settings& s) {
+            this->ApplySettings(s);
+        });
+    } else if (!m_settings.startHidden) {
+        ShowWindow(m_hWnd, SW_SHOW);
+        SetForegroundWindow(m_hWnd);
+        SetFocus(m_hEdit);
+    }
+
+    return true;
+}
+
+void MainWindow::Run() {
+    MSG msg;
+    while (GetMessageW(&msg, nullptr, 0, 0)) {
+        TranslateMessage(&msg);
+        DispatchMessageW(&msg);
+    }
+}
+
+void MainWindow::OnHotkeyTriggered() {
+    if (IsWindowVisible(m_hWnd) && GetForegroundWindow() == m_hWnd) {
+        HideCalculator();
+    } else {
+        Platform::AutoInsert::Instance().RecordTargetWindow();
+        ShowCalculator();
+    }
+}
+
+void MainWindow::ShowCalculator() {
+    HWND hForeground = GetForegroundWindow();
+    DWORD fgThread = hForeground ? GetWindowThreadProcessId(hForeground, nullptr) : 0;
+    DWORD curThread = GetCurrentThreadId();
+
+    if (fgThread != 0 && fgThread != curThread) {
+        AttachThreadInput(curThread, fgThread, TRUE);
+    }
+
+    if (IsIconic(m_hWnd)) {
+        ShowWindow(m_hWnd, SW_RESTORE);
+    } else {
+        ShowWindow(m_hWnd, SW_SHOW);
+    }
+
+    SetForegroundWindow(m_hWnd);
+    BringWindowToTop(m_hWnd);
+
+    if (fgThread != 0 && fgThread != curThread) {
+        AttachThreadInput(curThread, fgThread, FALSE);
+    }
+
+    if (m_settings.alwaysOnTop) {
+        SetWindowPos(m_hWnd, HWND_TOPMOST, 0, 0, 0, 0, SWP_NOMOVE | SWP_NOSIZE | SWP_SHOWWINDOW);
+    } else {
+        SetWindowPos(m_hWnd, HWND_TOP, 0, 0, 0, 0, SWP_NOMOVE | SWP_NOSIZE | SWP_SHOWWINDOW);
+    }
+
+    SetFocus(m_hEdit);
+    int editLen = GetWindowTextLengthW(m_hEdit);
+    SendMessageW(m_hEdit, EM_SETSEL, (WPARAM)editLen, (LPARAM)editLen);
+}
+
+void MainWindow::HideCalculator() {
+    HideAutoComplete();
+    ShowWindow(m_hWnd, SW_HIDE);
+}
+
+void MainWindow::ToggleVisibility() {
+    if (IsWindowVisible(m_hWnd)) {
+        HideCalculator();
+    } else {
+        Platform::AutoInsert::Instance().RecordTargetWindow();
+        ShowCalculator();
+    }
+}
+
+void MainWindow::ApplyLayoutForClient(int clientW, int clientH, int winW, int winH) {
+    if (m_inApplyLayout) return;
+    if (clientW <= 0 || clientH <= 0) return;
+    m_inApplyLayout = true;
+
+    int baseW = 370, baseH = 316;
+    GetBaseSize(baseW, baseH);
+
+    m_currentScale = (float)clientW / (float)baseW;
+    if (m_currentScale < 0.5f) m_currentScale = 0.5f;
+    if (m_currentScale > 4.0f) m_currentScale = 4.0f;
+
+    RecreateFonts();
+
+    if (m_hEdit && m_hFontEdit) {
+        SendMessageW(m_hEdit, WM_SETFONT, (WPARAM)m_hFontEdit, TRUE);
+    }
+    if (m_hHistory && m_hFontHistory) {
+        SendMessageW(m_hHistory, WM_SETFONT, (WPARAM)m_hFontHistory, TRUE);
+    }
+
+    m_keypad.SetView(m_settings.viewMode, m_currentScale);
+    UpdateLayout(clientW, clientH);
+
+    if (winW > 0 && winH > 0 && m_hWnd) {
+        int rgnRadius = Scaled(6);
+        if (rgnRadius < 3) rgnRadius = 3;
+        HRGN hRgn = CreateRoundRectRgn(0, 0, winW, winH, rgnRadius, rgnRadius);
+        SetWindowRgn(m_hWnd, hRgn, TRUE);
+    }
+
+    InvalidateRect(m_hWnd, nullptr, TRUE);
+    m_inApplyLayout = false;
+}
+
+void MainWindow::UpdateLayout(int width, int height) {
+    auto S = [this](int v) -> int {
+        return Scaled(v);
+    };
+
+    if (m_settings.viewMode == Storage::ViewMode::Simple) {
+        // Simple view header
+        m_rcBtnMenu = { S(7), S(7), S(7) + S(20), S(7) + S(20) };
+        m_rcBtnClose = { width - S(7) - S(20), S(7), width - S(7), S(7) + S(20) };
+        m_rcBtnPin = { m_rcBtnClose.left - S(3) - S(20), S(7), m_rcBtnClose.left - S(3), S(7) + S(20) };
+        m_rcBtnHelp = { m_rcBtnPin.left - S(3) - S(20), S(7), m_rcBtnPin.left - S(3), S(7) + S(20) };
+        m_rcMemBadge = { m_rcBtnHelp.left - S(3) - S(26), S(7), m_rcBtnHelp.left - S(3), S(7) + S(20) };
+        m_rcTitle = { S(32), S(5), m_rcMemBadge.left - S(4), S(5) + S(22) };
+
+        if (m_hHistory) ShowWindow(m_hHistory, SW_HIDE);
+
+        // eExpression at Top=36, Left=10, Width=221, Height=20
+        m_rcEdit = { S(10), S(36), S(10) + S(221), S(36) + S(20) };
+        m_rcPreview = { S(10), S(58), S(10) + S(221), S(58) + S(16) };
+
+        // Format buttons at Top=76 (shifted +18)
+        m_rcExpFormat = { S(7), S(76), S(7) + S(44), S(76) + S(22) };
+        m_rcTrigFormat = { 0, 0, 0, 0 };
+        m_rcResFormat = { S(55), S(76), S(55) + S(44), S(76) + S(22) };
+    } else {
+        // Engineering views header
+        m_rcBtnMenu = { S(8), S(8), S(8) + S(18), S(8) + S(18) };
+        m_rcBtnClose = { width - S(8) - S(18), S(8), width - S(8), S(8) + S(18) };
+        m_rcBtnPin = { m_rcBtnClose.left - S(3) - S(18), S(8), m_rcBtnClose.left - S(3), S(8) + S(18) };
+        m_rcBtnHelp = { m_rcBtnPin.left - S(3) - S(18), S(8), m_rcBtnPin.left - S(3), S(8) + S(18) };
+        m_rcMemBadge = { m_rcBtnHelp.left - S(3) - S(28), S(8), m_rcBtnHelp.left - S(3), S(8) + S(18) };
+        m_rcTitle = { S(32), S(5), m_rcMemBadge.left - S(4), S(5) + S(24) };
+
+        if (m_settings.viewMode == Storage::ViewMode::EngineeringWithHistory) {
+            // eHistory at Top=32, Left=8, Width=311, Height=66
+            m_rcHistory = { S(8), S(32), S(8) + S(311), S(32) + S(66) };
+            if (m_hHistory) {
+                ShowWindow(m_hHistory, SW_SHOW);
+                MoveWindow(m_hHistory, m_rcHistory.left, m_rcHistory.top, 
+                           m_rcHistory.right - m_rcHistory.left, m_rcHistory.bottom - m_rcHistory.top, TRUE);
+            }
+
+            // Format buttons stacked vertically to the right of history (Left=320, Width=38, Height=22)
+            m_rcExpFormat = { S(320), S(30), S(320) + S(38), S(30) + S(22) };
+            m_rcTrigFormat = { S(320), S(55), S(320) + S(38), S(55) + S(22) };
+            m_rcResFormat = { S(320), S(80), S(320) + S(38), S(80) + S(22) };
+
+            // eExpression at Top=106, Left=8, Width=350, Height=22
+            m_rcEdit = { S(8), S(106), S(8) + S(350), S(106) + S(22) };
+            m_rcPreview = { S(8), S(130), S(8) + S(350), S(130) + S(16) };
+        } else {
+            // Engineering without history
+            if (m_hHistory) ShowWindow(m_hHistory, SW_HIDE);
+
+            // Format buttons horizontal row (Top=30)
+            m_rcExpFormat = { S(8), S(30), S(8) + S(38), S(30) + S(22) };
+            m_rcTrigFormat = { S(150), S(30), S(150) + S(40), S(30) + S(22) };
+            m_rcResFormat = { S(320), S(30), S(320) + S(38), S(30) + S(22) };
+
+            // Edit control at Top=55, Left=8, Width=350, Height=22
+            m_rcEdit = { S(8), S(55), S(8) + S(350), S(55) + S(22) };
+            m_rcPreview = { S(8), S(79), S(8) + S(350), S(79) + S(16) };
+            if (m_settings.viewMode == Storage::ViewMode::Programmer) {
+                m_rcProgStrip = { S(8), S(97), S(8) + S(350), S(97) + S(20) };
+            } else {
+                m_rcProgStrip = { 0, 0, 0, 0 };
+            }
+        }
+    }
+    if (m_settings.viewMode == Storage::ViewMode::Simple || m_settings.viewMode == Storage::ViewMode::EngineeringWithHistory) {
+        m_rcProgStrip = { 0, 0, 0, 0 };
+    }
+
+    if (m_hEdit) {
+        MoveWindow(m_hEdit, m_rcEdit.left, m_rcEdit.top, 
+                   m_rcEdit.right - m_rcEdit.left, m_rcEdit.bottom - m_rcEdit.top, TRUE);
+    }
+
+    UpdateToolTips();
+}
+
+void MainWindow::UpdateToolTips() {
+    if (m_hToolTip) {
+        DestroyWindow(m_hToolTip);
+        m_hToolTip = nullptr;
+    }
+
+    m_hToolTip = CreateWindowExW(WS_EX_TOPMOST, TOOLTIPS_CLASS, nullptr,
+                                 WS_POPUP | TTS_ALWAYSTIP | TTS_NOPREFIX,
+                                 CW_USEDEFAULT, CW_USEDEFAULT, CW_USEDEFAULT, CW_USEDEFAULT,
+                                 m_hWnd, nullptr, m_hInstance, nullptr);
+    if (!m_hToolTip) return;
+
+    SetWindowPos(m_hToolTip, HWND_TOPMOST, 0, 0, 0, 0, SWP_NOMOVE | SWP_NOSIZE | SWP_NOACTIVATE);
+    SendMessageW(m_hToolTip, TTM_SETDELAYTIME, TTDT_INITIAL, (LPARAM)500); // 500 ms hover
+    SendMessageW(m_hToolTip, TTM_SETDELAYTIME, TTDT_AUTOPOP, (LPARAM)12000); // 12 seconds visible
+    SendMessageW(m_hToolTip, TTM_SETDELAYTIME, TTDT_RESHOW, (LPARAM)200);
+    SendMessageW(m_hToolTip, TTM_SETMAXTIPWIDTH, 0, 320); // Multi-line word wrap
+
+    auto addTool = [&](UINT_PTR id, const RECT& rc) {
+        if (rc.right <= rc.left || rc.bottom <= rc.top) return;
+        TOOLINFOW ti = { 0 };
+        ti.cbSize = TTTOOLINFOW_V2_SIZE;
+        ti.uFlags = TTF_SUBCLASS;
+        ti.hwnd = m_hWnd;
+        ti.uId = id;
+        ti.rect = rc;
+        ti.lpszText = LPSTR_TEXTCALLBACKW;
+        SendMessageW(m_hToolTip, TTM_ADDTOOLW, 0, (LPARAM)&ti);
+    };
+
+    // Header buttons
+    addTool(10001, m_rcBtnMenu);
+    addTool(10008, m_rcMemBadge);
+    addTool(10002, m_rcBtnHelp);
+    addTool(10003, m_rcBtnPin);
+    addTool(10004, m_rcBtnClose);
+
+    // Format buttons
+    if (m_settings.viewMode != Storage::ViewMode::Simple) {
+        addTool(10005, m_rcExpFormat);
+        addTool(10006, m_rcTrigFormat);
+        addTool(10007, m_rcResFormat);
+    } else {
+        addTool(10005, m_rcExpFormat);
+        addTool(10007, m_rcResFormat);
+    }
+
+    // Keypad buttons
+    for (const auto& btn : m_keypad.GetButtons()) {
+        addTool(btn.id, btn.rect);
+    }
+
+    // Input, preview, and history areas
+    addTool(10009, m_rcPreview);
+    if (m_hEdit) {
+        TOOLINFOW ti = {};
+        ti.cbSize = TTTOOLINFOW_V2_SIZE;
+        ti.uFlags = TTF_SUBCLASS | TTF_IDISHWND;
+        ti.hwnd = m_hWnd;
+        ti.uId = reinterpret_cast<UINT_PTR>(m_hEdit);
+        ti.lpszText = LPSTR_TEXTCALLBACKW;
+        SendMessageW(m_hToolTip, TTM_ADDTOOLW, 0, (LPARAM)&ti);
+    }
+    if (m_hHistory) {
+        TOOLINFOW ti = {};
+        ti.cbSize = TTTOOLINFOW_V2_SIZE;
+        ti.uFlags = TTF_SUBCLASS | TTF_IDISHWND;
+        ti.hwnd = m_hWnd;
+        ti.uId = reinterpret_cast<UINT_PTR>(m_hHistory);
+        ti.lpszText = LPSTR_TEXTCALLBACKW;
+        SendMessageW(m_hToolTip, TTM_ADDTOOLW, 0, (LPARAM)&ti);
+    }
+}
+
+std::wstring MainWindow::GetTooltipForId(UINT_PTR id) const {
+    // Header buttons
+    if (id == 10001) return L"Главное меню калькулятора — выбор обложек, вида интерфейса, масштаба и настроек";
+    if (id == 10008) {
+        int c = m_settings.activeMemoryCell;
+        std::wstring cellLabel = (c == 0) ? L"M" : (L"M" + std::to_wstring(c));
+        if (!m_engine.IsMemoryEmpty(c)) {
+            return L"Память " + cellLabel + L" = " + FormatCurrentValue(m_engine.GetMemory(c)) + L" (клик — выбрать ячейку M0–M9)";
+        }
+        return L"Ячейка памяти " + cellLabel + L" пуста (клик — выбрать ячейку M0–M9)";
+    }
+    if (id == 10002) return L"Справка — каталог доступных математических функций, констант и пользовательских формул .udf";
+    if (id == 10009) return L"Предпросмотр результата в реальном времени (до нажатия Enter)";
+    if (reinterpret_cast<HWND>(id) == m_hEdit) return L"Поле ввода выражения: Enter — посчитать, Esc — очистить, ↑/↓ — история, Ctrl+Space — подсказки функций, правый клик — меню Excel/Docs/НДС";
+    if (reinterpret_cast<HWND>(id) == m_hHistory) return L"Журнал последних расчётов: двойной клик по строке — вставить в поле ввода, правый клик — копировать/сохранить/очистить";
+    if (id == 10003) return m_settings.alwaysOnTop ? L"Окно закреплено поверх всех окон (нажмите для открепления)" : L"Закрепить окно поверх всех остальных окон";
+    if (id == 10004) return L"Скрыть калькулятор в трей (быстрый вызов по клавише Insert или NumLock)";
+
+    // Format indicators
+    if (id == 10005) {
+        static const wchar_t* baseNames[] = { L"DEC (десятичная)", L"HEX (16-ричная)", L"BIN (двоичная)", L"OCT (8-ричная)" };
+        int bi = (m_settings.inputBase >= 0 && m_settings.inputBase <= 3) ? m_settings.inputBase : 0;
+        return std::wstring(L"Формат ввода чисел: ") + baseNames[bi] + L" — нажмите для переключения";
+    }
+    if (id == 10006) {
+        if (m_settings.trigMode == 0) return L"Режим углов: DEG (градусы, 360° в круге) — нажмите для переключения";
+        if (m_settings.trigMode == 1) return L"Режим углов: RAD (радианы, 2π в круге) — нажмите для переключения";
+        return L"Режим углов: GRAD (грады, 400 в круге) — нажмите для переключения";
+    }
+    if (id == 10007) return L"Формат ответа: DEC (число), HEX (16-ричный), BIN (двоичный), SCI (научный), TIME (время), ROM (римский)";
+
+    // Keypad buttons
+    for (const auto& btn : m_keypad.GetButtons()) {
+        if (btn.id == id) {
+            // Trigonometry / Log / Powers
+            if (btn.caption == L"&cos") {
+                if (m_inv && m_hyp) return L"arccosh(x) — гиперболический арккосинус";
+                if (m_inv) return L"arccos(x) — арккосинус: находит угол по значению его косинуса";
+                if (m_hyp) return L"cosh(x) — гиперболический косинус";
+                return L"cos(x) — косинус угла";
+            }
+            if (btn.caption == L"&sin") {
+                if (m_inv && m_hyp) return L"arcsinh(x) — гиперболический арксинус";
+                if (m_inv) return L"arcsin(x) — арксинус: находит угол по значению его синуса";
+                if (m_hyp) return L"sinh(x) — гиперболический синус";
+                return L"sin(x) — синус угла";
+            }
+            if (btn.caption == L"&tan") {
+                if (m_inv && m_hyp) return L"arctanh(x) — гиперболический арктангенс";
+                if (m_inv) return L"arctan(x) — арктангенс: находит угол по значению его тангенса";
+                if (m_hyp) return L"tanh(x) — гиперболический тангенс";
+                return L"tan(x) — тангенс угла";
+            }
+            if (btn.caption == L"s&ec") {
+                if (m_inv) return L"arcsec(x) — арксеканс (обратный секанс)";
+                return L"sec(x) — секанс угла (величина 1 / cos(x))";
+            }
+            if (btn.caption == L"c&osec") {
+                if (m_inv) return L"arccosec(x) — арккосеканс (обратный косеканс)";
+                return L"cosec(x) — косеканс угла (величина 1 / sin(x))";
+            }
+            if (btn.caption == L"s&qrt") {
+                if (m_inv) return L"sqr(x) — возведение в квадрат: x² (умножение числа само на себя)";
+                return L"sqrt(x) — квадратный корень из числа: √x";
+            }
+            if (btn.caption == L"e&xp") {
+                if (m_inv) return L"ln(x) — натуральный логарифм (по основанию e)";
+                return L"exp(x) — экспонента: математическая константа e в степени x (eˣ)";
+            }
+            if (btn.caption == L"&10^X") {
+                if (m_inv) return L"log10(x) — десятичный логарифм (по основанию 10)";
+                return L"10^x — число 10, возведенное в степень x";
+            }
+            if (btn.caption == L"&pi") {
+                if (m_inv) return L"e ≈ 2.71828 — основание натурального логарифма (число Эйлера)";
+                return L"π ≈ 3.14159 — число Пи (отношение длины окружности к ее диаметру)";
+            }
+            if (btn.caption == L"&degtorad") {
+                if (m_inv) return L"radtodeg(x) — перевести угол из радиан в градусы";
+                return L"degtorad(x) — перевести угол из градусов в радианы";
+            }
+            if (btn.caption == L"gr&adtorad") {
+                if (m_inv) return L"radtograd(x) — перевести угол из радиан в грады";
+                return L"gradtorad(x) — перевести угол из градов в радианы";
+            }
+            if (btn.caption == L"dmstode&g") {
+                if (m_inv) return L"degtodms(x) — перевести десятичные градусы в градусы, минуты и секунды";
+                return L"dmstodeg(x) — перевести градусы.минутыСекунды в десятичные градусы";
+            }
+
+            // Toolbar Commands
+            if (btn.actionText == L"CMD_INV") {
+                return m_inv ? L"Inv* включен — нажмите, чтобы вернуться к прямым функциям" 
+                             : L"Inv — переключить кнопки на обратные функции (arccos, arcsin, ln, sqr...)";
+            }
+            if (btn.actionText == L"CMD_HYP") {
+                return m_hyp ? L"Hyp* включен — нажмите, чтобы вернуться к обычным функциям" 
+                             : L"Hyp — переключить тригонометрические кнопки на гиперболические (cosh, sinh, tanh)";
+            }
+            if (btn.actionText == L"CMD_MC") return L"MC (Memory Clear) — очистить память калькулятора (сбросить в 0)";
+            if (btn.actionText == L"CMD_MR") return L"MR (Memory Recall) — вставить сохраненное число из памяти в формулу";
+            if (btn.actionText == L"CMD_MS") return L"MS (Memory Store) — записать текущий результат в память калькулятора";
+            if (btn.actionText == L"CMD_MPLUS") return L"M+ (Memory Add) — прибавить текущее число к сохраненному в памяти";
+            if (btn.actionText == L"CMD_MMINUS") return L"M- (Memory Subtract) — вычесть текущее число из сохраненного в памяти";
+
+            if (btn.actionText == L"CMD_PASTE") return L"Вставить (Paste) — вставить скопированный текст или формулу из буфера обмена";
+            if (btn.actionText == L"CMD_COPY") return L"Копировать (Copy) — скопировать текущий текст поля ввода в буфер обмена";
+            if (btn.actionText == L"CMD_ACLIP") {
+                return m_settings.autoCopyClipboard 
+                    ? L"Автобуфер включен — каждый результат сразу копируется в буфер обмена" 
+                    : L"Автобуфер (Clip) — включить автоматическое копирование каждого результата в буфер обмена";
+            }
+            if (btn.actionText == L"CMD_AINSERT") {
+                return m_settings.autoInsert 
+                    ? L"Автовставка включена — результат сразу впечатывается в ваш документ" 
+                    : L"Автовставка (Ins) — включить автоматическую вставку результата в активное окно/документ";
+            }
+            if (btn.actionText == L"CMD_AEXEC") {
+                return m_settings.autoExecute 
+                    ? L"Автовычисление включено — при нажатии функции результат сразу считается" 
+                    : L"Автовычисление (Auto) — включить немедленный расчет функций без нажатия Enter";
+            }
+            if (btn.actionText == L"CMD_EXPFORMAT") return L"Формат ввода чисел: DEC — десятичные (обычные числа), HEX, BIN, OCT";
+            if (btn.actionText == L"CMD_RESFORMAT") return L"Формат ответа: DEC (число), HEX (16-ричный), BIN (двоичный), SCI (научный), TIME (время), ROM (римский)";
+
+            if (btn.actionText == L"CMD_BACKSPACE") return L"BS (Backspace) — стереть последний введенный символ";
+            if (btn.actionText == L"CMD_CLEAR") return L"C (Clear / Esc) — полностью очистить строку ввода";
+            if (btn.actionText == L"CMD_ENTER") return L"= (Enter) — вычислить математическое выражение и записать в историю";
+
+            // Operators
+            if (btn.actionText == L"/") return L"Деление ( / )";
+            if (btn.actionText == L"*") return L"Умножение ( * )";
+            if (btn.actionText == L"-") return L"Вычитание ( - )";
+            if (btn.actionText == L"+") return L"Сложение ( + )";
+            if (btn.actionText == L"^") return L"Возведение в степень: x^y";
+            if (btn.actionText == L"\'") return L"Минуты и секунды для углов и времени: градусы'минуты'секунды";
+            if (btn.actionText == L"D") return L"Символ градусов для угловых вычислений: 45D";
+            if (btn.actionText == L"(") return L"Открывающая круглая скобка";
+            if (btn.actionText == L")") return L"Закрывающая круглая скобка";
+            if (btn.actionText == L".") return L"Десятичная точка (разделитель целой и дробной части)";
+            if (btn.actionText == L"%") return L"Процент (%) — вычисление процентов от числа";
+            if (btn.actionText == L"1/") return L"1/x — обратная величина (деление единицы на число)";
+
+            // Digits
+            if (btn.type == ButtonType::Numeric) {
+                return L"Цифра " + btn.caption;
+            }
+
+            if (!btn.tooltip.empty()) return btn.tooltip;
+            return btn.caption;
+        }
+    }
+    return L"";
+}
+
+std::wstring MainWindow::GetEditText() const {
+    int len = GetWindowTextLengthW(m_hEdit);
+    if (len <= 0) return L"";
+    std::wstring text(len + 1, 0);
+    GetWindowTextW(m_hEdit, &text[0], len + 1);
+    text.pop_back();
+    return text;
+}
+
+void MainWindow::SetEditText(const std::wstring& text) {
+    SetWindowTextW(m_hEdit, text.c_str());
+    SendMessageW(m_hEdit, EM_SETSEL, (WPARAM)text.length(), (LPARAM)text.length());
+    EvaluateExpression(false);
+}
+
+void MainWindow::InsertTextToEdit(const std::wstring& text) {
+    SendMessageW(m_hEdit, EM_REPLACESEL, TRUE, (LPARAM)text.c_str());
+    SetFocus(m_hEdit);
+    EvaluateExpression(false);
+}
+
+std::wstring MainWindow::FormatCurrentValue(const Core::Value& val) const {
+    if (val.IsError()) return val.errorMsg;
+
+    std::wstring formatted;
+    switch (m_settings.resultFormat) {
+        case 1: return val.FormatHex();
+        case 2: return val.FormatBin();
+        case 3: return val.FormatOct();
+        case 4:
+            formatted = val.FormatSci();
+            break;
+        case 5: return val.FormatTime();
+        case 6: return val.FormatRoman();
+        case 0:
+        default:
+            formatted = val.FormatDec(m_settings.decimalPrecision, m_settings.groupDigits);
+            break;
+    }
+    if (m_settings.decimalComma) {
+        for (wchar_t& ch : formatted) {
+            if (ch == L'.') ch = L',';
+        }
+    }
+    return formatted;
+}
+
+void MainWindow::EvaluateExpression(bool executeEnter) {
+    std::wstring expr = GetEditText();
+    if (expr.empty()) {
+        m_currentResultStr = L"0";
+        m_lastValue = Core::Value(0.0);
+        if (m_hWnd) {
+            InvalidateRect(m_hWnd, &m_rcPreview, FALSE);
+            if (m_rcProgStrip.bottom > m_rcProgStrip.top) InvalidateRect(m_hWnd, &m_rcProgStrip, FALSE);
+        }
+        return;
+    }
+
+    try {
+        Core::Parser parser(expr, m_engine, &m_udfEngine, m_settings.inputBase, m_settings.sequentialEval);
+        m_lastValue = parser.Evaluate();
+        m_currentResultStr = FormatCurrentValue(m_lastValue);
+        if (m_hWnd) {
+            InvalidateRect(m_hWnd, &m_rcPreview, FALSE);
+            if (m_rcProgStrip.bottom > m_rcProgStrip.top) InvalidateRect(m_hWnd, &m_rcProgStrip, FALSE);
+        }
+
+        if (executeEnter) {
+            if (m_lastValue.IsError()) {
+                MessageBeep(MB_ICONWARNING);
+                return;
+            }
+
+            // Save to history list
+            m_history.Add(expr, m_currentResultStr);
+            m_history.Save(Storage::History::GetDefaultHistoryPath());
+
+            // Append to on-screen history control (eHistory)
+            if (m_hHistory) {
+                std::wstring line = expr + L" = " + m_currentResultStr + L"\r\n";
+                int len = GetWindowTextLengthW(m_hHistory);
+                SendMessageW(m_hHistory, EM_SETSEL, (WPARAM)len, (LPARAM)len);
+                SendMessageW(m_hHistory, EM_REPLACESEL, FALSE, (LPARAM)line.c_str());
+                SendMessageW(m_hHistory, EM_SCROLLCARET, 0, 0);
+            }
+
+            // Auto copy to clipboard
+            if (m_settings.autoCopyClipboard) {
+                Platform::AutoInsert::CopyToClipboard(m_hWnd, m_currentResultStr);
+            }
+
+            // Auto insert into active target window
+            if (m_settings.autoInsert) {
+                std::wstring outStr = m_currentResultStr;
+                if (!m_settings.insertSuffix.empty()) outStr += L" " + m_settings.insertSuffix;
+                Platform::AutoInsert::Instance().PasteTextToTarget(outStr, m_hWnd);
+                HideCalculator();
+            }
+
+            // Replace edit text with clean result and place caret at the end
+            SetWindowTextW(m_hEdit, m_currentResultStr.c_str());
+            LPARAM len = static_cast<LPARAM>(m_currentResultStr.length());
+            SendMessageW(m_hEdit, EM_SETSEL, (WPARAM)len, len);
+        }
+    } catch (...) {
+        m_currentResultStr = L"Ошибка";
+        if (executeEnter) {
+            MessageBeep(MB_ICONWARNING);
+        }
+    }
+}
+
+void MainWindow::CycleExpFormat() {
+    m_settings.inputBase = (m_settings.inputBase + 1) % 4;
+    m_settings.Save(Storage::Settings::GetDefaultIniPath());
+    EvaluateExpression(false);
+    InvalidateRect(m_hWnd, nullptr, FALSE);
+}
+
+void MainWindow::CycleTrigFormat() {
+    m_settings.trigMode = (m_settings.trigMode + 1) % 3;
+    m_engine.trigMode = static_cast<Core::TrigMode>(m_settings.trigMode);
+    m_settings.Save(Storage::Settings::GetDefaultIniPath());
+    InvalidateRect(m_hWnd, nullptr, FALSE);
+}
+
+void MainWindow::CycleResFormat() {
+    m_settings.resultFormat = (m_settings.resultFormat + 1) % 7;
+    m_settings.Save(Storage::Settings::GetDefaultIniPath());
+    EvaluateExpression(false);
+    InvalidateRect(m_hWnd, nullptr, FALSE);
+}
+
+void MainWindow::ClearHistoryDisplay() {
+    if (m_hHistory) {
+        SetWindowTextW(m_hHistory, L"");
+    }
+}
+
+void MainWindow::ClearHistory() {
+    if (m_history.Size() == 0) return;
+    if (MessageBoxW(m_hWnd, L"Вы действительно хотите полностью очистить всю историю вычислений?\nЭто действие нельзя будет отменить.", 
+                    L"Очистка истории", MB_YESNO | MB_ICONQUESTION | MB_DEFBUTTON2) == IDYES) {
+        m_history.Clear();
+        m_history.Save(Storage::History::GetDefaultHistoryPath());
+        ClearHistoryDisplay();
+    }
+}
+
+void MainWindow::ExportHistoryToFile() {
+    if (m_history.Size() == 0) {
+        MessageBoxW(m_hWnd, L"История вычислений пуста — нечего сохранять.", L"Экспорт истории", MB_OK | MB_ICONINFORMATION);
+        return;
+    }
+
+    wchar_t szFile[MAX_PATH] = L"История_вычислений.txt";
+    OPENFILENAMEW ofn = { sizeof(OPENFILENAMEW) };
+    ofn.hwndOwner = m_hWnd;
+    ofn.lpstrFilter = L"Текстовые файлы (*.txt)\0*.txt\0Все файлы (*.*)\0*.*\0";
+    ofn.lpstrFile = szFile;
+    ofn.nMaxFile = MAX_PATH;
+    ofn.Flags = OFN_OVERWRITEPROMPT | OFN_PATHMUSTEXIST;
+    ofn.lpstrDefExt = L"txt";
+    ofn.lpstrTitle = L"Сохранить историю вычислений в текстовый файл";
+
+    if (GetSaveFileNameW(&ofn)) {
+        if (m_history.ExportToFile(szFile)) {
+            MessageBoxW(m_hWnd, (L"История вычислений успешно сохранена в файл:\n\n" + std::wstring(szFile)).c_str(), 
+                        L"Экспорт истории", MB_OK | MB_ICONINFORMATION);
+        } else {
+            MessageBoxW(m_hWnd, L"Не удалось записать файл. Проверьте права доступа к выбранной папке.", 
+                        L"Ошибка экспорта", MB_OK | MB_ICONERROR);
+        }
+    }
+}
+
+void MainWindow::ExportHistoryToCsv() {
+    if (m_history.Size() == 0) {
+        MessageBoxW(m_hWnd, L"История вычислений пуста — нечего сохранять.", L"Экспорт в CSV", MB_OK | MB_ICONINFORMATION);
+        return;
+    }
+
+    wchar_t szFile[MAX_PATH] = L"История_вычислений.csv";
+    OPENFILENAMEW ofn = { sizeof(OPENFILENAMEW) };
+    ofn.hwndOwner = m_hWnd;
+    ofn.lpstrFilter = L"CSV для Excel (*.csv)\0*.csv\0Все файлы (*.*)\0*.*\0";
+    ofn.lpstrFile = szFile;
+    ofn.nMaxFile = MAX_PATH;
+    ofn.Flags = OFN_OVERWRITEPROMPT | OFN_PATHMUSTEXIST;
+    ofn.lpstrDefExt = L"csv";
+    ofn.lpstrTitle = L"Сохранить историю вычислений в CSV (для Excel)";
+
+    if (GetSaveFileNameW(&ofn)) {
+        if (m_history.ExportToCsv(szFile)) {
+            MessageBoxW(m_hWnd, (L"История успешно сохранена в CSV:\n\n" + std::wstring(szFile)).c_str(),
+                        L"Экспорт в CSV", MB_OK | MB_ICONINFORMATION);
+        } else {
+            MessageBoxW(m_hWnd, L"Не удалось сохранить файл CSV.", L"Ошибка экспорта", MB_OK | MB_ICONERROR);
+        }
+    }
+}
+
+void MainWindow::ApplyOpacity() {
+    if (!m_hWnd) return;
+    int pct = m_settings.opacityPercent;
+    if (pct < 30) pct = 30;
+    if (pct > 100) pct = 100;
+    LONG_PTR ex = GetWindowLongPtrW(m_hWnd, GWL_EXSTYLE);
+    if (pct < 100) {
+        SetWindowLongPtrW(m_hWnd, GWL_EXSTYLE, ex | WS_EX_LAYERED);
+        BYTE alpha = static_cast<BYTE>((pct * 255) / 100);
+        SetLayeredWindowAttributes(m_hWnd, 0, alpha, LWA_ALPHA);
+    } else if (ex & WS_EX_LAYERED) {
+        SetLayeredWindowAttributes(m_hWnd, 0, 255, LWA_ALPHA);
+        SetWindowLongPtrW(m_hWnd, GWL_EXSTYLE, ex & ~WS_EX_LAYERED);
+    }
+}
+
+HMENU MainWindow::BuildOfficeSubmenu() const {
+    HMENU hSub = CreatePopupMenu();
+    wchar_t rateBuf[32];
+    swprintf_s(rateBuf, L"%g", m_settings.vatRate);
+    std::wstring addVat = L"+НДС (" + std::wstring(rateBuf) + L"%)";
+    std::wstring subVat = L"−НДС (выделить " + std::wstring(rateBuf) + L"%)";
+    AppendMenuW(hSub, MF_STRING, 5001, addVat.c_str());
+    AppendMenuW(hSub, MF_STRING, 5002, subVat.c_str());
+    AppendMenuW(hSub, MF_STRING, 5003, L"Копировать таблицу НДС (без НДС → в буфер)");
+    AppendMenuW(hSub, MF_STRING, 5004, L"Копировать таблицу НДС (с НДС → в буфер)");
+    AppendMenuW(hSub, MF_SEPARATOR, 0, nullptr);
+    AppendMenuW(hSub, MF_STRING, 5010, L"Копировать для Excel (без пробелов)");
+    AppendMenuW(hSub, MF_STRING, 5011, L"Копировать как формулу (=(...))");
+    AppendMenuW(hSub, MF_STRING, 5012, L"Копировать денежный формат (+ суффикс)");
+    AppendMenuW(hSub, MF_STRING, 5013, L"Копировать число прописью");
+    AppendMenuW(hSub, MF_SEPARATOR, 0, nullptr);
+    AppendMenuW(hSub, MF_STRING, 5020, L"Рассчитать столбец чисел из буфера (Excel)...");
+    return hSub;
+}
+
+void MainWindow::HandleOfficeCommand(int cmd) {
+    if (cmd == 5001) {
+        double v = m_lastValue.AsDouble();
+        double res = v * (1.0 + m_settings.vatRate / 100.0);
+        SetEditText(Core::Value(res).FormatDec(2, false));
+    } else if (cmd == 5002) {
+        double v = m_lastValue.AsDouble();
+        double res = v / (1.0 + m_settings.vatRate / 100.0);
+        SetEditText(Core::Value(res).FormatDec(2, false));
+    } else if (cmd == 5003 || cmd == 5004) {
+        std::wstring tsv = Core::OfficeTools::BuildVatTableTsv(
+            m_lastValue.AsDouble(), m_settings.vatRate, cmd == 5004, m_settings.decimalComma);
+        Platform::AutoInsert::CopyToClipboard(m_hWnd, tsv);
+        MessageBoxW(m_hWnd, (L"Таблица НДС скопирована в буфер (для Excel/Word):\n\n" + tsv).c_str(),
+                    L"Таблица НДС", MB_OK | MB_ICONINFORMATION);
+    } else if (cmd == 5010) {
+        Platform::AutoInsert::CopyToClipboard(m_hWnd,
+            Core::OfficeTools::FormatForExcel(m_lastValue, m_settings.decimalComma));
+    } else if (cmd == 5011) {
+        std::wstring formula = Core::OfficeTools::FormatAsFormula(GetEditText());
+        if (!formula.empty()) Platform::AutoInsert::CopyToClipboard(m_hWnd, formula);
+    } else if (cmd == 5012) {
+        Platform::AutoInsert::CopyToClipboard(m_hWnd,
+            Core::OfficeTools::FormatMoney(m_lastValue, m_settings.decimalComma, m_settings.insertSuffix));
+    } else if (cmd == 5013) {
+        auto cur = static_cast<Core::WordsCurrency>(m_settings.wordsCurrency);
+        std::wstring words = Core::OfficeTools::NumberToRussianWords(m_lastValue.AsDouble(), cur);
+        Platform::AutoInsert::CopyToClipboard(m_hWnd, words);
+        MessageBoxW(m_hWnd, (L"Скопировано в буфер обмена:\n\n" + words).c_str(),
+                    L"Число прописью", MB_OK | MB_ICONINFORMATION);
+    } else if (cmd == 5020) {
+        std::wstring clip = Platform::AutoInsert::GetClipboardText(m_hWnd);
+        auto nums = Core::OfficeTools::ParseNumbersColumn(clip);
+        auto st = Core::OfficeTools::ComputeColumnStats(nums);
+        if (!st.valid) {
+            MessageBoxW(m_hWnd, L"В буфере обмена не найдено чисел.\nСкопируйте столбец чисел в Excel и попробуйте снова.",
+                        L"Анализ столбца Excel", MB_OK | MB_ICONINFORMATION);
+            return;
+        }
+        auto fmt = [&](double v) {
+            Core::Value cv(v);
+            std::wstring s = cv.FormatDec(m_settings.decimalPrecision, m_settings.groupDigits);
+            if (m_settings.decimalComma) for (wchar_t& ch : s) if (ch == L'.') ch = L',';
+            return s;
+        };
+        std::wstring msg = L"Количество чисел: " + std::to_wstring(st.count) +
+                           L"\nСумма: " + fmt(st.sum) +
+                           L"\nСреднее: " + fmt(st.avg) +
+                           L"\nМедиана: " + fmt(st.median) +
+                           L"\nМинимум: " + fmt(st.minVal) +
+                           L"\nМаксимум: " + fmt(st.maxVal) +
+                           L"\n\nНажмите «Да», чтобы вставить сумму в калькулятор и скопировать её.";
+        if (MessageBoxW(m_hWnd, msg.c_str(), L"Анализ столбца чисел из Excel", MB_YESNO | MB_ICONINFORMATION) == IDYES) {
+            std::wstring sumForEdit = Core::Value(st.sum).FormatDec(-1, false);
+            SetEditText(sumForEdit);
+            Platform::AutoInsert::CopyToClipboard(m_hWnd,
+                Core::OfficeTools::FormatForExcel(Core::Value(st.sum), m_settings.decimalComma));
+        }
+    }
+}
+
+void MainWindow::PasteLastAnswerToTarget() {
+    std::wstring ans = FormatCurrentValue(m_engine.GetAns());
+    if (ans.empty()) return;
+    if (!m_settings.insertSuffix.empty()) ans += L" " + m_settings.insertSuffix;
+    Platform::AutoInsert::Instance().RecordTargetWindow();
+    Platform::AutoInsert::Instance().PasteTextToTarget(ans, nullptr);
+}
+
+void MainWindow::CalculateSelectedText() {
+    std::wstring prevClip = Platform::AutoInsert::GetClipboardText(m_hWnd);
+    Platform::AutoInsert::SendCtrlC();
+    Sleep(90);
+    std::wstring sel = Platform::AutoInsert::GetClipboardText(m_hWnd);
+    if (sel.empty() || sel == prevClip) {
+        // Fallback: still evaluate clipboard if non-empty
+        if (sel.empty()) return;
+    }
+    // Trim whitespace/newlines
+    while (!sel.empty() && (sel.back() == L'\r' || sel.back() == L'\n' || sel.back() == L' ' || sel.back() == L'\t')) sel.pop_back();
+    size_t start = 0;
+    while (start < sel.size() && (sel[start] == L' ' || sel[start] == L'\t')) start++;
+    sel = sel.substr(start);
+    if (sel.empty()) return;
+
+    ShowCalculator();
+    SetEditText(sel);
+    EvaluateExpression(true);
+    Platform::AutoInsert::CopyToClipboard(m_hWnd, m_currentResultStr);
+}
+
+void MainWindow::ShowHistoryDialog() {
+    HistoryDialog::Show(m_hWnd, m_history, 
+        [this](const std::wstring& expr) { this->SetEditText(expr); },
+        [this]() { this->ClearHistoryDisplay(); }
+    );
+}
+
+void MainWindow::ShowFuncsDialog() {
+    HideAutoComplete();
+    FuncsDialog::Show(m_hWnd, m_udfEngine, m_engine, GetEditText(), [this](const std::wstring& text) {
+        this->InsertTextToEdit(text);
+    });
+}
+
+void MainWindow::ShowNotepadDialog() {
+    HideAutoComplete();
+    NotepadDialog::Show(m_hWnd, m_engine, m_udfEngine, m_settings, [this](const std::wstring& text) {
+        this->SetEditText(text);
+    });
+}
+
+void MainWindow::ShowCurrencyDialog() {
+    HideAutoComplete();
+    std::wstring initAmt = m_lastValue.IsError() ? L"100" : m_lastValue.FormatDec(2, false);
+    CurrencyDialog::Show(m_hWnd, initAmt, [this](const std::wstring& text) {
+        this->SetEditText(text);
+    });
+}
+
+void MainWindow::ApplySkin(const std::wstring& skinName) {
+    m_settings.skinFile = skinName;
+    m_settings.Save(Storage::Settings::GetDefaultIniPath());
+    if (skinName.empty()) {
+        m_skinLoader.Unload();
+    } else {
+        m_skinLoader.Load(skinName);
+    }
+    if (m_hEditBrush) { DeleteObject(m_hEditBrush); m_hEditBrush = nullptr; }
+    if (m_hHistoryBrush) { DeleteObject(m_hHistoryBrush); m_hHistoryBrush = nullptr; }
+    RedrawWindow(m_hWnd, nullptr, nullptr, RDW_INVALIDATE | RDW_ERASE | RDW_FRAME | RDW_ALLCHILDREN | RDW_UPDATENOW);
+}
+
+void MainWindow::HideAutoComplete() {
+    if (m_hAutoComplete && IsWindowVisible(m_hAutoComplete)) {
+        ShowWindow(m_hAutoComplete, SW_HIDE);
+    }
+}
+
+void MainWindow::UpdateAutoComplete(bool forceShow) {
+    if (!m_hEdit || !m_hWnd || m_acUpdating) return;
+
+    std::wstring text = GetEditText();
+    DWORD selStart = 0, selEnd = 0;
+    SendMessageW(m_hEdit, EM_GETSEL, (WPARAM)&selStart, (LPARAM)&selEnd);
+    if (selStart != selEnd || selEnd > text.size()) {
+        HideAutoComplete();
+        return;
+    }
+
+    size_t wordEnd = selEnd;
+    size_t wordStart = wordEnd;
+    while (wordStart > 0 && (iswalnum(text[wordStart - 1]) || text[wordStart - 1] == L'_')) {
+        wordStart--;
+    }
+    std::wstring prefix = text.substr(wordStart, wordEnd - wordStart);
+    if (!forceShow && prefix.size() < 2) {
+        HideAutoComplete();
+        return;
+    }
+    // Skip pure numbers
+    bool hasLetter = false;
+    for (wchar_t ch : prefix) if (iswalpha(ch) || ch == L'_') { hasLetter = true; break; }
+    if (!forceShow && !hasLetter) {
+        HideAutoComplete();
+        return;
+    }
+
+    std::wstring lowerPref = prefix;
+    for (wchar_t& ch : lowerPref) ch = towlower(ch);
+
+    struct AcItem { std::wstring label; std::wstring insert; };
+    std::vector<AcItem> matches;
+    auto addMatch = [&](const std::wstring& name, bool isFunc, const std::wstring& hint) {
+        std::wstring ln = name;
+        for (wchar_t& ch : ln) ch = towlower(ch);
+        if (!lowerPref.empty() && ln.find(lowerPref) != 0) return;
+        for (const auto& ex : matches) {
+            std::wstring le = ex.insert;
+            for (wchar_t& ch : le) ch = towlower(ch);
+            std::wstring cand = isFunc ? (name + L"(") : name;
+            std::wstring lc = cand;
+            for (wchar_t& ch : lc) ch = towlower(ch);
+            if (le == lc) return;
+        }
+        std::wstring lbl = isFunc ? (name + L"()") : name;
+        if (!hint.empty()) lbl += L"  — " + hint;
+        matches.push_back({ lbl, isFunc ? (name + L"(") : name });
+    };
+
+    static const wchar_t* builtins[] = {
+        L"sin", L"cos", L"tan", L"cotan", L"sec", L"cosec",
+        L"arcsin", L"arccos", L"arctan", L"sinh", L"cosh", L"tanh",
+        L"sqrt", L"sqr", L"cbrt", L"exp", L"ln", L"log2", L"log10", L"log",
+        L"abs", L"round", L"trunc", L"frac", L"fact", L"hypot",
+        L"sum", L"avg", L"min", L"max", L"std", L"stdp",
+        L"degtorad", L"radtodeg", L"dmstodeg", L"degtodms",
+        L"sln", L"ddb", L"syd", L"fval", L"pval", L"npv", L"nper", L"paymt", L"ipaymt", L"ppaymt", L"irr", L"irate"
+    };
+    for (const wchar_t* b : builtins) addMatch(b, true, L"встроенная");
+    addMatch(L"pi", false, L"3.14159...");
+    addMatch(L"ans", false, L"прошлый ответ");
+
+    for (const auto& fn : m_udfEngine.GetAllFunctions()) {
+        addMatch(fn.name, !fn.params.empty(), fn.description.empty() ? fn.category : fn.description);
+    }
+
+    if (matches.empty()) {
+        HideAutoComplete();
+        return;
+    }
+
+    if (!m_hAutoComplete) {
+        m_hAutoComplete = CreateWindowExW(
+            WS_EX_TOPMOST | WS_EX_TOOLWINDOW | WS_EX_NOACTIVATE,
+            L"LISTBOX", nullptr,
+            WS_POPUP | WS_BORDER | WS_VSCROLL | LBS_NOTIFY | LBS_NOINTEGRALHEIGHT,
+            0, 0, 260, 140, m_hWnd, nullptr, m_hInstance, nullptr);
+        if (m_hFontHistory) SendMessageW(m_hAutoComplete, WM_SETFONT, (WPARAM)m_hFontHistory, TRUE);
+    }
+
+    SendMessageW(m_hAutoComplete, LB_RESETCONTENT, 0, 0);
+    m_acValues.clear();
+    size_t limit = (matches.size() > 12) ? 12 : matches.size();
+    for (size_t i = 0; i < limit; ++i) {
+        SendMessageW(m_hAutoComplete, LB_ADDSTRING, 0, (LPARAM)matches[i].label.c_str());
+        m_acValues.push_back(matches[i].insert);
+    }
+    SendMessageW(m_hAutoComplete, LB_SETCURSEL, 0, 0);
+
+    RECT rcEditScreen;
+    GetWindowRect(m_hEdit, &rcEditScreen);
+    int itemH = (int)SendMessageW(m_hAutoComplete, LB_GETITEMHEIGHT, 0, 0);
+    if (itemH <= 0) itemH = 18;
+    int popW = rcEditScreen.right - rcEditScreen.left;
+    int popH = static_cast<int>(limit) * itemH + 6;
+    if (popH > 180) popH = 180;
+    SetWindowPos(m_hAutoComplete, HWND_TOPMOST, rcEditScreen.left, rcEditScreen.bottom, popW, popH, SWP_NOACTIVATE | SWP_SHOWWINDOW);
+}
+
+bool MainWindow::AcceptAutoComplete() {
+    if (!m_hAutoComplete || !IsWindowVisible(m_hAutoComplete)) return false;
+    int sel = (int)SendMessageW(m_hAutoComplete, LB_GETCURSEL, 0, 0);
+    if (sel == LB_ERR || sel >= static_cast<int>(m_acValues.size())) {
+        HideAutoComplete();
+        return false;
+    }
+
+    std::wstring text = GetEditText();
+    DWORD selStart = 0, selEnd = 0;
+    SendMessageW(m_hEdit, EM_GETSEL, (WPARAM)&selStart, (LPARAM)&selEnd);
+    size_t wordEnd = selEnd;
+    size_t wordStart = wordEnd;
+    while (wordStart > 0 && (iswalnum(text[wordStart - 1]) || text[wordStart - 1] == L'_')) {
+        wordStart--;
+    }
+
+    m_acUpdating = true;
+    SendMessageW(m_hEdit, EM_SETSEL, (WPARAM)wordStart, (LPARAM)wordEnd);
+    SendMessageW(m_hEdit, EM_REPLACESEL, TRUE, (LPARAM)m_acValues[sel].c_str());
+    m_acUpdating = false;
+    HideAutoComplete();
+    EvaluateExpression(false);
+    return true;
+}
+
+void MainWindow::SetScale(int percent) {
+    m_settings.uiScalePercent = percent;
+    m_settings.Save(Storage::Settings::GetDefaultIniPath());
+
+    m_currentScale = m_settings.uiScalePercent / 100.0f;
+    int baseW = 370, baseH = 316;
+    GetBaseSize(baseW, baseH);
+
+    int clientW = (int)std::round(baseW * m_currentScale);
+    int clientH = (int)std::round(baseH * m_currentScale);
+
+    DWORD style = WS_POPUP | WS_BORDER | WS_SYSMENU | WS_CLIPCHILDREN;
+    DWORD exStyle = WS_EX_APPWINDOW;
+    if (m_settings.alwaysOnTop) exStyle |= WS_EX_TOPMOST;
+
+    RECT rcWin = { 0, 0, clientW, clientH };
+    AdjustWindowRectEx(&rcWin, style, FALSE, exStyle);
+    int winW = rcWin.right - rcWin.left;
+    int winH = rcWin.bottom - rcWin.top;
+
+    SetWindowPos(m_hWnd, nullptr, 0, 0, winW, winH, SWP_NOMOVE | SWP_NOZORDER | SWP_FRAMECHANGED);
+    ApplyLayoutForClient(clientW, clientH, winW, winH);
+}
+
+void MainWindow::SwitchView(Storage::ViewMode view) {
+    m_settings.viewMode = view;
+    m_settings.Save(Storage::Settings::GetDefaultIniPath());
+
+    int baseW = 370, baseH = 316;
+    GetBaseSize(baseW, baseH);
+
+    int clientW = (int)std::round(baseW * m_currentScale);
+    int clientH = (int)std::round(baseH * m_currentScale);
+
+    DWORD style = WS_POPUP | WS_BORDER | WS_SYSMENU | WS_CLIPCHILDREN;
+    DWORD exStyle = WS_EX_APPWINDOW;
+    if (m_settings.alwaysOnTop) exStyle |= WS_EX_TOPMOST;
+
+    RECT rcWin = { 0, 0, clientW, clientH };
+    AdjustWindowRectEx(&rcWin, style, FALSE, exStyle);
+    int winW = rcWin.right - rcWin.left;
+    int winH = rcWin.bottom - rcWin.top;
+
+    SetWindowPos(m_hWnd, nullptr, 0, 0, winW, winH, SWP_NOMOVE | SWP_NOZORDER | SWP_FRAMECHANGED);
+    ApplyLayoutForClient(clientW, clientH, winW, winH);
+}
+
+void MainWindow::SwitchTheme(Storage::ThemeType theme) {
+    m_settings.theme = theme;
+    m_settings.skinFile.clear();
+    m_skinLoader.Unload();
+    m_settings.Save(Storage::Settings::GetDefaultIniPath());
+    if (m_hEditBrush) {
+        DeleteObject(m_hEditBrush);
+        m_hEditBrush = nullptr;
+    }
+    if (m_hHistoryBrush) {
+        DeleteObject(m_hHistoryBrush);
+        m_hHistoryBrush = nullptr;
+    }
+    RedrawWindow(m_hWnd, nullptr, nullptr, RDW_INVALIDATE | RDW_ERASE | RDW_FRAME | RDW_ALLCHILDREN | RDW_UPDATENOW);
+}
+
+void MainWindow::ShowMainMenu() {
+    HMENU hMenu = CreatePopupMenu();
+
+    // 1. View submenu
+    HMENU hViewSub = CreatePopupMenu();
+    AppendMenuW(hViewSub, MF_STRING | (m_settings.viewMode == Storage::ViewMode::EngineeringWithHistory ? MF_CHECKED : 0), 1001, L"Инженерный с историей (как в оригинале)");
+    AppendMenuW(hViewSub, MF_STRING | (m_settings.viewMode == Storage::ViewMode::Engineering ? MF_CHECKED : 0), 1002, L"Инженерный (без истории)");
+    AppendMenuW(hViewSub, MF_STRING | (m_settings.viewMode == Storage::ViewMode::Simple ? MF_CHECKED : 0), 1003, L"Простой (компактный)");
+    AppendMenuW(hViewSub, MF_SEPARATOR, 0, nullptr);
+    AppendMenuW(hViewSub, MF_STRING | (m_settings.viewMode == Storage::ViewMode::Programmer ? MF_CHECKED : 0), 1004, L"Программистский (HEX/DEC/OCT/BIN)");
+    AppendMenuW(hViewSub, MF_STRING | (m_settings.viewMode == Storage::ViewMode::Statistical ? MF_CHECKED : 0), 1005, L"Статистический");
+    AppendMenuW(hViewSub, MF_STRING | (m_settings.viewMode == Storage::ViewMode::Financial ? MF_CHECKED : 0), 1006, L"Финансовый (НДС, кредиты, валюты)");
+    AppendMenuW(hViewSub, MF_STRING | (m_settings.viewMode == Storage::ViewMode::Converter ? MF_CHECKED : 0), 1007, L"Перевод величин");
+    AppendMenuW(hMenu, MF_POPUP, (UINT_PTR)hViewSub, L"Вид интерфейса");
+
+    // 2. Scale submenu
+    HMENU hScaleSub = CreatePopupMenu();
+    AppendMenuW(hScaleSub, MF_STRING | (m_settings.uiScalePercent == 100 ? MF_CHECKED : 0), 1031, L"100% (Компактный)");
+    AppendMenuW(hScaleSub, MF_STRING | (m_settings.uiScalePercent == 125 ? MF_CHECKED : 0), 1032, L"125% (По умолчанию / как в оригинале)");
+    AppendMenuW(hScaleSub, MF_STRING | (m_settings.uiScalePercent == 150 ? MF_CHECKED : 0), 1033, L"150% (Крупный)");
+    AppendMenuW(hScaleSub, MF_STRING | (m_settings.uiScalePercent == 175 ? MF_CHECKED : 0), 1034, L"175% (Очень крупный)");
+    AppendMenuW(hScaleSub, MF_STRING | (m_settings.uiScalePercent == 200 ? MF_CHECKED : 0), 1035, L"200% (4K мониторы)");
+    AppendMenuW(hMenu, MF_POPUP, (UINT_PTR)hScaleSub, L"Масштаб окна");
+
+    // 3. Theme submenu
+    HMENU hThemeSub = CreatePopupMenu();
+    AppendMenuW(hThemeSub, MF_STRING | (!m_skinLoader.IsActive() && m_settings.theme == Storage::ThemeType::ClassicAuthentic ? MF_CHECKED : 0), 1011, L"Классическая Windows (Authentic)");
+    AppendMenuW(hThemeSub, MF_STRING | (!m_skinLoader.IsActive() && m_settings.theme == Storage::ThemeType::DarkEngineering ? MF_CHECKED : 0), 1012, L"Темная инженерная");
+    AppendMenuW(hThemeSub, MF_STRING | (!m_skinLoader.IsActive() && m_settings.theme == Storage::ThemeType::SlateBlue ? MF_CHECKED : 0), 1013, L"Грифельно-синяя");
+    if (!m_skinNames.empty()) {
+        AppendMenuW(hThemeSub, MF_SEPARATOR, 0, nullptr);
+        HMENU hAprSub = CreatePopupMenu();
+        AppendMenuW(hAprSub, MF_STRING | (!m_skinLoader.IsActive() ? MF_CHECKED : 0), 6000, L"(Без обложки — встроенная тема)");
+        AppendMenuW(hAprSub, MF_SEPARATOR, 0, nullptr);
+        for (size_t i = 0; i < m_skinNames.size() && i < 80; ++i) {
+            UINT fl = MF_STRING | (m_skinLoader.IsActive() && m_settings.skinFile == m_skinNames[i] ? MF_CHECKED : 0);
+            AppendMenuW(hAprSub, fl, 6001 + (UINT)i, m_skinNames[i].c_str());
+        }
+        AppendMenuW(hThemeSub, MF_POPUP, (UINT_PTR)hAprSub, L"Оригинальные обложки (.apr)");
+    }
+    AppendMenuW(hMenu, MF_POPUP, (UINT_PTR)hThemeSub, L"Обложки / Тема");
+
+    // 4. Opacity submenu
+    HMENU hOpacSub = CreatePopupMenu();
+    const int opacList[] = { 100, 90, 80, 70, 60, 50, 40, 30 };
+    for (int i = 0; i < 8; ++i) {
+        std::wstring lbl = std::to_wstring(opacList[i]) + L"%";
+        if (opacList[i] == 100) lbl += L" (непрозрачное)";
+        AppendMenuW(hOpacSub, MF_STRING | (m_settings.opacityPercent == opacList[i] ? MF_CHECKED : 0), 1040 + i, lbl.c_str());
+    }
+    AppendMenuW(hMenu, MF_POPUP, (UINT_PTR)hOpacSub, L"Прозрачность окна");
+
+    AppendMenuW(hMenu, MF_SEPARATOR, 0, nullptr);
+    HMENU hOfficeSub = BuildOfficeSubmenu();
+    AppendMenuW(hMenu, MF_POPUP, (UINT_PTR)hOfficeSub, L"Excel / Docs / НДС");
+    AppendMenuW(hMenu, MF_STRING, 1021, L"Библиотека функций и конвертеров (.udf)...");
+    AppendMenuW(hMenu, MF_STRING, 1029, L"Мини-блокнот расчётов...");
+    AppendMenuW(hMenu, MF_STRING, 1030, L"Курсы валют и конвертер...");
+    AppendMenuW(hMenu, MF_STRING, 1022, L"История вычислений (Менеджер)...");
+    AppendMenuW(hMenu, MF_STRING, 1026, L"💾 Сохранить историю в .txt...");
+    AppendMenuW(hMenu, MF_STRING, 1028, L"📊 Экспорт истории в Excel (.csv)...");
+    AppendMenuW(hMenu, MF_STRING, 1027, L"🗑️ Очистить историю вычислений");
+    AppendMenuW(hMenu, MF_SEPARATOR, 0, nullptr);
+    AppendMenuW(hMenu, MF_STRING, 1023, L"Настройки горячих клавиш...");
+    AppendMenuW(hMenu, MF_SEPARATOR, 0, nullptr);
+    AppendMenuW(hMenu, MF_STRING, 1024, L"О программе ZNumLock Calculator...");
+    AppendMenuW(hMenu, MF_STRING, 1025, L"Выход");
+
+    POINT pt;
+    GetCursorPos(&pt);
+    SetForegroundWindow(m_hWnd);
+    int cmd = TrackPopupMenu(hMenu, TPM_RETURNCMD | TPM_RIGHTBUTTON, pt.x, pt.y, 0, m_hWnd, nullptr);
+    DestroyMenu(hMenu);
+
+    if (cmd >= 5000 && cmd <= 5099) HandleOfficeCommand(cmd);
+    else if (cmd == 6000) ApplySkin(L"");
+    else if (cmd >= 6001 && cmd <= 6080) {
+        size_t idx = static_cast<size_t>(cmd - 6001);
+        if (idx < m_skinNames.size()) ApplySkin(m_skinNames[idx]);
+    }
+    else if (cmd == 1001) SwitchView(Storage::ViewMode::EngineeringWithHistory);
+    else if (cmd == 1002) SwitchView(Storage::ViewMode::Engineering);
+    else if (cmd == 1003) SwitchView(Storage::ViewMode::Simple);
+    else if (cmd == 1004) SwitchView(Storage::ViewMode::Programmer);
+    else if (cmd == 1005) SwitchView(Storage::ViewMode::Statistical);
+    else if (cmd == 1006) SwitchView(Storage::ViewMode::Financial);
+    else if (cmd == 1007) SwitchView(Storage::ViewMode::Converter);
+    else if (cmd == 1031) SetScale(100);
+    else if (cmd == 1032) SetScale(125);
+    else if (cmd == 1033) SetScale(150);
+    else if (cmd == 1034) SetScale(175);
+    else if (cmd == 1035) SetScale(200);
+    else if (cmd == 1011) SwitchTheme(Storage::ThemeType::ClassicAuthentic);
+    else if (cmd == 1012) SwitchTheme(Storage::ThemeType::DarkEngineering);
+    else if (cmd == 1013) SwitchTheme(Storage::ThemeType::SlateBlue);
+    else if (cmd >= 1040 && cmd <= 1047) {
+        const int opacList[] = { 100, 90, 80, 70, 60, 50, 40, 30 };
+        m_settings.opacityPercent = opacList[cmd - 1040];
+        m_settings.Save(Storage::Settings::GetDefaultIniPath());
+        ApplyOpacity();
+    }
+    else if (cmd == 1021) ShowFuncsDialog();
+    else if (cmd == 1029) ShowNotepadDialog();
+    else if (cmd == 1030) ShowCurrencyDialog();
+    else if (cmd == 1022) ShowHistoryDialog();
+    else if (cmd == 1026) ExportHistoryToFile();
+    else if (cmd == 1028) ExportHistoryToCsv();
+    else if (cmd == 1027) ClearHistory();
+    else if (cmd == 1023) SettingsDialog::Show(m_hWnd, m_settings, [this](const Storage::Settings& s) { this->ApplySettings(s); });
+    else if (cmd == 1024) MessageBoxW(m_hWnd, L"ZNumLock Calculator 3.3\n\nТочное воспроизведение оригинальной программы NumLock Calculator.\nАвтор реверс-инжиниринга: Google Antigravity & @zakiryan.\n\nПоддерживает формулы .udf, скины .apr, виды .itf,\nвызов по Insert/NumLock и автовставку в документы.", L"О программе", MB_OK | MB_ICONINFORMATION);
+    else if (cmd == 1025) DestroyWindow(m_hWnd);
+}
+
+void MainWindow::ApplySettings(const Storage::Settings& newSettings) {
+    bool themeChanged = (newSettings.theme != m_settings.theme);
+    m_settings = newSettings;
+    if (themeChanged) {
+        m_settings.skinFile.clear();
+        m_skinLoader.Unload();
+    }
+    m_engine.trigMode = static_cast<Core::TrigMode>(m_settings.trigMode);
+    Platform::KeyboardHook::Instance().UpdateSettings(m_settings);
+
+    // Reset cached brushes so child edit/history controls adopt new theme colors cleanly
+    if (m_hEditBrush) {
+        DeleteObject(m_hEditBrush);
+        m_hEditBrush = nullptr;
+    }
+    if (m_hHistoryBrush) {
+        DeleteObject(m_hHistoryBrush);
+        m_hHistoryBrush = nullptr;
+    }
+
+    // Apply always on top & opacity
+    SetWindowPos(m_hWnd, m_settings.alwaysOnTop ? HWND_TOPMOST : HWND_NOTOPMOST, 
+                 0, 0, 0, 0, SWP_NOMOVE | SWP_NOSIZE);
+    ApplyOpacity();
+
+    // Apply scale & view
+    SetScale(m_settings.uiScalePercent);
+    EvaluateExpression(false);
+    RedrawWindow(m_hWnd, nullptr, nullptr, RDW_INVALIDATE | RDW_ERASE | RDW_FRAME | RDW_ALLCHILDREN | RDW_UPDATENOW);
+}
+
+void MainWindow::ExecuteCommand(const std::wstring& cmd) {
+    if (cmd == L"CMD_ENTER") {
+        EvaluateExpression(true);
+    } else if (cmd == L"CMD_CLEAR") {
+        SetEditText(L"");
+    } else if (cmd == L"CMD_BACKSPACE") {
+        std::wstring s = GetEditText();
+        if (!s.empty()) {
+            s.pop_back();
+            SetEditText(s);
+        }
+    } else if (cmd == L"CMD_INV") {
+        m_inv = !m_inv;
+        InvalidateRect(m_hWnd, nullptr, FALSE);
+    } else if (cmd == L"CMD_HYP") {
+        m_hyp = !m_hyp;
+        InvalidateRect(m_hWnd, nullptr, FALSE);
+    } else if (cmd == L"CMD_PASTE") {
+        if (OpenClipboard(m_hWnd)) {
+            HANDLE hData = GetClipboardData(CF_UNICODETEXT);
+            if (hData) {
+                wchar_t* pText = (wchar_t*)GlobalLock(hData);
+                if (pText) {
+                    InsertTextToEdit(pText);
+                    GlobalUnlock(hData);
+                }
+            }
+            CloseClipboard();
+        }
+    } else if (cmd == L"CMD_COPY") {
+        Platform::AutoInsert::CopyToClipboard(m_hWnd, GetEditText());
+    } else if (cmd == L"CMD_AINSERT") {
+        m_settings.autoInsert = !m_settings.autoInsert;
+        m_settings.Save(Storage::Settings::GetDefaultIniPath());
+        InvalidateRect(m_hWnd, nullptr, FALSE);
+    } else if (cmd == L"CMD_ACLIP") {
+        m_settings.autoCopyClipboard = !m_settings.autoCopyClipboard;
+        m_settings.Save(Storage::Settings::GetDefaultIniPath());
+        InvalidateRect(m_hWnd, nullptr, FALSE);
+    } else if (cmd == L"CMD_AEXEC") {
+        m_settings.autoExecute = !m_settings.autoExecute;
+        m_settings.Save(Storage::Settings::GetDefaultIniPath());
+        InvalidateRect(m_hWnd, nullptr, FALSE);
+    } else if (cmd == L"CMD_MC") {
+        m_engine.ClearMemory(m_settings.activeMemoryCell);
+        InvalidateRect(m_hWnd, &m_rcMemBadge, FALSE);
+    } else if (cmd == L"CMD_MR") {
+        SetEditText(FormatCurrentValue(m_engine.GetMemory(m_settings.activeMemoryCell)));
+    } else if (cmd == L"CMD_MS") {
+        m_engine.SetMemory(m_settings.activeMemoryCell, m_lastValue);
+        InvalidateRect(m_hWnd, &m_rcMemBadge, FALSE);
+    } else if (cmd == L"CMD_MPLUS") {
+        m_engine.SetMemory(m_settings.activeMemoryCell, m_engine.GetMemory(m_settings.activeMemoryCell) + m_lastValue);
+        InvalidateRect(m_hWnd, &m_rcMemBadge, FALSE);
+    } else if (cmd == L"CMD_MMINUS") {
+        m_engine.SetMemory(m_settings.activeMemoryCell, m_engine.GetMemory(m_settings.activeMemoryCell) - m_lastValue);
+        InvalidateRect(m_hWnd, &m_rcMemBadge, FALSE);
+    } else if (cmd == L"CMD_EXPFORMAT") {
+        CycleExpFormat();
+    } else if (cmd == L"CMD_RESFORMAT") {
+        CycleResFormat();
+    } else if (cmd == L"CMD_CURRENCY") {
+        ShowCurrencyDialog();
+    } else if (cmd == L"CMD_FUNCS") {
+        ShowFuncsDialog();
+    } else if (cmd == L"CMD_NOTEPAD") {
+        ShowNotepadDialog();
+    } else if (cmd == L"CMD_VAT_ADD") {
+        HandleOfficeCommand(5001);
+    } else if (cmd == L"CMD_VAT_SUB") {
+        HandleOfficeCommand(5002);
+    } else if (cmd == L"CMD_OFFICE_COL") {
+        HandleOfficeCommand(5020);
+    }
+}
+
+void MainWindow::ShowMemoryMenu() {
+    HMENU hMenu = CreatePopupMenu();
+    for (int i = 0; i <= 9; ++i) {
+        std::wstring label = L"M" + std::to_wstring(i) + L": ";
+        if (m_engine.IsMemoryEmpty(i)) {
+            label += L"(пусто)";
+        } else {
+            label += FormatCurrentValue(m_engine.GetMemory(i));
+        }
+        UINT flags = MF_STRING | (m_settings.activeMemoryCell == i ? MF_CHECKED : 0);
+        AppendMenuW(hMenu, flags, 4000 + i, label.c_str());
+    }
+    AppendMenuW(hMenu, MF_SEPARATOR, 0, nullptr);
+    AppendMenuW(hMenu, MF_STRING, 4020, L"Вставить активную ячейку (MR)");
+    AppendMenuW(hMenu, MF_STRING, 4021, L"Очистить активную ячейку (MC)");
+    AppendMenuW(hMenu, MF_STRING, 4022, L"Очистить все ячейки (M0–M9)");
+
+    POINT pt;
+    GetCursorPos(&pt);
+    SetForegroundWindow(m_hWnd);
+    int cmd = TrackPopupMenu(hMenu, TPM_RETURNCMD | TPM_RIGHTBUTTON, pt.x, pt.y, 0, m_hWnd, nullptr);
+    DestroyMenu(hMenu);
+
+    if (cmd >= 4000 && cmd <= 4009) {
+        m_settings.activeMemoryCell = cmd - 4000;
+        m_settings.Save(Storage::Settings::GetDefaultIniPath());
+        InvalidateRect(m_hWnd, &m_rcMemBadge, FALSE);
+    } else if (cmd == 4020) {
+        ExecuteCommand(L"CMD_MR");
+    } else if (cmd == 4021) {
+        ExecuteCommand(L"CMD_MC");
+    } else if (cmd == 4022) {
+        m_engine.ClearAllMemory();
+        InvalidateRect(m_hWnd, &m_rcMemBadge, FALSE);
+    }
+}
+
+void MainWindow::OnPaint(HDC hdc) {
+    RECT rcClient;
+    GetClientRect(m_hWnd, &rcClient);
+    int width = rcClient.right - rcClient.left;
+    int height = rcClient.bottom - rcClient.top;
+
+    // Double buffer
+    HDC hdcMem = CreateCompatibleDC(hdc);
+    HBITMAP hbmMem = CreateCompatibleBitmap(hdc, width, height);
+    HBITMAP hbmOld = (HBITMAP)SelectObject(hdcMem, hbmMem);
+
+    ThemeColors colors = Theme::GetColors(m_settings.theme);
+    bool hasSkin = m_skinLoader.IsActive();
+    if (hasSkin) {
+        const auto& sk = m_skinLoader.GetData();
+        auto blend = [](COLORREF a, COLORREF b, int pctA) -> COLORREF {
+            int pctB = 100 - pctA;
+            return RGB(
+                (GetRValue(a) * pctA + GetRValue(b) * pctB) / 100,
+                (GetGValue(a) * pctA + GetGValue(b) * pctB) / 100,
+                (GetBValue(a) * pctA + GetBValue(b) * pctB) / 100
+            );
+        };
+        auto lum = [](COLORREF c) {
+            return (GetRValue(c) * 299 + GetGValue(c) * 587 + GetBValue(c) * 114) / 1000;
+        };
+
+        colors.bgMain = sk.avgBg;
+        colors.bgPanel = sk.isDarkSkin ? blend(sk.avgBg, RGB(15, 18, 26), 45)
+                                       : blend(sk.avgBg, RGB(255, 255, 255), 30);
+        colors.bgEdit = sk.editBg;
+        colors.btnNormal = sk.isDarkSkin ? blend(sk.shadowLight, sk.avgBg, 40)
+                                         : blend(sk.shadowLight, RGB(255, 255, 255), 60);
+        colors.btnFunction = sk.isDarkSkin ? blend(sk.shadowDark, sk.avgBg, 50)
+                                           : blend(sk.shadowLight, sk.avgBg, 70);
+        colors.btnOperator = blend(sk.shadowLight, sk.shadowDark, sk.isDarkSkin ? 35 : 55);
+        colors.btnHover = blend(colors.btnNormal, RGB(255, 255, 255), 72);
+        colors.btnPress = blend(colors.btnNormal, sk.shadowDark, 55);
+        colors.btnEnter = blend(sk.shadowDark, sk.isDarkSkin ? RGB(0, 120, 95) : RGB(25, 70, 130), 50);
+        colors.border = sk.shadowDark;
+
+        int btnLum = lum(colors.btnNormal);
+        colors.textPrimary = (btnLum < 135) ? RGB(248, 248, 252) : RGB(15, 15, 20);
+        int panelLum = lum(colors.bgPanel);
+        colors.textAccent = (panelLum < 135) ? RGB(248, 248, 252) : RGB(0, 35, 110);
+        colors.textResult = colors.textAccent;
+    }
+    bool isClassic = !hasSkin && (colors.bgMain == RGB(236, 233, 216));
+
+    // Fill background (smart tile for textures, smooth HALFTONE stretch for strips/full skins)
+    HBRUSH hBgBrush = CreateSolidBrush(colors.bgMain);
+    FillRect(hdcMem, &rcClient, hBgBrush);
+    DeleteObject(hBgBrush);
+    if (hasSkin && m_skinLoader.GetData().hBgBitmap) {
+        const auto& sk = m_skinLoader.GetData();
+        int bw = sk.bmpWidth, bh = sk.bmpHeight;
+        if (bw > 0 && bh > 0) {
+            HDC hdcSkin = CreateCompatibleDC(hdcMem);
+            HBITMAP hOldSkin = (HBITMAP)SelectObject(hdcSkin, sk.hBgBitmap);
+            if (sk.tileBg) {
+                for (int y = 0; y < height; y += bh) {
+                    for (int x = 0; x < width; x += bw) {
+                        BitBlt(hdcMem, x, y, bw, bh, hdcSkin, 0, 0, SRCCOPY);
+                    }
+                }
+            } else {
+                SetStretchBltMode(hdcMem, HALFTONE);
+                SetBrushOrgEx(hdcMem, 0, 0, nullptr);
+                StretchBlt(hdcMem, 0, 0, width, height, hdcSkin, 0, 0, bw, bh, SRCCOPY);
+            }
+            SelectObject(hdcSkin, hOldSkin);
+            DeleteDC(hdcSkin);
+        }
+    }
+
+    SetBkMode(hdcMem, TRANSPARENT);
+
+    // Draw standard header/format buttons
+    auto drawBtn = [&](const RECT& r, const wchar_t* txt, bool active = false) {
+        if (r.right <= r.left || r.bottom <= r.top) return;
+
+        RECT rc = r;
+        if (isClassic) {
+            HBRUSH hb = CreateSolidBrush(colors.btnNormal);
+            FillRect(hdcMem, &rc, hb);
+            DeleteObject(hb);
+
+            UINT edge = active ? (BDR_SUNKENINNER | BDR_SUNKENOUTER) : (BDR_RAISEDINNER | BDR_RAISEDOUTER);
+            DrawEdge(hdcMem, &rc, edge, BF_RECT);
+        } else {
+            COLORREF bg = active ? colors.btnEnter : colors.btnNormal;
+            HBRUSH hb = CreateSolidBrush(bg);
+            HPEN hp = CreatePen(PS_SOLID, 1, colors.border);
+            HBRUSH ob = (HBRUSH)SelectObject(hdcMem, hb);
+            HPEN op = (HPEN)SelectObject(hdcMem, hp);
+            RoundRect(hdcMem, rc.left, rc.top, rc.right, rc.bottom, 3, 3);
+            SelectObject(hdcMem, ob);
+            SelectObject(hdcMem, op);
+            DeleteObject(hb);
+            DeleteObject(hp);
+        }
+
+        COLORREF bgForLum = active ? colors.btnEnter : colors.btnNormal;
+        int btnLum = (GetRValue(bgForLum) * 299 + GetGValue(bgForLum) * 587 + GetBValue(bgForLum) * 114) / 1000;
+        COLORREF tc = isClassic ? colors.textPrimary : ((btnLum < 135) ? RGB(250, 250, 255) : RGB(15, 15, 20));
+        SetTextColor(hdcMem, tc);
+        HFONT of = (HFONT)SelectObject(hdcMem, m_hFontNormal);
+        RECT rt = rc;
+        if (isClassic && active) OffsetRect(&rt, 1, 1);
+        DrawTextW(hdcMem, txt, -1, &rt, DT_CENTER | DT_VCENTER | DT_SINGLELINE);
+        SelectObject(hdcMem, of);
+    };
+
+    // Header buttons
+    drawBtn(m_rcBtnMenu, L"▼");
+    {
+        int memCell = m_settings.activeMemoryCell;
+        bool hasMem = !m_engine.IsMemoryEmpty(memCell);
+        std::wstring memTxt = (memCell == 0) ? L"M" : (L"M" + std::to_wstring(memCell));
+        drawBtn(m_rcMemBadge, memTxt.c_str(), hasMem);
+    }
+    drawBtn(m_rcBtnHelp, L"?");
+    drawBtn(m_rcBtnPin, L"^", m_settings.alwaysOnTop);
+    drawBtn(m_rcBtnClose, L"✕");
+
+    // Title (subtle panel pill behind title when a .apr skin is active so text never merges into bitmap)
+    if (hasSkin) {
+        HBRUSH hbT = CreateSolidBrush(colors.bgPanel);
+        FillRect(hdcMem, &m_rcTitle, hbT);
+        DeleteObject(hbT);
+    }
+    int iconSize = Scaled(16);
+    if (m_hIconSm) {
+        DrawIconEx(hdcMem, m_rcTitle.left + 2, m_rcTitle.top + Scaled(2), m_hIconSm, iconSize, iconSize, 0, nullptr, DI_NORMAL);
+    }
+    HFONT oldFont = (HFONT)SelectObject(hdcMem, m_hFontTitle);
+    SetTextColor(hdcMem, colors.textAccent);
+    const wchar_t* titleStr = L"Инженерный калькулятор";
+    if (m_settings.viewMode == Storage::ViewMode::Simple) titleStr = L"NumPad Simple";
+    else if (m_settings.viewMode == Storage::ViewMode::Programmer) titleStr = L"Программистский";
+    else if (m_settings.viewMode == Storage::ViewMode::Statistical) titleStr = L"Статистический";
+    else if (m_settings.viewMode == Storage::ViewMode::Financial) titleStr = L"Финансовый";
+    else if (m_settings.viewMode == Storage::ViewMode::Converter) titleStr = L"Перевод величин";
+    RECT rcTitleText = { m_rcTitle.left + iconSize + Scaled(5), m_rcTitle.top, m_rcTitle.right, m_rcTitle.bottom };
+    DrawTextW(hdcMem, titleStr, -1, &rcTitleText, DT_LEFT | DT_VCENTER | DT_SINGLELINE | DT_END_ELLIPSIS);
+    SelectObject(hdcMem, oldFont);
+
+    // Format buttons (DEC, DEG, RES)
+    std::wstring resStr = L"DEC";
+    if (m_settings.resultFormat == 1) resStr = L"HEX";
+    else if (m_settings.resultFormat == 2) resStr = L"BIN";
+    else if (m_settings.resultFormat == 3) resStr = L"OCT";
+    else if (m_settings.resultFormat == 4) resStr = L"SCI";
+    else if (m_settings.resultFormat == 5) resStr = L"TIME";
+    else if (m_settings.resultFormat == 6) resStr = L"ROM";
+
+    static const wchar_t* inputBaseStrs[] = { L"DEC", L"HEX", L"BIN", L"OCT" };
+    int ib = (m_settings.inputBase >= 0 && m_settings.inputBase <= 3) ? m_settings.inputBase : 0;
+    const wchar_t* expStr = inputBaseStrs[ib];
+
+    if (m_settings.viewMode != Storage::ViewMode::Simple) {
+        std::wstring trigStr = (m_settings.trigMode == 0) ? L"DEG" : ((m_settings.trigMode == 1) ? L"RAD" : L"GRAD");
+        drawBtn(m_rcExpFormat, expStr);
+        drawBtn(m_rcTrigFormat, trigStr.c_str());
+        drawBtn(m_rcResFormat, resStr.c_str());
+    } else {
+        drawBtn(m_rcExpFormat, expStr);
+        drawBtn(m_rcResFormat, resStr.c_str());
+    }
+
+    // Live preview strip below edit control
+    if (m_rcPreview.bottom > m_rcPreview.top) {
+        std::wstring expr = GetEditText();
+        std::wstring previewTxt;
+        COLORREF previewColor = colors.textAccent;
+        if (!expr.empty() && !m_currentResultStr.empty()) {
+            if (hasSkin) {
+                HBRUSH hbPr = CreateSolidBrush(colors.bgPanel);
+                FillRect(hdcMem, &m_rcPreview, hbPr);
+                DeleteObject(hbPr);
+            }
+            if (m_lastValue.IsError()) {
+                previewTxt = m_currentResultStr;
+                previewColor = hasSkin && m_skinLoader.GetData().isDarkSkin ? RGB(255, 110, 110) : RGB(200, 40, 40);
+            } else {
+                previewTxt = L"= " + m_currentResultStr;
+            }
+        }
+        HFONT oldPrevFont = (HFONT)SelectObject(hdcMem, m_hFontSmall);
+        SetTextColor(hdcMem, previewColor);
+        DrawTextW(hdcMem, previewTxt.c_str(), -1, &m_rcPreview, DT_RIGHT | DT_VCENTER | DT_SINGLELINE | DT_END_ELLIPSIS);
+        SelectObject(hdcMem, oldPrevFont);
+    }
+
+    // Live programmer multi-base strip
+    if (m_rcProgStrip.bottom > m_rcProgStrip.top) {
+        HBRUSH hbP = CreateSolidBrush(colors.bgPanel);
+        FillRect(hdcMem, &m_rcProgStrip, hbP);
+        DeleteObject(hbP);
+        std::wstring progLine = L"HEX: " + m_lastValue.FormatHex() +
+                                L"  |  DEC: " + m_lastValue.FormatDec(0, false) +
+                                L"  |  OCT: " + m_lastValue.FormatOct() +
+                                L"  |  BIN: " + m_lastValue.FormatBin();
+        HFONT oldPF = (HFONT)SelectObject(hdcMem, m_hFontSmall);
+        int plLum = (GetRValue(colors.bgPanel) * 299 + GetGValue(colors.bgPanel) * 587 + GetBValue(colors.bgPanel) * 114) / 1000;
+        SetTextColor(hdcMem, (plLum < 135) ? RGB(248, 248, 252) : RGB(15, 15, 20));
+        RECT rcPT = m_rcProgStrip;
+        rcPT.left += Scaled(4);
+        rcPT.right -= Scaled(4);
+        DrawTextW(hdcMem, progLine.c_str(), -1, &rcPT, DT_LEFT | DT_VCENTER | DT_SINGLELINE | DT_END_ELLIPSIS);
+        SelectObject(hdcMem, oldPF);
+    }
+
+    // Keypad controls
+    m_keypad.Draw(hdcMem, colors, m_hFontNormal, m_inv, m_hyp, 
+                  m_settings.autoInsert, m_settings.autoCopyClipboard, m_settings.autoExecute);
+
+    // Blit to screen
+    BitBlt(hdc, 0, 0, width, height, hdcMem, 0, 0, SRCCOPY);
+
+    SelectObject(hdcMem, hbmOld);
+    DeleteObject(hbmMem);
+    DeleteDC(hdcMem);
+}
+
+LRESULT MainWindow::HandleMessage(HWND hWnd, UINT msg, WPARAM wParam, LPARAM lParam) {
+    switch (msg) {
+        case WM_DPICHANGED: {
+            RECT* const prcNew = reinterpret_cast<RECT*>(lParam);
+            SetWindowPos(hWnd,
+                         nullptr,
+                         prcNew->left,
+                         prcNew->top,
+                         prcNew->right - prcNew->left,
+                         prcNew->bottom - prcNew->top,
+                         SWP_NOZORDER | SWP_NOACTIVATE);
+            RECT rcClient;
+            GetClientRect(hWnd, &rcClient);
+            ApplyLayoutForClient(rcClient.right - rcClient.left,
+                                 rcClient.bottom - rcClient.top,
+                                 prcNew->right - prcNew->left,
+                                 prcNew->bottom - prcNew->top);
+            return 0;
+        }
+
+        case WM_DISPLAYCHANGE: {
+            RECT rcWin;
+            GetWindowRect(hWnd, &rcWin);
+            int w = rcWin.right - rcWin.left;
+            int h = rcWin.bottom - rcWin.top;
+            int x = rcWin.left;
+            int y = rcWin.top;
+            EnsureWindowOnScreen(x, y, w, h);
+            if (x != rcWin.left || y != rcWin.top) {
+                SetWindowPos(hWnd, nullptr, x, y, 0, 0, SWP_NOSIZE | SWP_NOZORDER | SWP_NOACTIVATE);
+            }
+            return 0;
+        }
+
+        case WM_SIZE: {
+            if (wParam != SIZE_MINIMIZED) {
+                int clientW = LOWORD(lParam);
+                int clientH = HIWORD(lParam);
+                if (clientW > 0 && clientH > 0) {
+                    RECT rcWin;
+                    GetWindowRect(hWnd, &rcWin);
+                    ApplyLayoutForClient(clientW, clientH, rcWin.right - rcWin.left, rcWin.bottom - rcWin.top);
+                }
+            }
+            return 0;
+        }
+
+        case WM_MOVE: {
+            HideAutoComplete();
+            if (!IsIconic(hWnd)) {
+                RECT rcWin;
+                GetWindowRect(hWnd, &rcWin);
+                m_settings.windowX = rcWin.left;
+                m_settings.windowY = rcWin.top;
+            }
+            return 0;
+        }
+
+        case WM_HOTKEY:
+            if (static_cast<UINT>(wParam) == Platform::KeyboardHook::GetPasteAnsHotkeyId()) {
+                PasteLastAnswerToTarget();
+            } else if (static_cast<UINT>(wParam) == Platform::KeyboardHook::GetCalcSelHotkeyId()) {
+                CalculateSelectedText();
+            } else {
+                OnHotkeyTriggered();
+            }
+            return 0;
+
+        case WM_APP_HOTKEY:
+            OnHotkeyTriggered();
+            return 0;
+
+        case WM_APP_PASTE_ANS:
+            PasteLastAnswerToTarget();
+            return 0;
+
+        case WM_APP_CALC_SELECTION:
+            CalculateSelectedText();
+            return 0;
+
+        case WM_APP_SHOW:
+            ShowCalculator();
+            return 0;
+
+        case WM_COMMAND: {
+            int wmId = LOWORD(wParam);
+            int wmEvent = HIWORD(wParam);
+
+            if (wmId == Platform::TrayIcon::ID_TRAY_SHOW) {
+                ToggleVisibility();
+                return 0;
+            } else if (wmId == Platform::TrayIcon::ID_TRAY_FUNCS) {
+                ShowFuncsDialog();
+                return 0;
+            } else if (wmId == Platform::TrayIcon::ID_TRAY_NOTEPAD) {
+                ShowNotepadDialog();
+                return 0;
+            } else if (wmId == Platform::TrayIcon::ID_TRAY_HISTORY) {
+                ShowHistoryDialog();
+                return 0;
+            } else if (wmId == Platform::TrayIcon::ID_TRAY_SAVE_HIST) {
+                ExportHistoryToFile();
+                return 0;
+            } else if (wmId == Platform::TrayIcon::ID_TRAY_CLEAR_HIST) {
+                ClearHistory();
+                return 0;
+            } else if (wmId == Platform::TrayIcon::ID_TRAY_SETTINGS) {
+                SettingsDialog::Show(m_hWnd, m_settings, [this](const Storage::Settings& s) {
+                    this->ApplySettings(s);
+                });
+                return 0;
+            } else if (wmId == Platform::TrayIcon::ID_TRAY_EXIT) {
+                DestroyWindow(m_hWnd);
+                return 0;
+            }
+
+            if (m_hAutoComplete && (HWND)lParam == m_hAutoComplete && wmEvent == LBN_DBLCLK) {
+                AcceptAutoComplete();
+                return 0;
+            }
+
+            if (wmId == 101 && wmEvent == EN_CHANGE) {
+                if (!m_navigatingHistory) {
+                    m_history.ResetNavigation();
+                }
+                EvaluateExpression(false);
+                if (!m_navigatingHistory && !m_acUpdating) {
+                    UpdateAutoComplete(false);
+                }
+            }
+            return 0;
+        }
+
+        case WM_NOTIFY: {
+            NMHDR* pNm = (NMHDR*)lParam;
+            if (pNm) {
+                if (pNm->code == TTN_GETDISPINFOW || pNm->code == TTN_NEEDTEXTW) {
+                    NMTTDISPINFOW* pDisp = (NMTTDISPINFOW*)lParam;
+                    std::wstring tip = GetTooltipForId(pDisp->hdr.idFrom);
+                    if (!tip.empty()) {
+                        static wchar_t szTipBuf[1024];
+                        wcsncpy_s(szTipBuf, tip.c_str(), _TRUNCATE);
+                        pDisp->lpszText = szTipBuf;
+                        pDisp->hinst = nullptr;
+                    }
+                    return 0;
+                } else if (pNm->code == TTN_GETDISPINFOA || pNm->code == TTN_NEEDTEXTA) {
+                    NMTTDISPINFOA* pDispA = (NMTTDISPINFOA*)lParam;
+                    std::wstring tip = GetTooltipForId(pDispA->hdr.idFrom);
+                    if (!tip.empty()) {
+                        static char szTipBufA[1024];
+                        WideCharToMultiByte(CP_ACP, 0, tip.c_str(), -1, szTipBufA, sizeof(szTipBufA), nullptr, nullptr);
+                        pDispA->lpszText = szTipBufA;
+                        pDispA->hinst = nullptr;
+                    }
+                    return 0;
+                }
+            }
+            break;
+        }
+
+        case WM_CTLCOLOREDIT:
+        case WM_CTLCOLORSTATIC: {
+            HWND hCtl = (HWND)lParam;
+            HDC hdcCtl = (HDC)wParam;
+            ThemeColors colors = Theme::GetColors(m_settings.theme);
+
+            if (hCtl == m_hEdit) {
+                COLORREF fg = m_skinLoader.IsActive() ? m_skinLoader.GetData().editText : colors.textPrimary;
+                COLORREF bg = m_skinLoader.IsActive() ? m_skinLoader.GetData().editBg : colors.bgEdit;
+                SetTextColor(hdcCtl, fg);
+                SetBkColor(hdcCtl, bg);
+                if (!m_hEditBrush) {
+                    m_hEditBrush = CreateSolidBrush(bg);
+                }
+                return (LRESULT)m_hEditBrush;
+            } else if (hCtl == m_hHistory) {
+                COLORREF fg = m_skinLoader.IsActive() ? m_skinLoader.GetData().historyText : colors.textPrimary;
+                COLORREF bg = m_skinLoader.IsActive() ? m_skinLoader.GetData().historyBg : colors.bgEdit;
+                SetTextColor(hdcCtl, fg);
+                SetBkColor(hdcCtl, bg);
+                if (!m_hHistoryBrush) {
+                    m_hHistoryBrush = CreateSolidBrush(bg);
+                }
+                return (LRESULT)m_hHistoryBrush;
+            }
+            break;
+        }
+
+        case WM_NCHITTEST: {
+            LRESULT hit = DefWindowProcW(hWnd, msg, wParam, lParam);
+            if (hit == HTCLIENT) {
+                POINT pt = { GET_X_LPARAM(lParam), GET_Y_LPARAM(lParam) };
+                ScreenToClient(hWnd, &pt);
+                // Title area dragging
+                if (pt.y <= Scaled(28)) {
+                    if (!PtInRect(&m_rcBtnMenu, pt) && !PtInRect(&m_rcMemBadge, pt) &&
+                        !PtInRect(&m_rcBtnHelp, pt) && !PtInRect(&m_rcBtnPin, pt) && !PtInRect(&m_rcBtnClose, pt)) {
+                        return HTCAPTION;
+                    }
+                }
+            }
+            return hit;
+        }
+
+        case WM_LBUTTONDOWN: {
+            int x = GET_X_LPARAM(lParam);
+            int y = GET_Y_LPARAM(lParam);
+            POINT pt = { x, y };
+
+            if (PtInRect(&m_rcBtnMenu, pt)) {
+                ShowMainMenu();
+                return 0;
+            } else if (PtInRect(&m_rcMemBadge, pt)) {
+                ShowMemoryMenu();
+                return 0;
+            } else if (PtInRect(&m_rcBtnHelp, pt)) {
+                ShowFuncsDialog();
+                return 0;
+            } else if (PtInRect(&m_rcBtnPin, pt)) {
+                m_settings.alwaysOnTop = !m_settings.alwaysOnTop;
+                m_settings.Save(Storage::Settings::GetDefaultIniPath());
+                SetWindowPos(m_hWnd, m_settings.alwaysOnTop ? HWND_TOPMOST : HWND_NOTOPMOST, 
+                             0, 0, 0, 0, SWP_NOMOVE | SWP_NOSIZE);
+                InvalidateRect(m_hWnd, nullptr, FALSE);
+                return 0;
+            } else if (PtInRect(&m_rcBtnClose, pt)) {
+                HideCalculator();
+                return 0;
+            } else if (PtInRect(&m_rcExpFormat, pt)) {
+                CycleExpFormat();
+                return 0;
+            } else if (PtInRect(&m_rcTrigFormat, pt)) {
+                CycleTrigFormat();
+                return 0;
+            } else if (PtInRect(&m_rcResFormat, pt)) {
+                CycleResFormat();
+                return 0;
+            }
+
+            const auto* btn = m_keypad.HitTest(x, y);
+            if (btn) {
+                m_keypad.SetPressed(btn->id);
+                InvalidateRect(m_hWnd, nullptr, FALSE);
+
+                if (btn->tag == 4) {
+                    ExecuteCommand(btn->actionText);
+                } else if (btn->tag == 0) {
+                    std::wstring disp = m_keypad.GetDisplayCaption(*btn, m_inv, m_hyp);
+                    std::wstring clean;
+                    for (wchar_t ch : disp) if (ch != L'&') clean += ch;
+                    InsertTextToEdit(clean);
+                } else if (btn->tag == 1) {
+                    std::wstring fn = btn->actionText;
+                    if (m_inv && !btn->invCaption.empty()) {
+                        fn = btn->invCaption;
+                        for (auto it = fn.begin(); it != fn.end(); ) { if (*it == L'&') it = fn.erase(it); else ++it; }
+                    }
+                    if (m_hyp && !btn->hypCaption.empty()) {
+                        fn = btn->hypCaption;
+                        for (auto it = fn.begin(); it != fn.end(); ) { if (*it == L'&') it = fn.erase(it); else ++it; }
+                    }
+
+                    if (m_settings.autoExecute) {
+                        std::wstring cur = GetEditText();
+                        if (cur.empty()) cur = L"0";
+                        SetEditText(fn + L"(" + cur + L")");
+                        EvaluateExpression(true);
+                    } else {
+                        InsertTextToEdit(fn + L"(");
+                    }
+                } else if (btn->tag == 2) {
+                    InsertTextToEdit(btn->actionText);
+                    if (m_settings.autoExecute) EvaluateExpression(true);
+                } else if (btn->tag == 3 || btn->tag == 5) {
+                    InsertTextToEdit(btn->actionText);
+                }
+            }
+            return 0;
+        }
+
+        case WM_LBUTTONUP:
+            m_keypad.SetPressed(-1);
+            InvalidateRect(m_hWnd, nullptr, FALSE);
+            return 0;
+
+        case WM_RBUTTONUP:
+            ShowMainMenu();
+            return 0;
+
+        case WM_MOUSEMOVE: {
+            int x = GET_X_LPARAM(lParam);
+            int y = GET_Y_LPARAM(lParam);
+            const auto* btn = m_keypad.HitTest(x, y);
+            int hoverId = btn ? btn->id : -1;
+            if (m_keypad.GetHover() != hoverId) {
+                m_keypad.SetHover(hoverId);
+                InvalidateRect(m_hWnd, nullptr, FALSE);
+            }
+
+            if (!m_trackingMouse) {
+                TRACKMOUSEEVENT tme = { sizeof(TRACKMOUSEEVENT), TME_LEAVE, m_hWnd, 0 };
+                TrackMouseEvent(&tme);
+                m_trackingMouse = true;
+            }
+            return 0;
+        }
+
+        case WM_MOUSELEAVE:
+            m_trackingMouse = false;
+            m_keypad.SetHover(-1);
+            InvalidateRect(m_hWnd, nullptr, FALSE);
+            return 0;
+
+        case WM_PAINT: {
+            PAINTSTRUCT ps;
+            HDC hdc = BeginPaint(hWnd, &ps);
+            OnPaint(hdc);
+            EndPaint(hWnd, &ps);
+            return 0;
+        }
+
+        case Platform::TrayIcon::WM_TRAYICON:
+            if (lParam == WM_LBUTTONUP) {
+                ToggleVisibility();
+            } else if (lParam == WM_RBUTTONUP) {
+                m_tray.ShowContextMenu(m_hWnd);
+            }
+            return 0;
+
+        case WM_CLOSE:
+            HideCalculator();
+            return 0;
+
+        case WM_DESTROY:
+            m_settings.Save(Storage::Settings::GetDefaultIniPath());
+            m_tray.Remove();
+            Platform::KeyboardHook::Instance().Uninstall();
+            PostQuitMessage(0);
+            return 0;
+
+        default:
+            break;
+    }
+    return DefWindowProcW(hWnd, msg, wParam, lParam);
+}
+
+LRESULT CALLBACK MainWindow::WndProc(HWND hWnd, UINT msg, WPARAM wParam, LPARAM lParam) {
+    MainWindow* pThis = nullptr;
+    if (msg == WM_NCCREATE) {
+        auto* cs = reinterpret_cast<CREATESTRUCTW*>(lParam);
+        pThis = reinterpret_cast<MainWindow*>(cs->lpCreateParams);
+        SetWindowLongPtrW(hWnd, GWLP_USERDATA, (LONG_PTR)pThis);
+    } else {
+        pThis = reinterpret_cast<MainWindow*>(GetWindowLongPtrW(hWnd, GWLP_USERDATA));
+    }
+
+    if (pThis) {
+        return pThis->HandleMessage(hWnd, msg, wParam, lParam);
+    }
+    return DefWindowProcW(hWnd, msg, wParam, lParam);
+}
+
+LRESULT CALLBACK MainWindow::EditSubclassProc(HWND hWnd, UINT msg, WPARAM wParam, LPARAM lParam) {
+    auto* pThis = reinterpret_cast<MainWindow*>(GetWindowLongPtrW(hWnd, GWLP_USERDATA));
+
+    if (msg == WM_KEYDOWN) {
+        bool acVisible = (pThis && pThis->m_hAutoComplete && IsWindowVisible(pThis->m_hAutoComplete));
+        if (wParam == VK_SPACE && (GetKeyState(VK_CONTROL) & 0x8000)) {
+            if (pThis) pThis->UpdateAutoComplete(true);
+            return 0;
+        }
+        if (acVisible) {
+            if (wParam == VK_DOWN) {
+                int cur = (int)SendMessageW(pThis->m_hAutoComplete, LB_GETCURSEL, 0, 0);
+                int cnt = (int)SendMessageW(pThis->m_hAutoComplete, LB_GETCOUNT, 0, 0);
+                if (cur + 1 < cnt) SendMessageW(pThis->m_hAutoComplete, LB_SETCURSEL, cur + 1, 0);
+                return 0;
+            } else if (wParam == VK_UP) {
+                int cur = (int)SendMessageW(pThis->m_hAutoComplete, LB_GETCURSEL, 0, 0);
+                if (cur > 0) SendMessageW(pThis->m_hAutoComplete, LB_SETCURSEL, cur - 1, 0);
+                return 0;
+            } else if (wParam == VK_TAB) {
+                pThis->AcceptAutoComplete();
+                return 0;
+            } else if (wParam == VK_ESCAPE) {
+                pThis->HideAutoComplete();
+                return 0;
+            }
+        }
+        if (wParam == VK_RETURN) {
+            if (acVisible) {
+                pThis->AcceptAutoComplete();
+                return 0;
+            }
+            if (pThis) pThis->EvaluateExpression(true);
+            return 0;
+        } else if (wParam == VK_ESCAPE) {
+            if (pThis) pThis->SetEditText(L"");
+            return 0;
+        } else if (wParam == VK_UP) {
+            if (pThis) {
+                std::wstring expr;
+                if (pThis->m_history.NavigateUp(expr)) {
+                    pThis->m_navigatingHistory = true;
+                    pThis->SetEditText(expr);
+                    pThis->m_navigatingHistory = false;
+                }
+            }
+            return 0;
+        } else if (wParam == VK_DOWN) {
+            if (pThis) {
+                std::wstring expr;
+                if (pThis->m_history.NavigateDown(expr)) {
+                    pThis->m_navigatingHistory = true;
+                    pThis->SetEditText(expr);
+                    pThis->m_navigatingHistory = false;
+                }
+            }
+            return 0;
+        }
+    } else if (msg == WM_CHAR) {
+        if (wParam == VK_RETURN || wParam == VK_ESCAPE || wParam == VK_TAB) {
+            return 0;
+        }
+        if (wParam == L' ' && (GetKeyState(VK_CONTROL) & 0x8000)) {
+            return 0;
+        }
+        // Smart NumPad dot regardless of keyboard language layout
+        if (pThis && pThis->m_settings.smartNumPadDot) {
+            if (wParam == ',' || wParam == '.') {
+                wParam = '.';
+            }
+        }
+    } else if (msg == WM_COPY) {
+        DWORD start = 0, end = 0;
+        SendMessageW(hWnd, EM_GETSEL, (WPARAM)&start, (LPARAM)&end);
+        if (pThis && start == end) {
+            std::wstring text = pThis->GetEditText();
+            if (!text.empty()) {
+                Platform::AutoInsert::CopyToClipboard(hWnd, text);
+            }
+            return 0;
+        }
+    }
+
+    if (msg == WM_CONTEXTMENU) {
+        HMENU hMenu = CreatePopupMenu();
+        AppendMenuW(hMenu, MF_STRING, 3001, L"📋 Копировать результат\tCtrl+C");
+        AppendMenuW(hMenu, MF_STRING, 3002, L"📋 Вставить\tCtrl+V");
+        AppendMenuW(hMenu, MF_SEPARATOR, 0, nullptr);
+        AppendMenuW(hMenu, MF_STRING, 3003, L"🗑️ Очистить поле ввода\tEsc");
+        AppendMenuW(hMenu, MF_STRING, 3004, L"↵ Вычислить выражение\tEnter");
+        AppendMenuW(hMenu, MF_SEPARATOR, 0, nullptr);
+        AppendMenuW(hMenu, MF_STRING, 3005, pThis && pThis->m_settings.autoCopyClipboard 
+            ? L"✓ Автобуфер (Clip) включен" 
+            : L"  Включить автобуфер (Clip)");
+        AppendMenuW(hMenu, MF_STRING, 3006, pThis && pThis->m_settings.autoInsert 
+            ? L"✓ Автовставка (Ins) включена" 
+            : L"  Включить автовставку (Ins)");
+        if (pThis) {
+            AppendMenuW(hMenu, MF_SEPARATOR, 0, nullptr);
+            HMENU hOfficeSub = pThis->BuildOfficeSubmenu();
+            AppendMenuW(hMenu, MF_POPUP, (UINT_PTR)hOfficeSub, L"Excel / Docs / НДС");
+        }
+
+        POINT pt = { GET_X_LPARAM(lParam), GET_Y_LPARAM(lParam) };
+        if (pt.x == -1 && pt.y == -1) GetCursorPos(&pt);
+        SetForegroundWindow(hWnd);
+        int cmd = TrackPopupMenu(hMenu, TPM_RETURNCMD | TPM_RIGHTBUTTON, pt.x, pt.y, 0, hWnd, nullptr);
+        DestroyMenu(hMenu);
+
+        if (cmd == 3001) {
+            DWORD start = 0, end = 0;
+            SendMessageW(hWnd, EM_GETSEL, (WPARAM)&start, (LPARAM)&end);
+            if (start == end) {
+                SendMessageW(hWnd, EM_SETSEL, 0, -1);
+            }
+            SendMessageW(hWnd, WM_COPY, 0, 0);
+        } else if (cmd == 3002) {
+            SendMessageW(hWnd, WM_PASTE, 0, 0);
+        } else if (cmd == 3003) {
+            if (pThis) pThis->SetEditText(L"");
+        } else if (cmd == 3004) {
+            if (pThis) pThis->EvaluateExpression(true);
+        } else if (cmd == 3005) {
+            if (pThis) pThis->ExecuteCommand(L"CMD_ACLIP");
+        } else if (cmd == 3006) {
+            if (pThis) pThis->ExecuteCommand(L"CMD_AINSERT");
+        } else if (cmd >= 5000 && cmd <= 5099 && pThis) {
+            pThis->HandleOfficeCommand(cmd);
+        }
+        return 0;
+    }
+
+    if (pThis && pThis->m_pOrigEditProc) {
+        return CallWindowProcW(pThis->m_pOrigEditProc, hWnd, msg, wParam, lParam);
+    }
+    return DefWindowProcW(hWnd, msg, wParam, lParam);
+}
+
+LRESULT CALLBACK MainWindow::HistorySubclassProc(HWND hWnd, UINT msg, WPARAM wParam, LPARAM lParam) {
+    auto* pThis = reinterpret_cast<MainWindow*>(GetWindowLongPtrW(hWnd, GWLP_USERDATA));
+
+    if (msg == WM_CONTEXTMENU) {
+        HMENU hMenu = CreatePopupMenu();
+        AppendMenuW(hMenu, MF_STRING, 2001, L"↵ Вставить строку в поле ввода");
+        AppendMenuW(hMenu, MF_STRING, 2002, L"📋 Копировать выделенный текст");
+        AppendMenuW(hMenu, MF_STRING, 2003, L"📋 Копировать весь журнал истории");
+        AppendMenuW(hMenu, MF_SEPARATOR, 0, nullptr);
+        AppendMenuW(hMenu, MF_STRING, 2004, L"💾 Сохранить историю в файл (.txt)...");
+        AppendMenuW(hMenu, MF_STRING, 2005, L"🗑️ Очистить историю вычислений");
+        AppendMenuW(hMenu, MF_SEPARATOR, 0, nullptr);
+        AppendMenuW(hMenu, MF_STRING, 2006, L"📜 Открыть полную историю (Менеджер)...");
+
+        POINT pt = { GET_X_LPARAM(lParam), GET_Y_LPARAM(lParam) };
+        if (pt.x == -1 && pt.y == -1) GetCursorPos(&pt);
+        SetForegroundWindow(hWnd);
+        int cmd = TrackPopupMenu(hMenu, TPM_RETURNCMD | TPM_RIGHTBUTTON, pt.x, pt.y, 0, hWnd, nullptr);
+        DestroyMenu(hMenu);
+
+        if (cmd == 2001) {
+            DWORD sel = (DWORD)SendMessageW(hWnd, EM_GETSEL, 0, 0);
+            int lineIdx = (int)SendMessageW(hWnd, EM_LINEFROMCHAR, (WPARAM)LOWORD(sel), 0);
+            wchar_t buf[512] = {0};
+            buf[0] = 510;
+            int len = (int)SendMessageW(hWnd, EM_GETLINE, (WPARAM)lineIdx, (LPARAM)buf);
+            if (len > 0 && pThis) {
+                buf[len] = L'\0';
+                std::wstring target(buf);
+                size_t eqPos = target.find(L'=');
+                if (eqPos != std::wstring::npos) target = target.substr(0, eqPos);
+                while (!target.empty() && target.back() == L' ') target.pop_back();
+                pThis->SetEditText(target);
+                SetFocus(pThis->m_hEdit);
+            }
+        } else if (cmd == 2002) {
+            SendMessageW(hWnd, WM_COPY, 0, 0);
+        } else if (cmd == 2003) {
+            int len = GetWindowTextLengthW(hWnd);
+            if (len > 0) {
+                std::wstring all(len + 1, 0);
+                GetWindowTextW(hWnd, &all[0], len + 1);
+                all.pop_back();
+                Platform::AutoInsert::CopyToClipboard(hWnd, all);
+            }
+        } else if (cmd == 2004) {
+            if (pThis) pThis->ExportHistoryToFile();
+        } else if (cmd == 2005) {
+            if (pThis) pThis->ClearHistory();
+        } else if (cmd == 2006) {
+            if (pThis) pThis->ShowHistoryDialog();
+        }
+        return 0;
+    }
+
+    if (msg == WM_LBUTTONDBLCLK) {
+        // When double-clicked in history: load the clicked line expression or result into edit box
+        DWORD sel = (DWORD)SendMessageW(hWnd, EM_GETSEL, 0, 0);
+        int charIdx = LOWORD(sel);
+        int lineIdx = (int)SendMessageW(hWnd, EM_LINEFROMCHAR, (WPARAM)charIdx, 0);
+
+        wchar_t buf[512] = {0};
+        buf[0] = 510;
+        int len = (int)SendMessageW(hWnd, EM_GETLINE, (WPARAM)lineIdx, (LPARAM)buf);
+        if (len > 0) {
+            buf[len] = L'\0';
+            std::wstring line(buf);
+            // If contains '=', extract expression or result
+            size_t eqPos = line.find(L'=');
+            std::wstring target = line;
+            if (eqPos != std::wstring::npos) {
+                target = line.substr(0, eqPos);
+                // trim whitespace
+                while (!target.empty() && target.back() == L' ') target.pop_back();
+            }
+            if (pThis) {
+                pThis->SetEditText(target);
+                SetFocus(pThis->m_hEdit);
+            }
+        }
+        return 0;
+    }
+
+    if (pThis && pThis->m_pOrigHistoryProc) {
+        return CallWindowProcW(pThis->m_pOrigHistoryProc, hWnd, msg, wParam, lParam);
+    }
+    return DefWindowProcW(hWnd, msg, wParam, lParam);
+}
+
+} // namespace UI

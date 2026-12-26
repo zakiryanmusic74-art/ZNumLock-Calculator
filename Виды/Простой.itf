@@ -1,0 +1,427 @@
+;Для просмотра и изменения этого файла в Блокноте 
+;разверните его на весь экран и выключите перенос слов
+;(Меню Правка - Перенос по словам)
+;В файле Инженерный.itf можно найти подробные комментарии ко всем параметрам
+;(C) Вадим Филатов
+
+
+[Main]
+HelpContext=30
+Width=241
+Height=218
+Description=Простой калькулятор с памятью
+
+[lbTitle]
+Caption=NumPad Simple
+Visible=1
+Top=10
+Left=37
+Height=25
+Width=161
+Tag=0
+Font=Times New Roman,BI,11
+Alignment=taLeftJustify
+
+;****************************************
+
+[btClose]
+Caption=r
+Font=Marlett,B,7
+Visible=1
+Top=86
+Left=107
+Height=25
+Width=25
+
+[btMinimize]
+Caption=0
+Visible=1
+Top=7
+Left=214
+Height=20
+Width=20
+Font=Marlett,B,7
+
+[btHelp]
+Caption=s
+Visible=1
+Top=7
+Left=194
+Height=20
+Width=20
+Font=Marlett,B,7
+
+[btOptions]
+Caption=6
+Visible=1
+Top=7
+Left=7
+Height=20
+Width=20
+Font=Marlett,B,7
+
+;****************************************
+
+[eExpression]
+Visible=1
+Top=36
+Left=10
+Height=19
+Width=221
+Font=Arial,B,12
+
+;****************************************
+
+[btExpressionFormat]
+Alignment=taCenter
+Visible=1
+Top=60
+Left=7
+Height=20
+Width=44
+Font=Times New Roman,B,10
+
+[btResultFormat]
+Alignment=taCenter
+Visible=1
+Top=60
+Left=51
+Height=20
+Width=44
+Font=Times New Roman,B,10
+
+[btBackSpace]
+Caption=BS
+Visible=1
+Top=60
+Left=166
+Height=20
+Width=34
+Font=Times New Roman,B,10
+
+[btClear]
+Caption=C
+Visible=1
+Top=60
+Left=200
+Height=20
+Width=34
+Font=Times New Roman,B,10
+
+;****************************************
+
+[btAutoInsert]
+Caption=
+Visible=1
+Top=161
+Left=7
+Height=25
+Width=44
+Font=Times New Roman,B,10
+
+[btAutoCopyClipboard]
+Caption=
+Visible=1
+Top=136
+Left=7
+Height=25
+Width=44
+Font=Times New Roman,B,10
+
+[btCopy]
+Caption=
+Visible=1
+Top=111
+Left=7
+Height=25
+Width=44
+Font=Times New Roman,B,10
+
+[btPaste]
+Caption=
+Visible=1
+Top=86
+Left=7
+Height=25
+Width=30
+Font=Times New Roman,B,10
+
+[btAutoExecute]
+Visible=1
+Top=186
+Left=7
+Height=25
+Width=30
+Font=Times New Roman,B,10
+
+;**********************************
+
+[btMemClear]
+Caption=MC
+Visible=1
+Top=86
+Left=57
+Height=25
+Width=44
+Font=Times New Roman,B,10
+
+[btMemOut]
+Caption=M&R
+Visible=1
+Top=111
+Left=57
+Height=25
+Width=44
+Font=Times New Roman,B,10
+
+[btMemStore]
+Caption=M&S
+Visible=1
+Top=136
+Left=57
+Height=25
+Width=44
+Font=Times New Roman,B,10
+
+[btMemAdd]
+Caption=M+
+Visible=1
+Top=161
+Left=57
+Height=25
+Width=44
+Font=Times New Roman,B,10
+
+[btMemSub]
+Caption=M&-
+Visible=1
+Top=186
+Left=57
+Height=25
+Width=44
+Font=Times New Roman,B,10
+
+;**********************************************
+
+[btRun]
+Caption==
+Visible=1
+Top=161
+Left=182
+Height=50
+Width=25
+Font=Times New Roman,B,12
+
+;************************************
+
+[btNumPad1]
+Caption=0
+Visible=1
+Top=186
+Left=107
+Height=25
+Width=50
+Tag=0
+Font=Times New Roman,B,10
+
+[btNumPad2]
+Caption=1
+Visible=1
+Top=161
+Left=107
+Height=25
+Width=25
+Tag=0
+Font=Times New Roman,B,10
+
+[btNumPad3]
+Caption=2
+Visible=1
+Top=161
+Left=132
+Height=25
+Width=25
+Tag=0
+Font=Times New Roman,B,10
+
+[btNumPad4]
+Caption=3
+Visible=1
+Top=161
+Left=157
+Height=25
+Width=25
+Tag=0
+Font=Times New Roman,B,10
+
+[btNumPad5]
+Caption=4
+Visible=1
+Top=136
+Left=107
+Height=25
+Width=25
+Tag=0
+Font=Times New Roman,B,10
+
+[btNumPad6]
+Caption=5
+Visible=1
+Top=136
+Left=132
+Height=25
+Width=25
+Tag=0
+Font=Times New Roman,B,10
+
+[btNumPad7]
+Caption=6
+Visible=1
+Top=136
+Left=157
+Height=25
+Width=25
+Tag=0
+Font=Times New Roman,B,10
+
+[btNumPad8]
+Caption=7
+Visible=1
+Top=111
+Left=107
+Height=25
+Width=25
+Tag=0
+Font=Times New Roman,B,10
+
+[btNumPad9]
+Caption=8
+Visible=1
+Top=111
+Left=132
+Height=25
+Width=25
+Tag=0
+Font=Times New Roman,B,10
+
+[btNumPad10]
+Caption=9
+Visible=1
+Top=111
+Left=157
+Height=25
+Width=25
+Tag=0
+Font=Times New Roman,B,10
+
+[btNumPad11]
+Caption=DecimalSeparator
+Visible=1
+Top=186
+Left=157
+Height=25
+Width=25
+Tag=0
+Font=Times New Roman,B,10
+Hint=Разделитель целой и дробной части числа
+
+[btNumPad12]
+Caption=+
+Visible=1
+Top=111
+Left=182
+Height=50
+Width=25
+Tag=5
+Font=Times New Roman,B,12
+Hint=Плюс
+
+[btNumPad13]
+Caption=-
+Visible=1
+Top=86
+Left=182
+Height=25
+Width=25
+Tag=5
+Font=Times New Roman,B,12
+Hint=Минус
+
+[btNumPad14]
+Caption=*
+Visible=1
+Top=86
+Left=157
+Height=25
+Width=25
+Tag=5
+Font=Times New Roman,B,12
+Hint=Умножить
+
+[btNumPad15]
+Caption=/
+Visible=1
+Top=86
+Left=132
+Height=25
+Width=25
+Tag=0
+Font=Times New Roman,B,12
+Hint=Разделить
+
+[btNumPad16]
+Caption=(
+Visible=1
+Top=86
+Left=209
+Height=25
+Width=25
+Tag=0
+Font=Times New Roman,B,10
+Hint=Левая скобка
+
+[btNumPad17]
+Caption=)
+Visible=1
+Top=111
+Left=209
+Height=25
+Width=25
+Tag=0
+Font=Times New Roman,B,10
+Hint=Правая скобка
+
+[btNumPad18]
+Caption=x^y
+Function=^
+Visible=1
+Top=136
+Left=209
+Height=25
+Width=25
+Tag=5
+Font=Times New Roman,B,10
+Hint=Возведение в степень
+
+[btNumPad19]
+Caption=%
+Visible=1
+Top=161
+Left=209
+Height=25
+Width=25
+Tag=5
+Font=Times New Roman,B,10
+Hint=Знак процента
+
+[btNumPad20]
+Caption=1&/x
+Function=1/
+Visible=1
+Top=186
+Left=209
+Height=25
+Width=25
+Tag=1
+Font=Times New Roman,B,10
+Hint=Число, обратное данному

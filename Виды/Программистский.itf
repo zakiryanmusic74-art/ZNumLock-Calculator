@@ -1,0 +1,698 @@
+;Для просмотра и изменения этого файла в Блокноте 
+;разверните его на весь экран и выключите перенос слов
+;(Меню Правка - Перенос по словам)
+;В файле Инженерный.itf можно найти подробные комментарии ко всем параметрам
+
+[Main]
+HelpContext=30
+Width=344
+Height=238
+Description=Калькулятор для программиста. Синтаксис Бейсик, Си, Паскаль...
+
+[eExpression]
+Visible=1
+Top=53
+Left=8
+Height=21
+Width=326
+Font=Arial,B,12
+Tag=0
+
+[btResultFormat]
+Alignment=2
+Caption=
+Visible=1
+Top=31
+Left=291
+Height=19
+Width=43
+Font=MS Sans Serif,B,6
+Tag=0
+Flat=1
+
+[btExpressionFormat]
+Alignment=2
+Caption=
+Visible=1
+Top=31
+Left=8
+Height=19
+Width=43
+Font=MS Sans Serif,B,6
+Tag=0
+Flat=1
+
+[btClose]
+Caption=r
+Visible=1
+Top=8
+Left=317
+Height=18
+Width=18
+Font=Marlett,B,7
+Alignment=2
+
+[btMinimize]
+Caption=0
+Visible=1
+Top=8
+Left=298
+Height=18
+Width=18
+Font=Marlett,B,7
+Tag=0
+
+[btHelp]
+Caption=s
+Visible=1
+Top=8
+Left=279
+Height=18
+Width=18
+Font=Marlett,B,7
+Tag=0
+
+[btOptions]
+Caption=6
+Visible=1
+Top=8
+Left=8
+Height=18
+Width=18
+Font=Marlett,B,7
+Alignment=2
+
+[btCopy]
+Caption=
+Visible=1
+Top=79
+Left=35
+Height=22
+Width=36
+Font=MS Sans Serif,B,8
+
+[btPaste]
+Caption=
+Visible=1
+Top=79
+Left=8
+Height=22
+Width=23
+Font=MS Sans Serif,B,8
+
+
+[btAutoExecute]
+Caption=
+Visible=1
+Top=79
+Left=152
+Height=22
+Width=23
+Font=MS Sans Serif,B,8
+
+[btAutoInsert]
+Caption=
+Visible=1
+Top=79
+Left=114
+Height=22
+Width=35
+Font=MS Sans Serif,B,8
+
+[btAutoCopyClipboard]
+Caption=
+Visible=1
+Top=79
+Left=74
+Height=22
+Width=37
+Font=MS Sans Serif,B,8
+
+[btSwitch1]
+Caption=in&v
+Visible=1
+Top=79
+Left=184
+Height=22
+Width=80
+Font=MS Sans Serif,B,8
+Alignment=2
+Hint=Обратные функции
+
+[btBackSpace]
+Caption=BS
+Visible=1
+Top=79
+Left=272
+Height=22
+Width=30
+Font=MS Sans Serif,B,9
+Alignment=2
+
+[btClear]
+Caption=C
+Visible=1
+Top=79
+Left=305
+Height=22
+Width=30
+Font=MS Sans Serif,B,9
+Alignment=2
+
+[btRun]
+Caption=<-
+Visible=1
+Top=200
+Left=305
+Height=30
+Width=30
+Font=MS Sans Serif,B,10
+Alignment=2
+
+[btMemClear]
+Caption=MC
+Visible=1
+Top=104
+Left=8
+Height=30
+Width=38
+Font=MS Sans Serif,B,8
+
+[btMemOut]
+Caption=&MR
+Visible=1
+Top=136
+Left=8
+Height=30
+Width=38
+Font=MS Sans Serif,B,8
+
+[btMemStore]
+Caption=M&S
+Visible=1
+Top=168
+Left=8
+Height=30
+Width=38
+Font=MS Sans Serif,B,8
+
+[btMemAdd]
+Caption=M&+
+Visible=1
+Top=200
+Left=8
+Height=30
+Width=38
+Font=MS Sans Serif,B,8
+
+[lbTitle]
+Caption=NumLock Calculator
+Visible=1
+Top=8
+Left=32
+Height=19
+Width=156
+Tag=0
+Font=Arial,B,12
+Alignment=0
+
+
+[btNumPad1]
+Caption=&or
+Visible=1
+Top=125
+Left=184
+Height=20
+Width=39
+Tag=3
+Font=MS Sans Serif,B,8
+Alignment=2
+Hint=Логическое "или"
+
+[btNumPad2]
+Caption=&xor
+Visible=1
+Top=146
+Left=184
+Height=20
+Width=39
+Tag=3
+Font=MS Sans Serif,B,8
+Alignment=2
+Hint=Логическое "исключающее или"
+
+[btNumPad3]
+Caption=&not
+Visible=1
+Top=167
+Left=184
+Height=20
+Width=39
+Tag=1
+Font=MS Sans Serif,B,8
+Alignment=2
+Hint=Логическое "не"
+
+[btNumPad4]
+Caption=tru&e
+Visible=1
+Top=188
+Left=184
+Height=20
+Width=39
+Tag=3
+Font=MS Sans Serif,B,8
+Alignment=2
+Hint=Логическая "истина"
+
+[btNumPad5]
+Caption=sh&l
+Visible=1
+Top=104
+Left=225
+Height=20
+Width=39
+Tag=3
+Font=MS Sans Serif,B,8
+Alignment=2
+Hint=Битовый сдвиг влево
+
+[btNumPad6]
+Caption=a&bs
+Visible=1
+Top=125
+Left=225
+Height=20
+Width=39
+Tag=1
+Font=MS Sans Serif,B,8
+Alignment=2
+
+[btNumPad7]
+Caption=&div
+Visible=1
+Top=146
+Left=225
+Height=20
+Width=39
+Tag=3
+Font=MS Sans Serif,B,8
+Alignment=2
+Hint=Целочисленное деление
+
+[btNumPad8]
+Caption=<=
+Visible=1
+Top=167
+Left=225
+Height=20
+Width=39
+Tag=5
+Font=MS Sans Serif,B,8
+Alignment=2
+Hint=Меньше или равно
+
+[btNumPad9]
+Caption=>=
+Visible=1
+Top=188
+Left=225
+Height=20
+Width=39
+Tag=5
+Font=MS Sans Serif,B,8
+Alignment=2
+Hint=Больше или равно
+
+[btNumPad10]
+Caption=7
+Visible=1
+Top=168
+Left=146
+Height=30
+Width=30
+Tag=0
+Font=MS Sans Serif,B,10
+Alignment=2
+
+[btNumPad11]
+Caption=8
+Visible=1
+Top=136
+Left=50
+Height=30
+Width=30
+Tag=0
+Font=MS Sans Serif,B,10
+Alignment=2
+
+[btNumPad12]
+Caption=9
+Visible=1
+Top=136
+Left=82
+Height=30
+Width=30
+Tag=0
+Font=MS Sans Serif,B,10
+Alignment=2
+
+[btNumPad13]
+Caption=4
+Visible=1
+Top=168
+Left=50
+Height=30
+Width=30
+Tag=0
+Font=MS Sans Serif,B,10
+Alignment=2
+
+[btNumPad14]
+Caption=5
+Visible=1
+Top=168
+Left=82
+Height=30
+Width=30
+Tag=0
+Font=MS Sans Serif,B,10
+Alignment=2
+
+[btNumPad15]
+Caption=6
+Visible=1
+Top=168
+Left=114
+Height=30
+Width=30
+Tag=0
+Font=MS Sans Serif,B,10
+Alignment=2
+
+[btNumPad16]
+Caption=1
+Visible=1
+Top=200
+Left=82
+Height=30
+Width=30
+Tag=0
+Font=MS Sans Serif,B,10
+Alignment=2
+
+[btNumPad17]
+Caption=3
+Visible=1
+Top=200
+Left=146
+Height=30
+Width=30
+Tag=0
+Font=MS Sans Serif,B,10
+Alignment=2
+
+[btNumPad18]
+Caption=2
+Visible=1
+Top=200
+Left=114
+Height=30
+Width=30
+Tag=0
+Font=MS Sans Serif,B,10
+Alignment=2
+
+[btNumPad19]
+Caption=0
+Visible=1
+Top=200
+Left=50
+Height=30
+Width=30
+Tag=0
+Font=MS Sans Serif,B,10
+Alignment=2
+
+[btNumPad20]
+Caption=,
+Visible=1
+Top=140
+Left=508
+Height=30
+Width=19
+Tag=0
+Font=MS Sans Serif,B,10
+Alignment=2
+
+[btNumPad21]
+Caption=(
+Visible=1
+Top=210
+Left=184
+Height=20
+Width=39
+Tag=0
+Font=MS Sans Serif,B,8
+Alignment=2
+Hint=Левая скобка
+
+[btNumPad22]
+Caption=)
+Visible=1
+Top=210
+Left=225
+Height=20
+Width=39
+Tag=0
+Font=MS Sans Serif,B,8
+Alignment=2
+Hint=Правая скобка
+
+[btNumPad23]
+Caption=/
+Visible=1
+Top=104
+Left=272
+Height=30
+Width=30
+Tag=5
+Font=MS Sans Serif,B,10
+Alignment=2
+Hint=Разделить
+
+[btNumPad24]
+Caption=*
+Visible=1
+Top=136
+Left=272
+Height=30
+Width=30
+Tag=5
+Font=MS Sans Serif,B,10
+Alignment=2
+Hint=Умножить
+
+[btNumPad25]
+Caption=-
+Visible=1
+Top=168
+Left=272
+Height=30
+Width=30
+Tag=5
+Font=MS Sans Serif,B,10
+Alignment=2
+Hint=Минус
+
+[btNumPad26]
+Caption=+
+Visible=1
+Top=200
+Left=272
+Height=30
+Width=30
+Tag=5
+Font=MS Sans Serif,B,10
+Alignment=2
+Hint=Плюс
+
+[btNumPad27]
+Caption=<
+Visible=1
+Top=104
+Left=305
+Height=30
+Width=30
+Tag=5
+Font=MS Sans Serif,B,10
+Alignment=2
+Hint=Меньше
+
+[btNumPad28]
+Caption=>
+Visible=1
+Top=136
+Left=305
+Height=30
+Width=30
+Tag=5
+Font=MS Sans Serif,B,10
+Alignment=2
+Hint=Больше
+
+[btNumPad29]
+Caption=A
+Visible=1
+Top=136
+Left=114
+Height=30
+Width=30
+Tag=0
+Font=MS Sans Serif,B,10
+Alignment=2
+
+[btNumPad30]
+Caption=B
+Visible=1
+Top=136
+Left=146
+Height=30
+Width=30
+Tag=0
+Font=MS Sans Serif,B,10
+Alignment=2
+
+[btNumPad31]
+Caption=C
+Visible=1
+Top=104
+Left=50
+Height=30
+Width=30
+Tag=0
+Font=MS Sans Serif,B,10
+Alignment=2
+
+[btNumPad32]
+Caption=D
+Visible=1
+Top=104
+Left=82
+Height=30
+Width=30
+Tag=0
+Font=MS Sans Serif,B,10
+Alignment=2
+
+[btNumPad33]
+Caption=E
+Visible=1
+Top=104
+Left=114
+Height=30
+Width=30
+Tag=0
+Font=MS Sans Serif,B,10
+Alignment=2
+
+[btNumPad34]
+Caption=F
+Visible=1
+Top=104
+Left=146
+Height=30
+Width=30
+Tag=0
+Font=MS Sans Serif,B,10
+Alignment=2
+
+[btNumPad35]
+Visible=1
+Top=168
+Left=305
+Height=30
+Width=30
+Tag=5
+Caption=EqString
+Font=MS Sans Serif,N,8
+Alignment=2
+Hint=Равно
+
+[btNumPad36]
+Caption=&and
+Visible=1
+Top=104
+Left=184
+Height=20
+Width=39
+Tag=3
+Font=MS Sans Serif,B,8
+Alignment=2
+Hint=Логическое "и"
+
+
+[Switch1]
+&div=mo&d
+Целочисленное деление=Остаток от деления
+sh&l=sh&r
+Битовый сдвиг влево=Битовый сдвиг вправо
+ro&und=tr&unc
+tru&e=fals&e
+Логическая "истина"=Логическая "ложь"
+<<=>>
+&&=&&&&
+Битовое "и"=Логическое "и"
+|=||
+Битовое "или"=Логическое "или"
+EqString=<>
+Равно=Не равно
+CEqString=CNoEqString
+
+[Switch_C]
+&not=!
+&xor=^
+&or=|
+Логическое "или"=Битовое "или"
+&and=&&
+Логическое "и"=Битовое "и"
+mo&d=%
+&div=%
+sh&l=<<
+sh&r=>>
+tru&e=~
+fals&e=~
+EqString=CEqString
+<>=CNoEqString
+
+[Switch_Pas]
+!=&not
+^=&xor
+|=&or
+||=&or
+Битовое "или"=Логическое "или"
+&&&&=&and
+&&=&and
+Битовое "и"=Логическое "и"
+%=&div
+<<=sh&l
+>>=sh&r
+~=tru&e
+CEqString=EqString
+CNoEqString=<>
+
+[Switch_Bas]
+!=&not
+^=&xor
+|=&or
+||=&or
+&&=&and
+&&&&=&and
+%=&div
+<<=sh&l
+>>=sh&r
+~=tru&e
+CEqString=EqString
+CNoEqString=<>
+
+

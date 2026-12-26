@@ -1,0 +1,703 @@
+;Для просмотра и изменения этого файла в Блокноте 
+;разверните его на весь экран и выключите перенос слов
+;(Меню Правка - Перенос по словам)
+;*********************************************************
+;Комментарий относится к последующей строке
+;Каждому элементу соответствует один раздел файла
+;Комментарий пишется перед первым упоминанием параметра
+;Сначала идет описание служебных кнопок, реакция на которые 
+;предопределена - можно лишь менять их вид, потом - с именем btNumPadХХ - 
+;кнопки, меняющиеся со сменой интерфейса.
+;*****************************************************
+
+;****************************************************
+;Служебный раздел. Общие параметры окна калькулятора
+;*****************************************************
+
+[Main]
+;Индекс справки, вызываемой при нажатии F1
+HelpContext=30
+;Ширина окна калькулятора
+Width=370 
+;Высота окна калькулятора
+Height=246 
+;Краткое описание данного вида. Применяется в мастере, запускаемом при установке
+Description=Калькулятор для научных и инженерных расчетов
+
+;*******************************************************
+;Строка вычислений калькулятора
+;*******************************************************
+[eExpression]
+;	Показывать (1) или нет - (0) этот элемент (в данном случае показывать)
+Visible=1
+;	Расстояние от верхнего края окна калькулятора
+Top=55
+;	Расстояние от левого края окна калькулятора
+Left=10
+;	Высота элемента
+Height=21
+;	Ширина элемента
+Width=347
+;	Шрифт, используемый в надписи на элементе. B-Bold (полужирный), I-Italic (Курсив) N-обычный
+Font=MS Sans Serif,B,12
+
+;*******************************************************
+;Кнопка смены формата выражения
+;*******************************************************
+[btExpressionFormat]
+;	Выравнивание. Бывает taLeftJustify, taRightJustify, taCenter 
+;	(По левому краю, по правому или по центру)
+Alignment=taLeftJustify
+Visible=1
+Top=30
+Left=8
+Height=22
+Width=38
+Font=MS Sans Serif,B,8
+;	"Всплывающая" кнопка. Этот параметр может задаваться здесь, 
+;	а может - в .apr файле оформления
+Flat=1
+
+;*******************************************************
+;Кнопка смены формата результата выражения
+;*******************************************************
+[btResultFormat]
+Alignment=taRightJustify
+Visible=1
+Top=30
+Left=320
+Height=22
+Width=38
+Font=MS Sans Serif,B,8
+Flat=1
+
+;*******************************************************
+;Кнопка смены формата тригонометрии
+;*******************************************************
+[btTrigFormat]
+Alignment=taCenter
+Visible=1
+Top=30
+Left=150
+Height=22
+Width=40
+Font=MS Sans Serif,B,8
+Flat=1
+
+;*******************************************************
+;Кнопка закрытия окна
+;*******************************************************
+[btClose]
+;	То, что написано на кнопке. В данном случае, 
+;	эта буква в шрифте Marlett - крестик закрытия
+Caption=r
+Font=Marlett,B,7
+Visible=1
+Top=8
+Left=343
+Height=18
+Width=18
+
+
+;*******************************************************
+;Кнопка минимизации окна
+;*******************************************************
+[btMinimize]
+Caption=0
+Visible=1
+Top=8
+Left=324
+Height=18
+Width=18
+Font=Marlett,B,7
+
+[btHelp]
+Caption=s
+Visible=1
+Top=8
+Left=304
+Height=18
+Width=18
+Font=Marlett,B,7
+
+
+;*******************************************************
+;Кнопка вызова меню
+;*******************************************************
+[btOptions]
+Caption=6
+Visible=1
+Top=8
+Left=8
+Height=18
+Width=18
+Font=Marlett,B,7
+
+;*******************************************************
+;Кнопка автовыполнения функций
+;*******************************************************
+[btAutoExecute]
+Visible=1
+Top=83
+Left=335
+Height=22
+Width=23
+Font=MS Sans Serif,B,8
+
+;*******************************************************
+;Кнопка копирования в буфер обмена
+;*******************************************************
+[btCopy]
+Visible=1
+Top=83
+Left=227
+Height=22
+Width=35
+Font=MS Sans Serif,B,8
+
+;*******************************************************
+;Кнопка вставки из буфера обмена
+;*******************************************************
+[btPaste]
+Visible=1
+Top=83
+Left=203
+Height=22
+Width=23
+Font=MS Sans Serif,B,8
+
+;*******************************************************
+;Кнопка автовставки в документ
+;*******************************************************
+[btAutoInsert]
+Visible=1
+Top=83
+Left=299
+Height=22
+Width=35
+Font=MS Sans Serif,B,8
+
+;*******************************************************
+;Кнопка автовставки в буфер обмена
+;*******************************************************
+[btAutoCopyClipboard]
+Visible=1
+Top=83
+Left=263
+Height=22
+Width=35
+Font=MS Sans Serif,B,8
+
+;*******************************************************
+;Кнопка-переключатель надписей на кнопках 
+;Список переключаемых кнопок см. в разделе [Switch1]
+;*******************************************************
+[btSwitch1]
+;	Знак & пишется перед буквой, которая будет подчеркнута и 
+;	будет "горячей клавишей" для быстрого вызова функции. 
+;	Здесь - настроено для вызова по Alt+V
+Caption=In&v
+Visible=1
+Top=83
+Left=51
+Height=22
+Width=70
+Hint=Обратные функции
+Font=MS Sans Serif,B,8
+
+;*******************************************************
+;Кнопка-переключатель надписей на кнопках 
+;Список переключаемых кнопок см. в разделе [Switch2]
+;*******************************************************
+[btSwitch2]
+Caption=&Hyp
+Visible=1
+Top=83
+Left=122
+Height=22
+Width=70
+Font=MS Sans Serif,B,8
+Hint=Гиперболические функции
+
+;*******************************************************
+;Кнопка-BackSpace. Служебная
+;*******************************************************
+[btBackSpace]
+Caption=BS
+Visible=1
+Top=112
+Left=297
+Height=25
+Width=30
+Font=MS Sans Serif,B,8
+
+;*******************************************************
+;Кнопка-Clear, очищает строку ввода калькулятора
+;*******************************************************
+[btClear]
+Caption=C
+Visible=1
+Top=112
+Left=329
+Height=25
+Width=30
+Font=MS Sans Serif,B,8
+
+;*******************************************************
+;Кнопка, запускающая выполнение выражения.
+;*******************************************************
+[btRun]
+Caption==
+Visible=1
+Top=216
+Left=329
+Height=22
+Width=30
+Font=MS Sans Serif,B,12
+
+
+;*******************************************************
+;Кнопки работы с памятью
+;*******************************************************
+[btMemClear]
+Caption=MC
+Visible=1
+Top=82
+Left=8
+Height=28
+Width=40
+Font=MS Sans Serif,B,8
+
+[btMemOut]
+Caption=M&R
+Visible=1
+Top=112
+Left=8
+Height=30
+Width=40
+Font=MS Sans Serif,B,8
+
+[btMemStore]
+Caption=&MS
+Visible=1
+Top=144
+Left=8
+Height=30
+Width=40
+Font=MS Sans Serif,B,8
+
+[btMemAdd]
+Caption=M&+
+Visible=1
+Top=176
+Left=8
+Height=30
+Width=40
+Font=MS Sans Serif,B,8
+
+[btMemSub]
+Caption=M&-
+Visible=1
+Top=208
+Left=8
+Height=30
+Width=40
+Font=MS Sans Serif,B,8
+
+
+;*******************************************************
+;Заголовок программы
+;*******************************************************
+[lbTitle]
+Caption=Инженерный калькулятор
+Visible=1
+Top=8
+Left=35
+Height=27
+Width=240
+Tag=0
+Font=Times New Roman Cyr,B,12
+
+
+;*******************************************************
+;Кнопки с символами и функциями, для быстрого ввода 
+;их в строку выражения
+;*******************************************************
+[btNumPad1]
+Caption=&pi
+Visible=1
+Top=112
+Left=51
+Height=21
+Width=70
+;Параметр Tag задает тип "содержимого" кнопки.
+;	0 - Печатать то, что на кнопке в строку выражений. Автовыполнения нет
+;	1 - Функция. Сначала Caption, потом открывающая скобка. 
+;	При включеном автовыполнении в скобках  - все содержимое выражения
+;	2 - ПостОператор. Печатается после выражения. Возможно автовыполнение
+;	3 - Оператор. Перед и после печатаются пробелы. Автовыполения нет
+;	4 - Если есть параметр function, то выдается только результат его вычисления
+;	5 - Простой оператор. То же, что и 3 но без пробелов.
+Tag=0
+Font=MS Sans Serif,B,8
+
+[btNumPad2]
+Caption=&cos
+Visible=1
+Top=134
+Left=51
+Height=20
+Width=70
+Tag=1
+Font=MS Sans Serif,B,8
+
+[btNumPad3]
+Caption=&sin
+Visible=1
+Top=155
+Left=51
+Height=20
+Width=70
+Tag=1
+Font=MS Sans Serif,B,8
+
+[btNumPad4]
+Caption=&tan
+Visible=1
+Top=176
+Left=51
+Height=20
+Width=70
+Tag=1
+Font=MS Sans Serif,B,8
+
+[btNumPad5]
+Caption=s&ec
+Visible=1
+Top=197
+Left=51
+Height=20
+Width=70
+Tag=1
+Font=MS Sans Serif,B,8
+
+[btNumPad6]
+Caption=c&osec
+Visible=1
+Top=218
+Left=51
+Height=20
+Width=70
+Tag=1
+Font=MS Sans Serif,B,8
+
+[btNumPad7]
+Caption=e&xp
+Visible=1
+Top=134
+Left=122
+Height=20
+Width=70
+Tag=1
+Font=MS Sans Serif,B,8
+
+[btNumPad8]
+Caption=&10^X
+Function=10^
+Hint=Десять в степени...
+Visible=1
+Top=155
+Left=122
+Height=20
+Width=70
+Tag=1
+Font=MS Sans Serif,B,8
+
+[btNumPad9]
+Caption=&degtorad
+Visible=1
+Top=176
+Left=122
+Height=20
+Width=70
+Tag=1
+Font=MS Sans Serif,B,8
+
+[btNumPad10]
+Caption=gr&adtorad
+Visible=1
+Top=197
+Left=122
+Height=20
+Width=70
+Tag=1
+Font=MS Sans Serif,B,8
+
+[btNumPad11]
+Caption=dmstode&g
+Visible=1
+Top=218
+Left=122
+Height=20
+Width=70
+Tag=1
+Font=MS Sans Serif,B,8
+
+[btNumPad12]
+Caption=7
+Visible=1
+Top=112
+Left=196
+Height=30
+Width=30
+Tag=0
+Font=MS Sans Serif,B,8
+
+[btNumPad13]
+Caption=8
+Visible=1
+Top=112
+Left=228
+Height=30
+Width=30
+Tag=0
+Font=MS Sans Serif,B,8
+
+[btNumPad14]
+Caption=9
+Visible=1
+Top=112
+Left=260
+Height=30
+Width=30
+Tag=0
+Font=MS Sans Serif,B,8
+
+[btNumPad15]
+Caption=4
+Visible=1
+Top=144
+Left=196
+Height=30
+Width=30
+Tag=0
+Font=MS Sans Serif,B,8
+
+[btNumPad16]
+Caption=5
+Visible=1
+Top=144
+Left=228
+Height=30
+Width=30
+Tag=0
+Font=MS Sans Serif,B,8
+
+[btNumPad17]
+Caption=6
+Visible=1
+Top=144
+Left=260
+Height=30
+Width=30
+Tag=0
+Font=MS Sans Serif,B,8
+
+[btNumPad18]
+Caption=1
+Visible=1
+Top=176
+Left=196
+Height=30
+Width=30
+Tag=0
+Font=MS Sans Serif,B,8
+
+[btNumPad19]
+Caption=3
+Visible=1
+Top=176
+Left=260
+Height=30
+Width=30
+Tag=0
+Font=MS Sans Serif,B,8
+
+[btNumPad20]
+Caption=2
+Visible=1
+Top=176
+Left=228
+Height=30
+Width=30
+Tag=0
+Font=MS Sans Serif,B,8
+
+[btNumPad21]
+Caption=0
+Visible=1
+Top=208
+Left=196
+Height=30
+Width=30
+Tag=0
+Font=MS Sans Serif,B,8
+
+[btNumPad22]
+Caption=DecimalSeparator
+Visible=1
+Top=208
+Left=228
+Height=30
+Width=19
+Tag=0
+Font=MS Sans Serif,B,8
+Hint=Разделитель целой и дробной части числа
+
+[btNumPad23]
+Caption=(
+Visible=1
+Top=208
+Left=250
+Height=30
+Width=19
+Tag=0
+Font=MS Sans Serif,B,8
+Hint=Левая скобка
+
+[btNumPad24]
+Caption=)
+Visible=1
+Top=208
+Left=271
+Height=30
+Width=19
+Tag=0
+Font=MS Sans Serif,B,8
+Hint=Правая скобка
+
+[btNumPad25]
+Caption=/
+Visible=1
+Top=144
+Left=297
+Height=22
+Width=30
+Tag=5
+Font=MS Sans Serif,B,9
+Hint=Разделить
+
+[btNumPad26]
+Caption=*
+Visible=1
+Top=168
+Left=297
+Height=22
+Width=30
+Tag=5
+Font=MS Sans Serif,B,10
+Hint=Умножить
+
+[btNumPad27]
+Caption=-
+Visible=1
+Top=192
+Left=297
+Height=22
+Width=30
+Tag=5
+Font=MS Sans Serif,B,10
+Hint=Минус
+
+[btNumPad28]
+Caption=+
+Visible=1
+Top=216
+Left=297
+Height=22
+Width=30
+Tag=5
+Font=MS Sans Serif,B,10
+Hint=Плюс
+
+[btNumPad29]
+Caption=x^y
+Function=^
+Visible=1
+Top=144
+Left=329
+Height=22
+Width=30
+Tag=5
+Font=MS Sans Serif,B,8
+Hint=Возведение в степень
+
+[btNumPad30]
+Caption='
+Visible=1
+Top=168
+Left=329
+Height=22
+Width=30
+Tag=5
+Font=MS Sans Serif,B,8
+Hint=Знак для ввода минут и секунд в градусах
+
+[btNumPad31]
+Caption=s&qrt
+Visible=1
+Top=112
+Left=122
+Height=21
+Width=70
+Tag=1
+Font=MS Sans Serif,B,8
+
+[btNumPad32]
+Caption=D
+Visible=1
+Top=192
+Left=329
+Height=22
+Width=30
+Tag=5
+Font=MS Sans Serif,B,8
+Hint=Знак градуса
+
+;*******************************************************
+;Разделы переключателей. Просто наборы того, что нужно поменять.
+;Меняются Caption, Function, Hint
+;Кроме указанных, в программистском режиме есть переключатели при смене формата.
+;Возможно задавать переключение кнопок только для режимов Бейсик, Паскаль и С
+;Базовый формат - Basic, если не указано иное, при переключении берется он.
+;*******************************************************
+[Switch1]
+&cos=arc&cos
+&sin=arc&sin
+&tan=arc&tan
+s&ec=arcs&ec
+c&osec=arcc&osec
+&cosh=arc&cosh
+&sinh=arc&sinh
+&tanh=arc&tanh
+e&xp=l&n
+&10^X=log&10
+10^=log10
+Десять в степени...=Логарифм по основанию 10
+s&qrt=s&qr
+dmstode&g=de&gtodms
+&pi=e
+&degtorad=radto&deg
+gr&adtorad=r&adtograd
+
+[Switch2]
+&cos=&cosh
+&tan=&tanh
+&sin=&sinh
+arc&sin=arc&sinh
+arc&cos=arc&cosh
+arc&tan=arc&tanh
+
+
+
+

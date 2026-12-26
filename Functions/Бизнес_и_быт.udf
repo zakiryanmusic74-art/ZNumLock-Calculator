@@ -1,0 +1,51 @@
+;Бизнес и торговля
+Skidka(Price; Pct)=Price*(1-Pct/100) //Итоговая цена после скидки Pct% от начальной цены Price
+Nacenka(Cost; Pct)=Cost*(1+Pct/100) //Цена продажи при наценке Pct% на себестоимость Cost
+Marzha(Price; Cost)=(Price-Cost)/Price*100 //Маржа в %: какую долю от цены продажи составляет прибыль
+MarkupPct(Price; Cost)=(Price-Cost)/Cost*100 //Наценка в %: сколько процентов прибавлено к себестоимости
+Pribyl(Revenue; Cost)=Revenue-Cost //Чистая разница между выручкой Revenue и расходами Cost
+Rentabelnost(Profit; Cost)=Profit/Cost*100 //Рентабельность в %: отношение прибыли к затратам
+AddVAT(Sum; Rate)=Sum*(1+Rate/100) //Начислить НДС по ставке Rate% на сумму без налога
+ExtractVAT(Gross; Rate)=Gross*Rate/(100+Rate) //Выделить сумму НДС из итоговой суммы с налогом
+NetFromVAT(Gross; Rate)=Gross/(1+Rate/100) //Получить сумму без НДС из цены с налогом
+BreakEven(Fixed; Price; VarCost)=Fixed/(Price-VarCost) //Точка безубыточности (шт.): сколько продать, чтобы выйти в ноль
+
+;Проценты и доли
+PartPct(Part; Total)=Part/Total*100 //Сколько процентов составляет часть Part от целого Total
+PctOf(Total; Pct)=Total*Pct/100 //Найти Pct% от числа Total
+ChangePct(Old; New)=(New-Old)/Old*100 //Изменение в % между старым Old и новым New значением
+AvgWeighted(V1; W1; V2; W2)=(V1*W1+V2*W2)/(W1+W2) //Средневзвешенное двух значений с весами W1 и W2
+
+;Кредиты и проценты
+Compound(P; Rate; Years)=P*(1+Rate/100)^Years //Итоговая сумма при сложном проценте (P — вклад, Rate — % годовых, Years — лет)
+SimpleInt(P; Rate; Years)=P*(1+Rate/100*Years) //Итоговая сумма при простом проценте
+MonthlyRate(YearPct)=YearPct/12/100 //Месячная процентная ставка (доля) из годовой ставки YearPct%
+LoanPmt(Sum; YearPct; Months)=Sum*(YearPct/1200)/(1-(1+YearPct/1200)^(-Months)) //Ежемесячный аннуитетный платёж по кредиту
+LoanTotal(Sum; YearPct; Months)=Sum*(YearPct/1200)/(1-(1+YearPct/1200)^(-Months))*Months //Полная сумма всех выплат по кредиту за весь срок
+LoanOverpay(Sum; YearPct; Months)=Sum*(YearPct/1200)/(1-(1+YearPct/1200)^(-Months))*Months-Sum //Переплата по кредиту (сколько заплатите процентов сверх суммы долга)
+Rule72(YearPct)=72/YearPct //Правило 72: примерно за сколько лет капитал удвоится при ставке YearPct% годовых
+
+;Строительство и ремонт
+AreaRect(A; B)=A*B //Площадь прямоугольника или комнаты по сторонам A и B
+VolBox(A; B; H)=A*B*H //Объём помещения, коробки или бетона по длине A, ширине B и высоте H
+VolCyl(D; H)=3.14159265358979*(D/2)^2*H //Объём цилиндра, трубы или бочки по диаметру D и высоте H
+WallsArea(Len; Wid; H)=2*(Len+Wid)*H //Площадь всех 4 стен комнаты (без вычета проёмов)
+PaintLiters(Area; Cover; Coats)=Area/Cover*Coats //Сколько литров краски нужно (Area — м², Cover — расход м²/л, Coats — слоёв)
+TileCount(RoomArea; TileArea; ReservePct)=RoomArea/TileArea*(1+ReservePct/100) //Количество плиток с запасом ReservePct% на подрезку
+DiagRect(A; B)=sqrt(A^2+B^2) //Диагональ прямоугольника или проверка прямого угла (теорема Пифагора)
+CircleLen(D)=3.14159265358979*D //Длина окружности по диаметру D
+CircleArea(D)=3.14159265358979*(D/2)^2 //Площадь круга по диаметру D
+
+;Быт и авто
+FuelPer100(Liters; Km)=Liters/Km*100 //Расход топлива в литрах на 100 км
+TripFuel(Km; Per100)=Km*Per100/100 //Сколько литров топлива уйдёт на поездку Km км
+TripCost(Km; Per100; Price)=Km*Per100/100*Price //Стоимость поездки по расстоянию Km, расходу Per100 и цене топлива Price
+Speed(Km; Hours)=Km/Hours //Средняя скорость движения (км/ч)
+TravelTime(Km; SpeedKmh)=Km/SpeedKmh //Время в пути (в часах) при расстоянии Km и скорости SpeedKmh
+PowerCost(Watts; Hours; Tariff)=Watts/1000*Hours*Tariff //Стоимость электроэнергии прибора (мощность Вт, время ч, тариф за кВт·ч)
+
+;Здоровье и учёба
+BMI(WeightKg; HeightCm)=WeightKg/((HeightCm/100)^2) //Индекс массы тела (норма обычно 18.5–25)
+BMR_M(WeightKg; HeightCm; Age)=10*WeightKg+6.25*HeightCm-5*Age+5 //Базовый обмен веществ для мужчин (ккал/сутки, формула Миффлина-Сан Жеора)
+BMR_W(WeightKg; HeightCm; Age)=10*WeightKg+6.25*HeightCm-5*Age-161 //Базовый обмен веществ для женщин (ккал/сутки, формула Миффлина-Сан Жеора)
+GradePct(Correct; Total)=Correct/Total*100 //Процент правильных ответов в тесте или экзамене
