@@ -1,4 +1,5 @@
 #include "TrayIcon.h"
+#include "../core/I18n.h"
 
 namespace Platform {
 
@@ -37,17 +38,17 @@ void TrayIcon::Remove() {
 
 void TrayIcon::ShowContextMenu(HWND hWnd) {
     HMENU hMenu = CreatePopupMenu();
-    InsertMenuW(hMenu, 0, MF_BYPOSITION | MF_STRING, ID_TRAY_SHOW, L"Показать / Скрыть");
+    InsertMenuW(hMenu, 0, MF_BYPOSITION | MF_STRING, ID_TRAY_SHOW, I18n::Tr(L"Показать / Скрыть", L"Show / Hide"));
     InsertMenuW(hMenu, 1, MF_BYPOSITION | MF_SEPARATOR, 0, nullptr);
-    InsertMenuW(hMenu, 2, MF_BYPOSITION | MF_STRING, ID_TRAY_FUNCS, L"Библиотека функций...");
-    InsertMenuW(hMenu, 3, MF_BYPOSITION | MF_STRING, ID_TRAY_NOTEPAD, L"Мини-блокнот расчётов...");
-    InsertMenuW(hMenu, 4, MF_BYPOSITION | MF_STRING, ID_TRAY_HISTORY, L"История вычислений (Менеджер)...");
-    InsertMenuW(hMenu, 5, MF_BYPOSITION | MF_STRING, ID_TRAY_SAVE_HIST, L"Сохранить историю в .txt...");
-    InsertMenuW(hMenu, 6, MF_BYPOSITION | MF_STRING, ID_TRAY_CLEAR_HIST, L"Очистить историю вычислений");
+    InsertMenuW(hMenu, 2, MF_BYPOSITION | MF_STRING, ID_TRAY_FUNCS, I18n::Tr(L"Библиотека функций...", L"Function Library..."));
+    InsertMenuW(hMenu, 3, MF_BYPOSITION | MF_STRING, ID_TRAY_NOTEPAD, I18n::Tr(L"Мини-блокнот расчётов...", L"Calculation Notepad..."));
+    InsertMenuW(hMenu, 4, MF_BYPOSITION | MF_STRING, ID_TRAY_HISTORY, I18n::Tr(L"История вычислений (Менеджер)...", L"Calculation History (Manager)..."));
+    InsertMenuW(hMenu, 5, MF_BYPOSITION | MF_STRING, ID_TRAY_SAVE_HIST, I18n::Tr(L"Сохранить историю в .txt...", L"Save History to .txt..."));
+    InsertMenuW(hMenu, 6, MF_BYPOSITION | MF_STRING, ID_TRAY_CLEAR_HIST, I18n::Tr(L"Очистить историю вычислений", L"Clear Calculation History"));
     InsertMenuW(hMenu, 7, MF_BYPOSITION | MF_SEPARATOR, 0, nullptr);
-    InsertMenuW(hMenu, 8, MF_BYPOSITION | MF_STRING, ID_TRAY_SETTINGS, L"Настройки горячих клавиш...");
+    InsertMenuW(hMenu, 8, MF_BYPOSITION | MF_STRING, ID_TRAY_SETTINGS, I18n::Tr(L"Настройки горячих клавиш...", L"Settings & Hotkeys..."));
     InsertMenuW(hMenu, 9, MF_BYPOSITION | MF_SEPARATOR, 0, nullptr);
-    InsertMenuW(hMenu, 10, MF_BYPOSITION | MF_STRING, ID_TRAY_EXIT, L"Выход");
+    InsertMenuW(hMenu, 10, MF_BYPOSITION | MF_STRING, ID_TRAY_EXIT, I18n::Tr(L"Выход", L"Exit"));
 
     POINT pt;
     GetCursorPos(&pt);

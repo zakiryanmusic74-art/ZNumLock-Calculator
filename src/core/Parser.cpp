@@ -1,4 +1,5 @@
 #include "Parser.h"
+#include "I18n.h"
 #include "UdfEngine.h"
 #include <cwctype>
 #include <algorithm>
@@ -18,7 +19,7 @@ Value Parser::Evaluate() {
     }
     Value res = Assignment();
     if (!res.IsError() && !IsAtEnd()) {
-        return Value::MakeError(L"Синтаксическая ошибка в выражении возле: " + Peek().text);
+        return Value::MakeError(I18n::TrS(L"Синтаксическая ошибка в выражении возле: ", L"Syntax error near: ") + Peek().text);
     }
     if (!res.IsError()) {
         m_engine.SetAns(res);
@@ -34,7 +35,7 @@ Value Parser::EvaluateWithContext(const std::unordered_map<std::wstring, Value>&
     }
     Value res = Assignment();
     if (!res.IsError() && !IsAtEnd()) {
-        res = Value::MakeError(L"Синтаксическая ошибка в выражении возле: " + Peek().text);
+        res = Value::MakeError(I18n::TrS(L"Синтаксическая ошибка в выражении возле: ", L"Syntax error near: ") + Peek().text);
     }
     m_localVars = nullptr;
     return res;
@@ -326,7 +327,7 @@ Value Parser::Primary() {
     if (Match(TokenType::LParen)) {
         Value expr = Assignment();
         if (!Match(TokenType::RParen)) {
-            return Value::MakeError(L"Ожидалась закрывающая скобка ')'");
+            return Value::MakeError(I18n::Tr(L"Ожидалась закрывающая скобка ')'", L"Expected closing parenthesis ')'"));
         }
         return expr;
     }
@@ -343,7 +344,7 @@ Value Parser::Primary() {
                 } while (Match(TokenType::Semicolon) || Match(TokenType::Comma));
             }
             if (!Match(TokenType::RParen)) {
-                return Value::MakeError(L"Ожидалась закрывающая скобка ')' для функции " + ident.text);
+                return Value::MakeError(I18n::TrS(L"Ожидалась закрывающая скобка ')' для функции ", L"Expected closing parenthesis ')' for function ") + ident.text);
             }
 
             // Call function: check UdfEngine first, then builtins
@@ -357,7 +358,7 @@ Value Parser::Primary() {
         return LookupVariable(ident.text);
     }
 
-    return Value::MakeError(L"Синтаксическая ошибка в выражении возле: " + Peek().text);
+    return Value::MakeError(I18n::TrS(L"Синтаксическая ошибка в выражении возле: ", L"Syntax error near: ") + Peek().text);
 }
 
 Value Parser::LookupVariable(const std::wstring& name) {
@@ -382,7 +383,7 @@ Value Parser::LookupVariable(const std::wstring& name) {
         return m_udfEngine->Execute(name, {});
     }
 
-    return Value::MakeError(L"Неизвестный идентификатор: " + name);
+    return Value::MakeError(I18n::TrS(L"Неизвестный идентификатор: ", L"Unknown identifier: ") + name);
 }
 
 } // namespace Core

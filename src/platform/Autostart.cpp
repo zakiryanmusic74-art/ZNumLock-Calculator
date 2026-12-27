@@ -1,4 +1,5 @@
 #include "Autostart.h"
+#include "../core/I18n.h"
 #include <windows.h>
 
 namespace Platform {
@@ -24,7 +25,9 @@ bool Autostart::SetEnabled(bool enable, std::wstring& outError) {
     HKEY hKey = nullptr;
     LSTATUS openRes = RegOpenKeyExW(HKEY_CURRENT_USER, kRunKey, 0, KEY_SET_VALUE, &hKey);
     if (openRes != ERROR_SUCCESS) {
-        outError = L"Windows запретила изменение автозагрузки (возможна блокировка политикой администратора).";
+        outError = I18n::Tr(
+            L"Windows запретила изменение автозагрузки (возможна блокировка политикой администратора).",
+            L"Windows denied modifying autostart (it may be blocked by administrator policy).");
         return false;
     }
 
@@ -42,7 +45,9 @@ bool Autostart::SetEnabled(bool enable, std::wstring& outError) {
     RegCloseKey(hKey);
 
     if (res != ERROR_SUCCESS) {
-        outError = L"Не удалось обновить запись автозагрузки (код ошибки: " + std::to_wstring(res) + L").";
+        outError = I18n::TrS(
+            L"Не удалось обновить запись автозагрузки (код ошибки: ",
+            L"Failed to update autostart entry (error code: ") + std::to_wstring(res) + L").";
         return false;
     }
     return true;

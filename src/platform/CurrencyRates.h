@@ -18,6 +18,7 @@ public:
 
     void LoadCache();
     void SaveCache() const;
+    void RebuildList();
     bool FetchOnline(std::wstring& outMessage);
 
     double Convert(double amount, const std::wstring& fromCode, const std::wstring& toCode) const;
@@ -36,7 +37,6 @@ private:
     bool m_usingFallback = true;
 
     void InitDefaults();
-    void RebuildList();
 };
 
 } // namespace Platform

@@ -1,4 +1,5 @@
 #include "HistoryDialog.h"
+#include "../core/I18n.h"
 #include "../platform/AutoInsert.h"
 #include "../resources/resource.h"
 #include <commdlg.h>
@@ -84,9 +85,9 @@ static void RefreshHistoryList() {
     }
 
     if (s_hLblCount) {
-        std::wstring countStr = L"Показано записей: " + std::to_wstring(s_histIndices.size()) +
-                                L" из " + std::to_wstring(items.size());
-        if (items.empty()) countStr = L"История вычислений пуста.";
+        std::wstring countStr = I18n::TrS(L"Показано записей: ", L"Showing: ") + std::to_wstring(s_histIndices.size()) +
+                                I18n::TrS(L" из ", L" of ") + std::to_wstring(items.size());
+        if (items.empty()) countStr = I18n::Tr(L"История вычислений пуста.", L"History is empty.");
         SetWindowTextW(s_hLblCount, countStr.c_str());
     }
     if (s_hCommentEdit) SetWindowTextW(s_hCommentEdit, L"");
@@ -94,53 +95,62 @@ static void RefreshHistoryList() {
 
 static void DoExportHistory(HWND hWnd) {
     if (!s_pHistory || s_pHistory->Size() == 0) {
-        MessageBoxW(hWnd, L"История вычислений пуста — нечего сохранять.", L"Экспорт истории", MB_OK | MB_ICONINFORMATION);
+        MessageBoxW(hWnd, I18n::Tr(L"История вычислений пуста — нечего сохранять.", L"History is empty — nothing to export."),
+                    I18n::Tr(L"Экспорт истории", L"Export History"), MB_OK | MB_ICONINFORMATION);
         return;
     }
 
-    wchar_t szFile[MAX_PATH] = L"История_вычислений.txt";
+    wchar_t szFile[MAX_PATH] = {};
+    wcscpy_s(szFile, I18n::Tr(L"История_вычислений.txt", L"calculation_history.txt"));
     OPENFILENAMEW ofn = { sizeof(OPENFILENAMEW) };
     ofn.hwndOwner = hWnd;
-    ofn.lpstrFilter = L"Текстовые файлы (*.txt)\0*.txt\0Все файлы (*.*)\0*.*\0";
+    ofn.lpstrFilter = I18n::IsEn()
+        ? L"Text files (*.txt)\0*.txt\0All files (*.*)\0*.*\0"
+        : L"Текстовые файлы (*.txt)\0*.txt\0Все файлы (*.*)\0*.*\0";
     ofn.lpstrFile = szFile;
     ofn.nMaxFile = MAX_PATH;
     ofn.Flags = OFN_OVERWRITEPROMPT | OFN_PATHMUSTEXIST;
     ofn.lpstrDefExt = L"txt";
-    ofn.lpstrTitle = L"Сохранить историю вычислений в текстовый файл";
+    ofn.lpstrTitle = I18n::Tr(L"Сохранить историю вычислений в текстовый файл", L"Save calculation history to text file");
 
     if (GetSaveFileNameW(&ofn)) {
         if (s_pHistory->ExportToFile(szFile)) {
-            MessageBoxW(hWnd, (L"История вычислений успешно сохранена в файл:\n\n" + std::wstring(szFile)).c_str(), 
-                        L"Экспорт истории", MB_OK | MB_ICONINFORMATION);
+            MessageBoxW(hWnd, (I18n::TrS(L"История вычислений успешно сохранена в файл:\n\n", L"History saved to:\n\n") + std::wstring(szFile)).c_str(),
+                        I18n::Tr(L"Экспорт истории", L"Export History"), MB_OK | MB_ICONINFORMATION);
         } else {
-            MessageBoxW(hWnd, L"Не удалось сохранить файл. Проверьте права доступа к выбранной папке.", 
-                        L"Ошибка экспорта", MB_OK | MB_ICONERROR);
+            MessageBoxW(hWnd, I18n::Tr(L"Не удалось сохранить файл. Проверьте права доступа к выбранной папке.", L"Failed to save file. Check folder permissions."),
+                        I18n::Tr(L"Ошибка экспорта", L"Export Error"), MB_OK | MB_ICONERROR);
         }
     }
 }
 
 static void DoExportHistoryCsv(HWND hWnd) {
     if (!s_pHistory || s_pHistory->Size() == 0) {
-        MessageBoxW(hWnd, L"История вычислений пуста — нечего сохранять.", L"Экспорт в CSV", MB_OK | MB_ICONINFORMATION);
+        MessageBoxW(hWnd, I18n::Tr(L"История вычислений пуста — нечего сохранять.", L"History is empty — nothing to export."),
+                    I18n::Tr(L"Экспорт в CSV", L"Export to CSV"), MB_OK | MB_ICONINFORMATION);
         return;
     }
 
-    wchar_t szFile[MAX_PATH] = L"История_вычислений.csv";
+    wchar_t szFile[MAX_PATH] = {};
+    wcscpy_s(szFile, I18n::Tr(L"История_вычислений.csv", L"calculation_history.csv"));
     OPENFILENAMEW ofn = { sizeof(OPENFILENAMEW) };
     ofn.hwndOwner = hWnd;
-    ofn.lpstrFilter = L"CSV для Excel (*.csv)\0*.csv\0Все файлы (*.*)\0*.*\0";
+    ofn.lpstrFilter = I18n::IsEn()
+        ? L"CSV for Excel (*.csv)\0*.csv\0All files (*.*)\0*.*\0"
+        : L"CSV для Excel (*.csv)\0*.csv\0Все файлы (*.*)\0*.*\0";
     ofn.lpstrFile = szFile;
     ofn.nMaxFile = MAX_PATH;
     ofn.Flags = OFN_OVERWRITEPROMPT | OFN_PATHMUSTEXIST;
     ofn.lpstrDefExt = L"csv";
-    ofn.lpstrTitle = L"Сохранить историю вычислений в CSV (для Excel)";
+    ofn.lpstrTitle = I18n::Tr(L"Сохранить историю вычислений в CSV (для Excel)", L"Save calculation history as CSV (for Excel)");
 
     if (GetSaveFileNameW(&ofn)) {
         if (s_pHistory->ExportToCsv(szFile)) {
-            MessageBoxW(hWnd, (L"История успешно сохранена в CSV:\n\n" + std::wstring(szFile)).c_str(),
-                        L"Экспорт в CSV", MB_OK | MB_ICONINFORMATION);
+            MessageBoxW(hWnd, (I18n::TrS(L"История успешно сохранена в CSV:\n\n", L"History saved to CSV:\n\n") + std::wstring(szFile)).c_str(),
+                        I18n::Tr(L"Экспорт в CSV", L"Export to CSV"), MB_OK | MB_ICONINFORMATION);
         } else {
-            MessageBoxW(hWnd, L"Не удалось сохранить файл CSV.", L"Ошибка экспорта", MB_OK | MB_ICONERROR);
+            MessageBoxW(hWnd, I18n::Tr(L"Не удалось сохранить файл CSV.", L"Failed to save CSV file."),
+                        I18n::Tr(L"Ошибка экспорта", L"Export Error"), MB_OK | MB_ICONERROR);
         }
     }
 }
@@ -148,8 +158,11 @@ static void DoExportHistoryCsv(HWND hWnd) {
 static void DoClearHistory(HWND hWnd) {
     if (!s_pHistory || s_pHistory->Size() == 0) return;
 
-    if (MessageBoxW(hWnd, L"Вы действительно хотите полностью очистить всю историю вычислений?\nЭто действие нельзя будет отменить.", 
-                    L"Очистка истории", MB_YESNO | MB_ICONQUESTION | MB_DEFBUTTON2) == IDYES) {
+    if (MessageBoxW(hWnd,
+                    I18n::Tr(L"Вы действительно хотите полностью очистить всю историю вычислений?\nЭто действие нельзя будет отменить.",
+                             L"Clear the entire calculation history?\nThis action cannot be undone."),
+                    I18n::Tr(L"Очистка истории", L"Clear History"),
+                    MB_YESNO | MB_ICONQUESTION | MB_DEFBUTTON2) == IDYES) {
         s_pHistory->Clear();
         s_pHistory->Save(Storage::History::GetDefaultHistoryPath());
         if (s_onClear) {
@@ -171,8 +184,8 @@ LRESULT CALLBACK HistoryDialog::HistoryWndProc(HWND hWnd, UINT msg, WPARAM wPara
                                               CLEARTYPE_QUALITY, DEFAULT_PITCH | FF_DONTCARE, L"Segoe UI");
             }
 
-            HWND hLblInfo = CreateWindowExW(0, L"STATIC", 
-                L"Поиск (по выражению, ответу или заметке):", 
+            HWND hLblInfo = CreateWindowExW(0, L"STATIC",
+                I18n::Tr(L"Поиск (по выражению, ответу или заметке):", L"Search (expression, result, or note):"), 
                 WS_CHILD | WS_VISIBLE, 15, 10, 290, 18, hWnd, nullptr, nullptr, nullptr);
             SendMessageW(hLblInfo, WM_SETFONT, (WPARAM)s_hHistFont, TRUE);
 
@@ -186,7 +199,7 @@ LRESULT CALLBACK HistoryDialog::HistoryWndProc(HWND hWnd, UINT msg, WPARAM wPara
                 15, 36, 530, 278, hWnd, (HMENU)IDC_HIST_LIST, nullptr, nullptr);
             SendMessageW(s_hList, WM_SETFONT, (WPARAM)s_hHistFont, TRUE);
 
-            HWND hLblNote = CreateWindowExW(0, L"STATIC", L"Заметка:",
+            HWND hLblNote = CreateWindowExW(0, L"STATIC", I18n::Tr(L"Заметка:", L"Note:"),
                 WS_CHILD | WS_VISIBLE, 15, 324, 65, 20, hWnd, nullptr, nullptr, nullptr);
             SendMessageW(hLblNote, WM_SETFONT, (WPARAM)s_hHistFont, TRUE);
 
@@ -195,37 +208,37 @@ LRESULT CALLBACK HistoryDialog::HistoryWndProc(HWND hWnd, UINT msg, WPARAM wPara
                 82, 321, 355, 24, hWnd, (HMENU)IDC_HIST_EDIT_COMMENT, nullptr, nullptr);
             SendMessageW(s_hCommentEdit, WM_SETFONT, (WPARAM)s_hHistFont, TRUE);
 
-            HWND hBtnSaveNote = CreateWindowExW(0, L"BUTTON", L"Сохранить",
+            HWND hBtnSaveNote = CreateWindowExW(0, L"BUTTON", I18n::Tr(L"Сохранить", L"Save"),
                 WS_CHILD | WS_VISIBLE | BS_PUSHBUTTON,
                 445, 320, 100, 26, hWnd, (HMENU)IDC_HIST_BTN_SAVE_COMMENT, nullptr, nullptr);
             SendMessageW(hBtnSaveNote, WM_SETFONT, (WPARAM)s_hHistFont, TRUE);
 
-            s_hLblCount = CreateWindowExW(0, L"STATIC", L"Всего записей: 0", 
+            s_hLblCount = CreateWindowExW(0, L"STATIC", I18n::Tr(L"Всего записей: 0", L"Total entries: 0"), 
                 WS_CHILD | WS_VISIBLE, 15, 355, 340, 20, hWnd, (HMENU)IDC_HIST_LBL_COUNT, nullptr, nullptr);
             SendMessageW(s_hLblCount, WM_SETFONT, (WPARAM)s_hHistFont, TRUE);
 
             // Action buttons row
-            HWND hBtnIns = CreateWindowExW(0, L"BUTTON", L"↵ Вставить", 
+            HWND hBtnIns = CreateWindowExW(0, L"BUTTON", I18n::Tr(L"↵ Вставить", L"↵ Insert"),
                 WS_CHILD | WS_VISIBLE | BS_DEFPUSHBUTTON, 15, 382, 82, 30, hWnd, (HMENU)IDC_HIST_BTN_INSERT, nullptr, nullptr);
             SendMessageW(hBtnIns, WM_SETFONT, (WPARAM)s_hHistFont, TRUE);
 
-            HWND hBtnCopy = CreateWindowExW(0, L"BUTTON", L"Копировать", 
+            HWND hBtnCopy = CreateWindowExW(0, L"BUTTON", I18n::Tr(L"Копировать", L"Copy"),
                 WS_CHILD | WS_VISIBLE | BS_PUSHBUTTON, 101, 382, 88, 30, hWnd, (HMENU)IDC_HIST_BTN_COPY, nullptr, nullptr);
             SendMessageW(hBtnCopy, WM_SETFONT, (WPARAM)s_hHistFont, TRUE);
 
-            HWND hBtnExport = CreateWindowExW(0, L"BUTTON", L"💾 .txt...", 
+            HWND hBtnExport = CreateWindowExW(0, L"BUTTON", L"💾 .txt...",
                 WS_CHILD | WS_VISIBLE | BS_PUSHBUTTON, 193, 382, 82, 30, hWnd, (HMENU)IDC_HIST_BTN_EXPORT, nullptr, nullptr);
             SendMessageW(hBtnExport, WM_SETFONT, (WPARAM)s_hHistFontBold, TRUE);
 
-            HWND hBtnCsv = CreateWindowExW(0, L"BUTTON", L"📊 Excel (.csv)", 
+            HWND hBtnCsv = CreateWindowExW(0, L"BUTTON", L"📊 Excel (.csv)",
                 WS_CHILD | WS_VISIBLE | BS_PUSHBUTTON, 279, 382, 110, 30, hWnd, (HMENU)IDC_HIST_BTN_EXPORT_CSV, nullptr, nullptr);
             SendMessageW(hBtnCsv, WM_SETFONT, (WPARAM)s_hHistFontBold, TRUE);
 
-            HWND hBtnClear = CreateWindowExW(0, L"BUTTON", L"🗑️ Очистить", 
+            HWND hBtnClear = CreateWindowExW(0, L"BUTTON", I18n::Tr(L"🗑️ Очистить", L"🗑️ Clear"),
                 WS_CHILD | WS_VISIBLE | BS_PUSHBUTTON, 393, 382, 85, 30, hWnd, (HMENU)IDC_HIST_BTN_CLEAR, nullptr, nullptr);
             SendMessageW(hBtnClear, WM_SETFONT, (WPARAM)s_hHistFont, TRUE);
 
-            HWND hBtnClose = CreateWindowExW(0, L"BUTTON", L"Закрыть", 
+            HWND hBtnClose = CreateWindowExW(0, L"BUTTON", I18n::Tr(L"Закрыть", L"Close"), 
                 WS_CHILD | WS_VISIBLE | BS_PUSHBUTTON, 482, 382, 63, 30, hWnd, (HMENU)IDC_HIST_BTN_CLOSE, nullptr, nullptr);
             SendMessageW(hBtnClose, WM_SETFONT, (WPARAM)s_hHistFont, TRUE);
 
@@ -241,16 +254,16 @@ LRESULT CALLBACK HistoryDialog::HistoryWndProc(HWND hWnd, UINT msg, WPARAM wPara
                 SendMessageW(s_hHistTip, TTM_SETDELAYTIME, TTDT_AUTOPOP, 15000);
                 SendMessageW(s_hHistTip, TTM_SETMAXTIPWIDTH, 0, 320);
 
-                AddHistTip(hWnd, s_hSearch, L"Введите часть выражения, ответа, даты или заметки для мгновенного поиска.");
-                AddHistTip(hWnd, s_hList, L"Список всех вычислений. Клик — показать заметку, двойной клик — вставить выражение в калькулятор.");
-                AddHistTip(hWnd, s_hCommentEdit, L"Короткая заметка к выбранной строке (например: доставка, аванс, площадь кухни).");
-                AddHistTip(hWnd, hBtnSaveNote, L"Сохранить текст заметки для выбранной записи истории.");
-                AddHistTip(hWnd, hBtnIns, L"Подставить выбранное выражение в поле ввода калькулятора.");
-                AddHistTip(hWnd, hBtnCopy, L"Скопировать числовой результат выбранной строки в буфер обмена.");
-                AddHistTip(hWnd, hBtnExport, L"Сохранить всю историю вычислений в текстовый файл (.txt).");
-                AddHistTip(hWnd, hBtnCsv, L"Экспортировать историю (с заметками) в таблицу Excel (.csv).");
-                AddHistTip(hWnd, hBtnClear, L"Полностью очистить журнал истории вычислений.");
-                AddHistTip(hWnd, hBtnClose, L"Закрыть окно менеджера истории.");
+                AddHistTip(hWnd, s_hSearch, I18n::Tr(L"Введите часть выражения, ответа, даты или заметки для мгновенного поиска.", L"Type part of an expression, result, date, or note to filter instantly."));
+                AddHistTip(hWnd, s_hList, I18n::Tr(L"Список всех вычислений. Клик — показать заметку, двойной клик — вставить выражение в калькулятор.", L"All calculations. Click to view note; double-click to insert expression."));
+                AddHistTip(hWnd, s_hCommentEdit, I18n::Tr(L"Короткая заметка к выбранной строке (например: доставка, аванс, площадь кухни).", L"Short note for the selected entry (e.g. shipping, deposit, room area)."));
+                AddHistTip(hWnd, hBtnSaveNote, I18n::Tr(L"Сохранить текст заметки для выбранной записи истории.", L"Save the note for the selected history entry."));
+                AddHistTip(hWnd, hBtnIns, I18n::Tr(L"Подставить выбранное выражение в поле ввода калькулятора.", L"Insert the selected expression into the calculator input."));
+                AddHistTip(hWnd, hBtnCopy, I18n::Tr(L"Скопировать числовой результат выбранной строки в буфер обмена.", L"Copy the numeric result of the selected row to clipboard."));
+                AddHistTip(hWnd, hBtnExport, I18n::Tr(L"Сохранить всю историю вычислений в текстовый файл (.txt).", L"Export the entire history to a text file (.txt)."));
+                AddHistTip(hWnd, hBtnCsv, I18n::Tr(L"Экспортировать историю (с заметками) в таблицу Excel (.csv).", L"Export history (with notes) to Excel (.csv)."));
+                AddHistTip(hWnd, hBtnClear, I18n::Tr(L"Полностью очистить журнал истории вычислений.", L"Clear the entire calculation history log."));
+                AddHistTip(hWnd, hBtnClose, I18n::Tr(L"Закрыть окно менеджера истории.", L"Close history manager."));
             }
             return 0;
         }
@@ -260,14 +273,14 @@ LRESULT CALLBACK HistoryDialog::HistoryWndProc(HWND hWnd, UINT msg, WPARAM wPara
                 int sel = static_cast<int>(SendMessageW(s_hList, LB_GETCURSEL, 0, 0));
                 HMENU hMenu = CreatePopupMenu();
                 if (sel != LB_ERR) {
-                    AppendMenuW(hMenu, MF_STRING, IDC_HIST_BTN_INSERT, L"↵ Вставить выражение в калькулятор");
-                    AppendMenuW(hMenu, MF_STRING, IDC_HIST_BTN_COPY, L"📋 Копировать числовой результат");
-                    AppendMenuW(hMenu, MF_STRING, IDM_HIST_COPY_FULL, L"📋 Копировать строку целиком");
+                    AppendMenuW(hMenu, MF_STRING, IDC_HIST_BTN_INSERT, I18n::Tr(L"↵ Вставить выражение в калькулятор", L"↵ Insert expression"));
+                    AppendMenuW(hMenu, MF_STRING, IDC_HIST_BTN_COPY, I18n::Tr(L"📋 Копировать числовой результат", L"📋 Copy numeric result"));
+                    AppendMenuW(hMenu, MF_STRING, IDM_HIST_COPY_FULL, I18n::Tr(L"📋 Копировать строку целиком", L"📋 Copy full line"));
                     AppendMenuW(hMenu, MF_SEPARATOR, 0, nullptr);
                 }
-                AppendMenuW(hMenu, MF_STRING, IDC_HIST_BTN_EXPORT, L"💾 Сохранить историю в файл (.txt)...");
-                AppendMenuW(hMenu, MF_STRING, IDC_HIST_BTN_EXPORT_CSV, L"📊 Экспорт в Excel (.csv)...");
-                AppendMenuW(hMenu, MF_STRING, IDC_HIST_BTN_CLEAR, L"🗑️ Очистить всю историю...");
+                AppendMenuW(hMenu, MF_STRING, IDC_HIST_BTN_EXPORT, I18n::Tr(L"💾 Сохранить историю в файл (.txt)...", L"💾 Save history to .txt..."));
+                AppendMenuW(hMenu, MF_STRING, IDC_HIST_BTN_EXPORT_CSV, I18n::Tr(L"📊 Экспорт в Excel (.csv)...", L"📊 Export to Excel (.csv)..."));
+                AppendMenuW(hMenu, MF_STRING, IDC_HIST_BTN_CLEAR, I18n::Tr(L"🗑️ Очистить всю историю...", L"🗑️ Clear all history..."));
 
                 POINT pt = { GET_X_LPARAM(lParam), GET_Y_LPARAM(lParam) };
                 if (pt.x == -1 && pt.y == -1) {
@@ -399,7 +412,7 @@ void HistoryDialog::Show(HWND hParent, Storage::History& history, InsertCallback
     int y = (GetSystemMetrics(SM_CYSCREEN) - winH) / 2;
 
     HWND hWnd = CreateWindowExW(exStyle, L"ZNumLockHistoryWnd", 
-                                L"История вычислений — ZNumLock Calculator", 
+                                I18n::Tr(L"История вычислений — ZNumLock Calculator", L"Calculation History — ZNumLock Calculator"), 
                                 style, x, y, winW, winH, hParent, nullptr, hInstance, nullptr);
 
     if (hIconBig) SendMessageW(hWnd, WM_SETICON, ICON_BIG, (LPARAM)hIconBig);

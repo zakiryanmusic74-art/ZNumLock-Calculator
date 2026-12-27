@@ -1,4 +1,5 @@
 #include "Lexer.h"
+#include "I18n.h"
 #include <cwctype>
 #include <algorithm>
 
@@ -63,7 +64,7 @@ Token Lexer::ReadHex() {
         uint64_t val = std::stoull(hexStr, nullptr, 16);
         tok.value = Value(static_cast<int64_t>(val));
     } catch (...) {
-        tok.value = Value::MakeError(L"Переполнение или ошибка в hex числе");
+        tok.value = Value::MakeError(I18n::Tr(L"Переполнение или ошибка в hex числе", L"Overflow or invalid hex number"));
     }
     return tok;
 }
@@ -97,7 +98,7 @@ Token Lexer::ReadBin() {
         }
         tok.value = Value(static_cast<int64_t>(val));
     } catch (...) {
-        tok.value = Value::MakeError(L"Ошибка в bin числе");
+        tok.value = Value::MakeError(I18n::Tr(L"Ошибка в bin числе", L"Invalid binary number"));
     }
     return tok;
 }
@@ -224,19 +225,19 @@ Token Lexer::ReadNumberOrTime() {
             bool allBin = !numStr.empty();
             for (wchar_t ch : numStr) if (ch != L'0' && ch != L'1') allBin = false;
             tok.value = allBin ? Value(static_cast<int64_t>(std::stoull(numStr, nullptr, 2)))
-                               : Value::MakeError(L"Некорректное двоичное число");
+                               : Value::MakeError(I18n::Tr(L"Некорректное двоичное число", L"Invalid binary number"));
         } else if (m_inputBase == 3 && !hasDot) {
             bool allOct = !numStr.empty();
             for (wchar_t ch : numStr) if (ch < L'0' || ch > L'7') allOct = false;
             tok.value = allOct ? Value(static_cast<int64_t>(std::stoull(numStr, nullptr, 8)))
-                               : Value::MakeError(L"Некорректное восьмеричное число");
+                               : Value::MakeError(I18n::Tr(L"Некорректное восьмеричное число", L"Invalid octal number"));
         } else if (!hasDot && numStr.find(L'e') == std::wstring::npos && numStr.find(L'E') == std::wstring::npos) {
             tok.value = Value(static_cast<int64_t>(std::stoll(numStr)));
         } else {
             tok.value = Value(std::stod(numStr));
         }
     } catch (...) {
-        tok.value = Value::MakeError(L"Некорректное число");
+        tok.value = Value::MakeError(I18n::Tr(L"Некорректное число", L"Invalid number"));
     }
     return tok;
 }
@@ -294,7 +295,7 @@ Token Lexer::ReadIdentifierOrKeyword() {
             try {
                 tok.value = Value(static_cast<int64_t>(std::stoull(ident, nullptr, 16)));
             } catch (...) {
-                tok.value = Value::MakeError(L"Переполнение в hex числе");
+                tok.value = Value::MakeError(I18n::Tr(L"Переполнение в hex числе", L"Hex number overflow"));
             }
         } else {
             // Check Roman numerals (e.g. XIV, IV, MMXXVI) if all letters are roman
@@ -377,7 +378,7 @@ std::vector<Token> Lexer::Tokenize() {
                     try {
                         tok.value = Value(static_cast<int64_t>(std::stoull(hexStr, nullptr, 16)));
                     } catch (...) {
-                        tok.value = Value::MakeError(L"Переполнение в hex числе");
+                        tok.value = Value::MakeError(I18n::Tr(L"Переполнение в hex числе", L"Hex number overflow"));
                     }
                     tokens.push_back(tok);
                     continue;

@@ -38,6 +38,8 @@ std::wstring FormatForExcel(const Value& val, bool useComma);
 std::wstring FormatMoney(const Value& val, bool useComma, const std::wstring& suffix);
 std::wstring FormatAsFormula(const std::wstring& expr);
 std::wstring NumberToRussianWords(double amount, WordsCurrency currency);
+std::wstring NumberToEnglishWords(double amount, WordsCurrency currency);
+std::wstring NumberToWords(double amount, WordsCurrency currency);
 std::vector<double> ParseNumbersColumn(const std::wstring& text);
 ColumnStats ComputeColumnStats(const std::vector<double>& nums);
 std::wstring BuildVatTableTsv(double amount, double vatRatePercent, bool amountIncludesVat, bool useComma);

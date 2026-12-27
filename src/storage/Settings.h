@@ -59,6 +59,7 @@ public:
     std::wstring insertSuffix;   // optional unit/currency suffix on insert
     bool enableExtraHotkeys = true; // Ctrl+Alt+V (paste ans), Ctrl+Alt+E (calc selection)
     std::wstring skinFile;          // optional original .apr skin name (empty = built-in theme)
+    int language = 0;               // 0 = Russian, 1 = English
 
     int windowX = -1;
     int windowY = -1;

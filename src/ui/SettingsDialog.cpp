@@ -1,4 +1,5 @@
 #include "SettingsDialog.h"
+#include "../core/I18n.h"
 #include "../platform/Autostart.h"
 #include "../resources/resource.h"
 #include <commctrl.h>
@@ -49,7 +50,8 @@ enum {
     IDC_COMBO_WORDS_CUR = 236,
     IDC_COMBO_SUFFIX = 237,
     IDC_SLIDER_OPACITY = 238,
-    IDC_LBL_OPACITY_VAL = 239
+    IDC_LBL_OPACITY_VAL = 239,
+    IDC_COMBO_LANGUAGE = 240
 };
 
 static HWND s_hRadioInsertSingle = nullptr;
@@ -82,6 +84,7 @@ static HWND s_hLblOpacityVal = nullptr;
 static HWND s_hCmbVatRate = nullptr;
 static HWND s_hCmbWordsCur = nullptr;
 static HWND s_hCmbSuffix = nullptr;
+static HWND s_hCmbLanguage = nullptr;
 static HWND s_hCmbTheme = nullptr;
 static HWND s_hCmbView = nullptr;
 static HWND s_hCmbScale = nullptr;
@@ -91,8 +94,8 @@ static int s_origOpacity = 100;
 static HFONT s_hDlgFont = nullptr;
 static HFONT s_hDlgBoldFont = nullptr;
 
-static const wchar_t* s_suffixPresets[] = {
-    L"(без суффикса)",
+static const wchar_t* s_suffixValues[] = {
+    L"",
     L"₽", L"₸", L"$", L"€", L"¥", L"£", L"BYN", L"₴", L"UZS", L"KGS", L"AED", L"TRY", L"руб.", L"тг.",
     L"%", L"‰", L"°", L"рад",
     L"мм", L"см", L"дм", L"м", L"км", L"дюйм",
@@ -107,7 +110,7 @@ static const wchar_t* s_suffixPresets[] = {
     L"с", L"мин", L"ч", L"сут.", L"мес.", L"год"
 };
 
-static const wchar_t* s_wordsCurrencies[] = {
+static const wchar_t* s_wordsCurrenciesRu[] = {
     L"Без валюты",
     L"Рубли (₽)",
     L"Тенге (₸)",
@@ -121,6 +124,22 @@ static const wchar_t* s_wordsCurrencies[] = {
     L"Фунты стерлингов (£)",
     L"Дирхамы ОАЭ (AED)",
     L"Турецкие лиры (TRY)"
+};
+
+static const wchar_t* s_wordsCurrenciesEn[] = {
+    L"No currency",
+    L"Russian Rubles (₽)",
+    L"Kazakhstani Tenge (₸)",
+    L"US Dollars ($)",
+    L"Euros (€)",
+    L"Chinese Yuan (¥)",
+    L"Belarusian Rubles (BYN)",
+    L"Ukrainian Hryvnia (₴)",
+    L"Uzbekistani Sum (UZS)",
+    L"Kyrgyzstani Som (KGS)",
+    L"British Pounds (£)",
+    L"UAE Dirhams (AED)",
+    L"Turkish Lira (TRY)"
 };
 
 static const wchar_t* s_vatPresets[] = {
@@ -179,7 +198,7 @@ static const KeyEntry s_keyTable[] = {
     { L"Pause / Break", VK_PAUSE }, { L"Delete", VK_DELETE },
     { L"Home", VK_HOME }, { L"End", VK_END }, { L"Page Up", VK_PRIOR }, { L"Page Down", VK_NEXT },
     { L"NumPad *", VK_MULTIPLY }, { L"NumPad +", VK_ADD }, { L"NumPad -", VK_SUBTRACT },
-    { L"NumPad /", VK_DIVIDE }, { L"~ (Тильда)", VK_OEM_3 }
+    { L"NumPad /", VK_DIVIDE }, { L"~ (Tilde)", VK_OEM_3 }
 };
 
 static std::wstring FormatHotkeyString(UINT mods, UINT vk) {
@@ -191,12 +210,14 @@ static std::wstring FormatHotkeyString(UINT mods, UINT vk) {
 
     for (const auto& k : s_keyTable) {
         if (k.vk == vk) {
-            s += k.name;
+            if (vk == VK_SPACE) s += I18n::Tr(L"Пробел (Space)", L"Space");
+            else if (vk == VK_OEM_3) s += I18n::Tr(L"~ (Тильда)", L"~ (Tilde)");
+            else s += k.name;
             return s;
         }
     }
     wchar_t buf[32];
-    swprintf_s(buf, L"Клавиша 0x%X", vk);
+    swprintf_s(buf, I18n::Tr(L"Клавиша 0x%X", L"Key 0x%X"), vk);
     return s + buf;
 }
 
@@ -214,7 +235,7 @@ static void UpdateHotkeyPreview() {
         vk = s_keyTable[sel].vk;
     }
 
-    std::wstring str = L"Текущая комбинация: " + FormatHotkeyString(mods, vk);
+    std::wstring str = I18n::TrS(L"Текущая комбинация: ", L"Current shortcut: ") + FormatHotkeyString(mods, vk);
     SetWindowTextW(s_hLblHotkeyPreview, str.c_str());
 }
 
@@ -265,7 +286,7 @@ static LRESULT CALLBACK CaptureKeyboardProc(int nCode, WPARAM wParam, LPARAM lPa
 
             // Stop capturing
             s_capturingKey = false;
-            SetWindowTextW(s_hBtnCapture, L"Захватить нажатие");
+            SetWindowTextW(s_hBtnCapture, I18n::Tr(L"Захватить нажатие", L"Capture key"));
             if (s_hKeyHook) {
                 UnhookWindowsHookEx(s_hKeyHook);
                 s_hKeyHook = nullptr;
@@ -300,25 +321,25 @@ static LRESULT CALLBACK SettingsWndProc(HWND hWnd, UINT msg, WPARAM wParam, LPAR
             };
 
             // Section 1: Hotkey mode
-            createLabel(L"1. Режим вызова калькулятора:", 20, 12, 520, 20, true);
+            createLabel(I18n::Tr(L"1. Режим вызова калькулятора:", L"1. Calculator Hotkey Mode:"), 20, 12, 520, 20, true);
 
-            s_hRadioInsertSingle = CreateWindowExW(0, L"BUTTON", L"Одиночное нажатие Insert (рекомендуется для ноутбуков)", 
+            s_hRadioInsertSingle = CreateWindowExW(0, L"BUTTON", I18n::Tr(L"Одиночное нажатие Insert (рекомендуется для ноутбуков)", L"Single Insert press (recommended for laptops)"),
                 WS_CHILD | WS_VISIBLE | BS_AUTORADIOBUTTON | WS_GROUP, 25, 36, 510, 24, hWnd, (HMENU)IDC_RADIO_INSERT_SINGLE, nullptr, nullptr);
             SendMessageW(s_hRadioInsertSingle, WM_SETFONT, (WPARAM)hFont, TRUE);
 
-            s_hRadioInsertDouble = CreateWindowExW(0, L"BUTTON", L"Двойное нажатие Insert", 
+            s_hRadioInsertDouble = CreateWindowExW(0, L"BUTTON", I18n::Tr(L"Двойное нажатие Insert", L"Double Insert press"),
                 WS_CHILD | WS_VISIBLE | BS_AUTORADIOBUTTON, 25, 62, 510, 24, hWnd, (HMENU)IDC_RADIO_INSERT_DOUBLE, nullptr, nullptr);
             SendMessageW(s_hRadioInsertDouble, WM_SETFONT, (WPARAM)hFont, TRUE);
 
-            s_hRadioSingle = CreateWindowExW(0, L"BUTTON", L"Одиночное нажатие NumLock (классический режим)", 
+            s_hRadioSingle = CreateWindowExW(0, L"BUTTON", I18n::Tr(L"Одиночное нажатие NumLock (классический режим)", L"Single NumLock press (classic mode)"),
                 WS_CHILD | WS_VISIBLE | BS_AUTORADIOBUTTON, 25, 88, 510, 24, hWnd, (HMENU)IDC_RADIO_NUMLOCK_SINGLE, nullptr, nullptr);
             SendMessageW(s_hRadioSingle, WM_SETFONT, (WPARAM)hFont, TRUE);
 
-            s_hRadioDouble = CreateWindowExW(0, L"BUTTON", L"Двойное нажатие NumLock", 
+            s_hRadioDouble = CreateWindowExW(0, L"BUTTON", I18n::Tr(L"Двойное нажатие NumLock", L"Double NumLock press"),
                 WS_CHILD | WS_VISIBLE | BS_AUTORADIOBUTTON, 25, 114, 510, 24, hWnd, (HMENU)IDC_RADIO_NUMLOCK_DOUBLE, nullptr, nullptr);
             SendMessageW(s_hRadioDouble, WM_SETFONT, (WPARAM)hFont, TRUE);
 
-            s_hRadioCustom = CreateWindowExW(0, L"BUTTON", L"Пользовательская комбинация клавиш (выберите ниже):", 
+            s_hRadioCustom = CreateWindowExW(0, L"BUTTON", I18n::Tr(L"Пользовательская комбинация клавиш (выберите ниже):", L"Custom hotkey combination (select below):"),
                 WS_CHILD | WS_VISIBLE | BS_AUTORADIOBUTTON, 25, 140, 510, 24, hWnd, (HMENU)IDC_RADIO_CUSTOM, nullptr, nullptr);
             SendMessageW(s_hRadioCustom, WM_SETFONT, (WPARAM)hFont, TRUE);
 
@@ -345,108 +366,111 @@ static LRESULT CALLBACK SettingsWndProc(HWND hWnd, UINT msg, WPARAM wParam, LPAR
             SendMessageW(s_hComboKey, WM_SETFONT, (WPARAM)hFont, TRUE);
 
             for (const auto& k : s_keyTable) {
-                SendMessageW(s_hComboKey, CB_ADDSTRING, 0, (LPARAM)k.name);
+                const wchar_t* label = k.name;
+                if (k.vk == VK_SPACE) label = I18n::Tr(L"Пробел (Space)", L"Space");
+                else if (k.vk == VK_OEM_3) label = I18n::Tr(L"~ (Тильда)", L"~ (Tilde)");
+                SendMessageW(s_hComboKey, CB_ADDSTRING, 0, (LPARAM)label);
             }
 
             // Interactive capture button
-            s_hBtnCapture = CreateWindowExW(0, L"BUTTON", L"Захватить нажатие", 
+            s_hBtnCapture = CreateWindowExW(0, L"BUTTON", I18n::Tr(L"Захватить нажатие", L"Capture key"),
                 WS_CHILD | WS_VISIBLE | BS_PUSHBUTTON, 428, 166, 130, 25, hWnd, (HMENU)IDC_BTN_CAPTURE, nullptr, nullptr);
             SendMessageW(s_hBtnCapture, WM_SETFONT, (WPARAM)hFont, TRUE);
 
-            s_hLblHotkeyPreview = createLabel(L"Текущая комбинация: Insert", 45, 198, 500, 20, true);
+            s_hLblHotkeyPreview = createLabel(I18n::Tr(L"Текущая комбинация: Insert", L"Current shortcut: Insert"), 45, 198, 500, 20, true);
 
             // Section 2: Options
-            createLabel(L"2. Параметры интеграции и вычислений:", 20, 230, 520, 20, true);
+            createLabel(I18n::Tr(L"2. Параметры интеграции и вычислений:", L"2. Integration & Calculation Options:"), 20, 230, 520, 20, true);
 
-            s_hChkAutoInsert = CreateWindowExW(0, L"BUTTON", L"Автовставка результата в активное окно по Enter", 
+            s_hChkAutoInsert = CreateWindowExW(0, L"BUTTON", I18n::Tr(L"Автовставка результата в активное окно по Enter", L"Auto-insert result into active window on Enter"),
                 WS_CHILD | WS_VISIBLE | BS_AUTOCHECKBOX, 25, 254, 510, 24, hWnd, (HMENU)IDC_CHECK_AUTO_INSERT, nullptr, nullptr);
             SendMessageW(s_hChkAutoInsert, WM_SETFONT, (WPARAM)hFont, TRUE);
 
-            s_hChkAutoClip = CreateWindowExW(0, L"BUTTON", L"Автоматически копировать результат в буфер обмена", 
+            s_hChkAutoClip = CreateWindowExW(0, L"BUTTON", I18n::Tr(L"Автоматически копировать результат в буфер обмена", L"Automatically copy result to clipboard"),
                 WS_CHILD | WS_VISIBLE | BS_AUTOCHECKBOX, 25, 280, 510, 24, hWnd, (HMENU)IDC_CHECK_AUTO_CLIPBOARD, nullptr, nullptr);
             SendMessageW(s_hChkAutoClip, WM_SETFONT, (WPARAM)hFont, TRUE);
 
-            s_hChkAutoExec = CreateWindowExW(0, L"BUTTON", L"Автовыполнение функций (AutoExecute при клике)", 
+            s_hChkAutoExec = CreateWindowExW(0, L"BUTTON", I18n::Tr(L"Автовыполнение функций (AutoExecute при клике)", L"Auto-execute functions on click"),
                 WS_CHILD | WS_VISIBLE | BS_AUTOCHECKBOX, 25, 306, 510, 24, hWnd, (HMENU)IDC_CHECK_AUTO_EXEC, nullptr, nullptr);
             SendMessageW(s_hChkAutoExec, WM_SETFONT, (WPARAM)hFont, TRUE);
 
-            s_hChkAlwaysOnTop = CreateWindowExW(0, L"BUTTON", L"Поверх всех окон (Always on Top)", 
+            s_hChkAlwaysOnTop = CreateWindowExW(0, L"BUTTON", I18n::Tr(L"Поверх всех окон (Always on Top)", L"Always on Top"),
                 WS_CHILD | WS_VISIBLE | BS_AUTOCHECKBOX, 25, 332, 510, 24, hWnd, (HMENU)IDC_CHECK_ALWAYS_ON_TOP, nullptr, nullptr);
             SendMessageW(s_hChkAlwaysOnTop, WM_SETFONT, (WPARAM)hFont, TRUE);
 
-            s_hChkSmartDot = CreateWindowExW(0, L"BUTTON", L"Умная точка на NumPad (независимо от раскладки RU/EN)", 
+            s_hChkSmartDot = CreateWindowExW(0, L"BUTTON", I18n::Tr(L"Умная точка на NumPad (независимо от раскладки RU/EN)", L"Smart NumPad dot (independent of keyboard layout)"),
                 WS_CHILD | WS_VISIBLE | BS_AUTOCHECKBOX, 25, 358, 510, 24, hWnd, (HMENU)IDC_CHECK_SMART_DOT, nullptr, nullptr);
             SendMessageW(s_hChkSmartDot, WM_SETFONT, (WPARAM)hFont, TRUE);
 
-            s_hChkGroupDigits = CreateWindowExW(0, L"BUTTON", L"Разделять группы разрядов пробелом (1 000 000)", 
+            s_hChkGroupDigits = CreateWindowExW(0, L"BUTTON", I18n::Tr(L"Разделять группы разрядов пробелом (1 000 000)", L"Group thousands with spaces (1 000 000)"),
                 WS_CHILD | WS_VISIBLE | BS_AUTOCHECKBOX, 25, 384, 510, 24, hWnd, (HMENU)IDC_CHECK_GROUP_DIGITS, nullptr, nullptr);
             SendMessageW(s_hChkGroupDigits, WM_SETFONT, (WPARAM)hFont, TRUE);
 
-            s_hChkStartHidden = CreateWindowExW(0, L"BUTTON", L"Запускать скрытым в трее (ждать горячую клавишу)", 
+            s_hChkStartHidden = CreateWindowExW(0, L"BUTTON", I18n::Tr(L"Запускать скрытым в трее (ждать горячую клавишу)", L"Start hidden in system tray (wait for hotkey)"),
                 WS_CHILD | WS_VISIBLE | BS_AUTOCHECKBOX, 25, 410, 510, 24, hWnd, (HMENU)IDC_CHECK_START_HIDDEN, nullptr, nullptr);
             SendMessageW(s_hChkStartHidden, WM_SETFONT, (WPARAM)hFont, TRUE);
 
-            s_hChkDecimalComma = CreateWindowExW(0, L"BUTTON", L"Отображать дробную часть через запятую (3,14)", 
+            s_hChkDecimalComma = CreateWindowExW(0, L"BUTTON", I18n::Tr(L"Отображать дробную часть через запятую (3,14)", L"Use decimal comma (3,14) instead of dot"),
                 WS_CHILD | WS_VISIBLE | BS_AUTOCHECKBOX, 25, 436, 510, 24, hWnd, (HMENU)IDC_CHECK_DECIMAL_COMMA, nullptr, nullptr);
             SendMessageW(s_hChkDecimalComma, WM_SETFONT, (WPARAM)hFont, TRUE);
 
             // Section 3: Theme & View
-            createLabel(L"Точность вывода:", 25, 470, 140, 20);
-            s_hCmbPrecision = CreateWindowExW(0, L"COMBOBOX", L"", 
+            createLabel(I18n::Tr(L"Точность вывода:", L"Decimal precision:"), 25, 470, 140, 20);
+            s_hCmbPrecision = CreateWindowExW(0, L"COMBOBOX", L"",
                 WS_CHILD | WS_VISIBLE | CBS_DROPDOWNLIST | WS_VSCROLL, 170, 467, 350, 200, hWnd, (HMENU)IDC_COMBO_PRECISION, nullptr, nullptr);
             SendMessageW(s_hCmbPrecision, WM_SETFONT, (WPARAM)hFont, TRUE);
-            SendMessageW(s_hCmbPrecision, CB_ADDSTRING, 0, (LPARAM)L"Автоматически (без лишних нулей)");
+            SendMessageW(s_hCmbPrecision, CB_ADDSTRING, 0, (LPARAM)I18n::Tr(L"Автоматически (без лишних нулей)", L"Automatic (trim trailing zeros)"));
             for (int p = 0; p <= 10; ++p) {
-                std::wstring lbl = std::to_wstring(p) + L" знаков после точки";
+                std::wstring lbl = std::to_wstring(p) + I18n::TrS(L" знаков после точки", L" decimal places");
                 SendMessageW(s_hCmbPrecision, CB_ADDSTRING, 0, (LPARAM)lbl.c_str());
             }
 
-            createLabel(L"Тема оформления:", 25, 500, 140, 20);
-            s_hCmbTheme = CreateWindowExW(0, L"COMBOBOX", L"", 
+            createLabel(I18n::Tr(L"Тема оформления:", L"Color theme:"), 25, 500, 140, 20);
+            s_hCmbTheme = CreateWindowExW(0, L"COMBOBOX", L"",
                 WS_CHILD | WS_VISIBLE | CBS_DROPDOWNLIST | WS_VSCROLL, 170, 497, 350, 150, hWnd, (HMENU)IDC_COMBO_THEME, nullptr, nullptr);
             SendMessageW(s_hCmbTheme, WM_SETFONT, (WPARAM)hFont, TRUE);
-            SendMessageW(s_hCmbTheme, CB_ADDSTRING, 0, (LPARAM)L"Классическая Windows (Classic Authentic)");
-            SendMessageW(s_hCmbTheme, CB_ADDSTRING, 0, (LPARAM)L"Темная инженерная (Dark Engineering)");
-            SendMessageW(s_hCmbTheme, CB_ADDSTRING, 0, (LPARAM)L"Грифельно-синяя (Slate Blue)");
+            SendMessageW(s_hCmbTheme, CB_ADDSTRING, 0, (LPARAM)I18n::Tr(L"Классическая Windows (Classic Authentic)", L"Classic Windows (Authentic)"));
+            SendMessageW(s_hCmbTheme, CB_ADDSTRING, 0, (LPARAM)I18n::Tr(L"Темная инженерная (Dark Engineering)", L"Dark Engineering"));
+            SendMessageW(s_hCmbTheme, CB_ADDSTRING, 0, (LPARAM)I18n::Tr(L"Грифельно-синяя (Slate Blue)", L"Slate Blue"));
 
-            createLabel(L"Вид интерфейса:", 25, 530, 140, 20);
-            s_hCmbView = CreateWindowExW(0, L"COMBOBOX", L"", 
+            createLabel(I18n::Tr(L"Вид интерфейса:", L"Interface view:"), 25, 530, 140, 20);
+            s_hCmbView = CreateWindowExW(0, L"COMBOBOX", L"",
                 WS_CHILD | WS_VISIBLE | CBS_DROPDOWNLIST | WS_VSCROLL, 170, 527, 350, 150, hWnd, (HMENU)IDC_COMBO_VIEW, nullptr, nullptr);
             SendMessageW(s_hCmbView, WM_SETFONT, (WPARAM)hFont, TRUE);
-            SendMessageW(s_hCmbView, CB_ADDSTRING, 0, (LPARAM)L"Инженерный с историей (как в оригинале)");
-            SendMessageW(s_hCmbView, CB_ADDSTRING, 0, (LPARAM)L"Инженерный (без истории)");
-            SendMessageW(s_hCmbView, CB_ADDSTRING, 0, (LPARAM)L"Простой (компактный)");
-            SendMessageW(s_hCmbView, CB_ADDSTRING, 0, (LPARAM)L"Программистский (HEX/DEC/OCT/BIN)");
-            SendMessageW(s_hCmbView, CB_ADDSTRING, 0, (LPARAM)L"Статистический");
-            SendMessageW(s_hCmbView, CB_ADDSTRING, 0, (LPARAM)L"Финансовый (НДС, кредиты, валюты)");
-            SendMessageW(s_hCmbView, CB_ADDSTRING, 0, (LPARAM)L"Перевод величин");
+            SendMessageW(s_hCmbView, CB_ADDSTRING, 0, (LPARAM)I18n::Tr(L"Инженерный с историей (как в оригинале)", L"Engineering with History (classic)"));
+            SendMessageW(s_hCmbView, CB_ADDSTRING, 0, (LPARAM)I18n::Tr(L"Инженерный (без истории)", L"Engineering (no history)"));
+            SendMessageW(s_hCmbView, CB_ADDSTRING, 0, (LPARAM)I18n::Tr(L"Простой (компактный)", L"Simple (compact)"));
+            SendMessageW(s_hCmbView, CB_ADDSTRING, 0, (LPARAM)I18n::Tr(L"Программистский (HEX/DEC/OCT/BIN)", L"Programmer (HEX/DEC/OCT/BIN)"));
+            SendMessageW(s_hCmbView, CB_ADDSTRING, 0, (LPARAM)I18n::Tr(L"Статистический", L"Statistical"));
+            SendMessageW(s_hCmbView, CB_ADDSTRING, 0, (LPARAM)I18n::Tr(L"Финансовый (НДС, кредиты, валюты)", L"Financial (VAT, loans, currencies)"));
+            SendMessageW(s_hCmbView, CB_ADDSTRING, 0, (LPARAM)I18n::Tr(L"Перевод величин", L"Unit Converter"));
 
-            createLabel(L"Масштаб окна:", 25, 560, 140, 20);
-            s_hCmbScale = CreateWindowExW(0, L"COMBOBOX", L"", 
+            createLabel(I18n::Tr(L"Масштаб окна:", L"Window scale:"), 25, 560, 140, 20);
+            s_hCmbScale = CreateWindowExW(0, L"COMBOBOX", L"",
                 WS_CHILD | WS_VISIBLE | CBS_DROPDOWNLIST | WS_VSCROLL, 170, 557, 350, 150, hWnd, (HMENU)IDC_COMBO_SCALE, nullptr, nullptr);
             SendMessageW(s_hCmbScale, WM_SETFONT, (WPARAM)hFont, TRUE);
-            SendMessageW(s_hCmbScale, CB_ADDSTRING, 0, (LPARAM)L"100% (Компактный)");
-            SendMessageW(s_hCmbScale, CB_ADDSTRING, 0, (LPARAM)L"125% (По умолчанию / как в оригинале)");
-            SendMessageW(s_hCmbScale, CB_ADDSTRING, 0, (LPARAM)L"150% (Крупный)");
-            SendMessageW(s_hCmbScale, CB_ADDSTRING, 0, (LPARAM)L"175% (Очень крупный)");
-            SendMessageW(s_hCmbScale, CB_ADDSTRING, 0, (LPARAM)L"200% (4K мониторы)");
+            SendMessageW(s_hCmbScale, CB_ADDSTRING, 0, (LPARAM)I18n::Tr(L"100% (Компактный)", L"100% (Compact)"));
+            SendMessageW(s_hCmbScale, CB_ADDSTRING, 0, (LPARAM)I18n::Tr(L"125% (По умолчанию / как в оригинале)", L"125% (Default / classic)"));
+            SendMessageW(s_hCmbScale, CB_ADDSTRING, 0, (LPARAM)I18n::Tr(L"150% (Крупный)", L"150% (Large)"));
+            SendMessageW(s_hCmbScale, CB_ADDSTRING, 0, (LPARAM)I18n::Tr(L"175% (Очень крупный)", L"175% (Extra large)"));
+            SendMessageW(s_hCmbScale, CB_ADDSTRING, 0, (LPARAM)I18n::Tr(L"200% (4K мониторы)", L"200% (4K displays)"));
 
             // Section 4: Windows & Office (right column)
-            createLabel(L"4. Windows, Excel и Docs:", 575, 20, 260, 20, true);
+            createLabel(I18n::Tr(L"4. Windows, Excel и Docs:", L"4. Windows, Excel & Docs:"), 575, 20, 260, 20, true);
 
-            s_hChkAutostart = CreateWindowExW(0, L"BUTTON", L"Автозапуск вместе с Windows",
+            s_hChkAutostart = CreateWindowExW(0, L"BUTTON", I18n::Tr(L"Автозапуск вместе с Windows", L"Start with Windows"),
                 WS_CHILD | WS_VISIBLE | BS_AUTOCHECKBOX, 575, 48, 255, 24, hWnd, (HMENU)IDC_CHECK_AUTOSTART, nullptr, nullptr);
             SendMessageW(s_hChkAutostart, WM_SETFONT, (WPARAM)hFont, TRUE);
 
-            s_hChkSequential = CreateWindowExW(0, L"BUTTON", L"Считать слева направо (без приоритета)",
+            s_hChkSequential = CreateWindowExW(0, L"BUTTON", I18n::Tr(L"Считать слева направо (без приоритета)", L"Evaluate left-to-right (no precedence)"),
                 WS_CHILD | WS_VISIBLE | BS_AUTOCHECKBOX, 575, 76, 260, 24, hWnd, (HMENU)IDC_CHECK_SEQUENTIAL, nullptr, nullptr);
             SendMessageW(s_hChkSequential, WM_SETFONT, (WPARAM)hFont, TRUE);
 
-            s_hChkExtraHotkeys = CreateWindowExW(0, L"BUTTON", L"Ctrl+Alt+V (ans) и Ctrl+Alt+E (расчёт)",
+            s_hChkExtraHotkeys = CreateWindowExW(0, L"BUTTON", I18n::Tr(L"Ctrl+Alt+V (ans) и Ctrl+Alt+E (расчёт)", L"Ctrl+Alt+V (ans) & Ctrl+Alt+E (calc)"),
                 WS_CHILD | WS_VISIBLE | BS_AUTOCHECKBOX, 575, 104, 260, 24, hWnd, (HMENU)IDC_CHECK_EXTRA_HOTKEYS, nullptr, nullptr);
             SendMessageW(s_hChkExtraHotkeys, WM_SETFONT, (WPARAM)hFont, TRUE);
 
-            createLabel(L"Прозрачность окна:", 575, 144, 175, 20);
+            createLabel(I18n::Tr(L"Прозрачность окна:", L"Window opacity:"), 575, 144, 175, 20);
             s_hLblOpacityVal = createLabel(L"100%", 765, 144, 55, 20, true);
             s_hSliderOpacity = CreateWindowExW(0, TRACKBAR_CLASSW, L"",
                 WS_CHILD | WS_VISIBLE | TBS_AUTOTICKS | WS_TABSTOP,
@@ -454,7 +478,7 @@ static LRESULT CALLBACK SettingsWndProc(HWND hWnd, UINT msg, WPARAM wParam, LPAR
             SendMessageW(s_hSliderOpacity, TBM_SETRANGE, TRUE, MAKELPARAM(30, 100));
             SendMessageW(s_hSliderOpacity, TBM_SETTICFREQ, 10, 0);
 
-            createLabel(L"Ставка НДС (%):", 575, 206, 240, 20);
+            createLabel(I18n::Tr(L"Ставка НДС (%):", L"VAT rate (%):"), 575, 206, 240, 20);
             s_hCmbVatRate = CreateWindowExW(0, L"COMBOBOX", L"",
                 WS_CHILD | WS_VISIBLE | CBS_DROPDOWN | WS_VSCROLL | WS_TABSTOP,
                 575, 228, 240, 200, hWnd, (HMENU)IDC_COMBO_VAT_RATE, nullptr, nullptr);
@@ -463,30 +487,40 @@ static LRESULT CALLBACK SettingsWndProc(HWND hWnd, UINT msg, WPARAM wParam, LPAR
                 SendMessageW(s_hCmbVatRate, CB_ADDSTRING, 0, (LPARAM)vp);
             }
 
-            createLabel(L"Валюта «число прописью»:", 575, 266, 240, 20);
+            createLabel(I18n::Tr(L"Валюта «число прописью»:", L"Number-to-words currency:"), 575, 266, 240, 20);
             s_hCmbWordsCur = CreateWindowExW(0, L"COMBOBOX", L"",
                 WS_CHILD | WS_VISIBLE | CBS_DROPDOWNLIST | WS_VSCROLL | WS_TABSTOP,
                 575, 288, 240, 280, hWnd, (HMENU)IDC_COMBO_WORDS_CUR, nullptr, nullptr);
             SendMessageW(s_hCmbWordsCur, WM_SETFONT, (WPARAM)hFont, TRUE);
-            for (const wchar_t* wc : s_wordsCurrencies) {
-                SendMessageW(s_hCmbWordsCur, CB_ADDSTRING, 0, (LPARAM)wc);
+            const wchar_t** curArr = I18n::IsEn() ? s_wordsCurrenciesEn : s_wordsCurrenciesRu;
+            for (int i = 0; i < _countof(s_wordsCurrenciesRu); ++i) {
+                SendMessageW(s_hCmbWordsCur, CB_ADDSTRING, 0, (LPARAM)curArr[i]);
             }
 
-            createLabel(L"Суффикс при вставке:", 575, 326, 250, 20);
+            createLabel(I18n::Tr(L"Суффикс при вставке:", L"Insert suffix:"), 575, 326, 250, 20);
             s_hCmbSuffix = CreateWindowExW(0, L"COMBOBOX", L"",
                 WS_CHILD | WS_VISIBLE | CBS_DROPDOWNLIST | WS_VSCROLL | WS_TABSTOP,
                 575, 348, 240, 320, hWnd, (HMENU)IDC_COMBO_SUFFIX, nullptr, nullptr);
             SendMessageW(s_hCmbSuffix, WM_SETFONT, (WPARAM)hFont, TRUE);
-            for (const wchar_t* sp : s_suffixPresets) {
-                SendMessageW(s_hCmbSuffix, CB_ADDSTRING, 0, (LPARAM)sp);
+            SendMessageW(s_hCmbSuffix, CB_ADDSTRING, 0, (LPARAM)I18n::Tr(L"(без суффикса)", L"(none)"));
+            for (int i = 1; i < _countof(s_suffixValues); ++i) {
+                SendMessageW(s_hCmbSuffix, CB_ADDSTRING, 0, (LPARAM)s_suffixValues[i]);
             }
 
+            createLabel(I18n::Tr(L"Язык / Language:", L"Language / Язык:"), 575, 388, 240, 20, true);
+            s_hCmbLanguage = CreateWindowExW(0, L"COMBOBOX", L"",
+                WS_CHILD | WS_VISIBLE | CBS_DROPDOWNLIST | WS_TABSTOP,
+                575, 410, 240, 120, hWnd, (HMENU)IDC_COMBO_LANGUAGE, nullptr, nullptr);
+            SendMessageW(s_hCmbLanguage, WM_SETFONT, (WPARAM)hFont, TRUE);
+            SendMessageW(s_hCmbLanguage, CB_ADDSTRING, 0, (LPARAM)L"Русский (Russian)");
+            SendMessageW(s_hCmbLanguage, CB_ADDSTRING, 0, (LPARAM)L"English (Английский)");
+
             // Buttons
-            HWND hBtnOk = CreateWindowExW(0, L"BUTTON", L"Сохранить", 
+            HWND hBtnOk = CreateWindowExW(0, L"BUTTON", I18n::Tr(L"Сохранить", L"Save"),
                 WS_CHILD | WS_VISIBLE | BS_DEFPUSHBUTTON, 595, 600, 110, 32, hWnd, (HMENU)IDC_BTN_OK, nullptr, nullptr);
             SendMessageW(hBtnOk, WM_SETFONT, (WPARAM)s_hDlgBoldFont, TRUE);
 
-            HWND hBtnCancel = CreateWindowExW(0, L"BUTTON", L"Отмена", 
+            HWND hBtnCancel = CreateWindowExW(0, L"BUTTON", I18n::Tr(L"Отмена", L"Cancel"),
                 WS_CHILD | WS_VISIBLE | BS_PUSHBUTTON, 715, 600, 100, 32, hWnd, (HMENU)IDC_BTN_CANCEL, nullptr, nullptr);
             SendMessageW(hBtnCancel, WM_SETFONT, (WPARAM)hFont, TRUE);
 
@@ -546,13 +580,14 @@ static LRESULT CALLBACK SettingsWndProc(HWND hWnd, UINT msg, WPARAM wParam, LPAR
                 SendMessageW(s_hCmbWordsCur, CB_SETCURSEL, s_pSettings->wordsCurrency, 0);
 
                 int sufIdx = 0;
-                for (int i = 1; i < _countof(s_suffixPresets); ++i) {
-                    if (s_pSettings->insertSuffix == s_suffixPresets[i]) {
+                for (int i = 1; i < _countof(s_suffixValues); ++i) {
+                    if (s_pSettings->insertSuffix == s_suffixValues[i]) {
                         sufIdx = i;
                         break;
                     }
                 }
                 SendMessageW(s_hCmbSuffix, CB_SETCURSEL, sufIdx, 0);
+                SendMessageW(s_hCmbLanguage, CB_SETCURSEL, s_pSettings->language == 1 ? 1 : 0, 0);
                 SendMessageW(s_hCmbTheme, CB_SETCURSEL, static_cast<int>(s_pSettings->theme), 0);
                 SendMessageW(s_hCmbView, CB_SETCURSEL, static_cast<int>(s_pSettings->viewMode), 0);
 
@@ -576,40 +611,41 @@ static LRESULT CALLBACK SettingsWndProc(HWND hWnd, UINT msg, WPARAM wParam, LPAR
                 SendMessageW(s_hToolTip, TTM_SETDELAYTIME, TTDT_AUTOPOP, 15000);
                 SendMessageW(s_hToolTip, TTM_SETMAXTIPWIDTH, 0, 320);
 
-                AddSettingsTooltip(hWnd, s_hRadioInsertSingle, L"Одно нажатие клавиши Insert быстро открывает или скрывает калькулятор из любой программы.");
-                AddSettingsTooltip(hWnd, s_hRadioInsertDouble, L"Двойное быстрое нажатие Insert вызывает калькулятор, а одиночное работает как обычно.");
-                AddSettingsTooltip(hWnd, s_hRadioSingle, L"Классический режим: одно нажатие NumLock открывает или скрывает калькулятор.");
-                AddSettingsTooltip(hWnd, s_hRadioDouble, L"Двойное быстрое нажатие NumLock вызывает калькулятор.");
-                AddSettingsTooltip(hWnd, s_hRadioCustom, L"Включить собственную комбинацию клавиш, заданную ниже.");
-                AddSettingsTooltip(hWnd, s_hChkModCtrl, L"Добавить Ctrl к пользовательской горячей клавише.");
-                AddSettingsTooltip(hWnd, s_hChkModAlt, L"Добавить Alt к пользовательской горячей клавише.");
-                AddSettingsTooltip(hWnd, s_hChkModShift, L"Добавить Shift к пользовательской горячей клавише.");
-                AddSettingsTooltip(hWnd, s_hChkModWin, L"Добавить клавишу Win к пользовательской горячей клавише.");
-                AddSettingsTooltip(hWnd, s_hComboKey, L"Выберите основную клавишу для вызова калькулятора.");
-                AddSettingsTooltip(hWnd, s_hBtnCapture, L"Нажмите и сразу задайте нужную комбинацию прямо с клавиатуры.");
+                AddSettingsTooltip(hWnd, s_hRadioInsertSingle, I18n::Tr(L"Одно нажатие клавиши Insert быстро открывает или скрывает калькулятор из любой программы.", L"Single Insert press shows or hides the calculator from any app."));
+                AddSettingsTooltip(hWnd, s_hRadioInsertDouble, I18n::Tr(L"Двойное быстрое нажатие Insert вызывает калькулятор, а одиночное работает как обычно.", L"Double-tap Insert toggles the calculator; single press works normally."));
+                AddSettingsTooltip(hWnd, s_hRadioSingle, I18n::Tr(L"Классический режим: одно нажатие NumLock открывает или скрывает калькулятор.", L"Classic mode: single NumLock press toggles the calculator."));
+                AddSettingsTooltip(hWnd, s_hRadioDouble, I18n::Tr(L"Двойное быстрое нажатие NumLock вызывает калькулятор.", L"Double-tap NumLock toggles the calculator."));
+                AddSettingsTooltip(hWnd, s_hRadioCustom, I18n::Tr(L"Включить собственную комбинацию клавиш, заданную ниже.", L"Enable the custom hotkey configured below."));
+                AddSettingsTooltip(hWnd, s_hChkModCtrl, I18n::Tr(L"Добавить Ctrl к пользовательской горячей клавише.", L"Include Ctrl in custom hotkey."));
+                AddSettingsTooltip(hWnd, s_hChkModAlt, I18n::Tr(L"Добавить Alt к пользовательской горячей клавише.", L"Include Alt in custom hotkey."));
+                AddSettingsTooltip(hWnd, s_hChkModShift, I18n::Tr(L"Добавить Shift к пользовательской горячей клавише.", L"Include Shift in custom hotkey."));
+                AddSettingsTooltip(hWnd, s_hChkModWin, I18n::Tr(L"Добавить клавишу Win к пользовательской горячей клавише.", L"Include Win key in custom hotkey."));
+                AddSettingsTooltip(hWnd, s_hComboKey, I18n::Tr(L"Выберите основную клавишу для вызова калькулятора.", L"Select the main key for the hotkey."));
+                AddSettingsTooltip(hWnd, s_hBtnCapture, I18n::Tr(L"Нажмите и сразу задайте нужную комбинацию прямо с клавиатуры.", L"Click and press any key combination on your keyboard."));
 
-                AddSettingsTooltip(hWnd, s_hChkAutoInsert, L"После нажатия Enter результат сам впечатается в активный документ (Word, Excel, браузер), а окно скроется.");
-                AddSettingsTooltip(hWnd, s_hChkAutoClip, L"Каждый посчитанный результат автоматически копируется в буфер обмена (Ctrl+V).");
-                AddSettingsTooltip(hWnd, s_hChkAutoExec, L"При клике по кнопке функции (sin, sqrt...) сразу считает результат для текущего числа.");
-                AddSettingsTooltip(hWnd, s_hChkAlwaysOnTop, L"Удерживает окно калькулятора поверх всех остальных окон.");
-                AddSettingsTooltip(hWnd, s_hChkSmartDot, L"Кнопка разделителя на цифровой клавиатуре всегда вводит точку независимо от раскладки RU/EN.");
-                AddSettingsTooltip(hWnd, s_hChkGroupDigits, L"Разделяет тысячи пробелом для удобного чтения (1 000 000). Продолжать расчёты можно прямо с пробелами.");
-                AddSettingsTooltip(hWnd, s_hChkStartHidden, L"При запуске программы окно не появляется на экране, а сразу ждёт в трее нажатия горячей клавиши.");
-                AddSettingsTooltip(hWnd, s_hChkDecimalComma, L"Показывать дробную часть через запятую (3,14) вместо точки (3.14).");
-                AddSettingsTooltip(hWnd, s_hCmbPrecision, L"Количество знаков после разделителя в итоговом ответе (или автоматически без лишних нулей).");
-                AddSettingsTooltip(hWnd, s_hCmbTheme, L"Цветовая тема оформления главного окна калькулятора.");
-                AddSettingsTooltip(hWnd, s_hCmbView, L"Набор кнопок и наличие журнала истории на главном экране.");
-                AddSettingsTooltip(hWnd, s_hCmbScale, L"Размер окна и шрифтов калькулятора (удобно для ноутбуков и 4K-мониторов).");
+                AddSettingsTooltip(hWnd, s_hChkAutoInsert, I18n::Tr(L"После нажатия Enter результат сам впечатается в активный документ (Word, Excel, браузер), а окно скроется.", L"After pressing Enter, types the result into the active app and hides the calculator."));
+                AddSettingsTooltip(hWnd, s_hChkAutoClip, I18n::Tr(L"Каждый посчитанный результат автоматически копируется в буфер обмена (Ctrl+V).", L"Automatically copies every calculated result to the clipboard."));
+                AddSettingsTooltip(hWnd, s_hChkAutoExec, I18n::Tr(L"При клике по кнопке функции (sin, sqrt...) сразу считает результат для текущего числа.", L"Clicking a function button immediately evaluates it on the current value."));
+                AddSettingsTooltip(hWnd, s_hChkAlwaysOnTop, I18n::Tr(L"Удерживает окно калькулятора поверх всех остальных окон.", L"Keeps the calculator window above other windows."));
+                AddSettingsTooltip(hWnd, s_hChkSmartDot, I18n::Tr(L"Кнопка разделителя на цифровой клавиатуре всегда вводит точку независимо от раскладки RU/EN.", L"NumPad decimal key always inserts a dot regardless of keyboard layout."));
+                AddSettingsTooltip(hWnd, s_hChkGroupDigits, I18n::Tr(L"Разделяет тысячи пробелом для удобного чтения (1 000 000). Продолжать расчёты можно прямо с пробелами.", L"Groups thousands with spaces (1 000 000). Calculations still work seamlessly."));
+                AddSettingsTooltip(hWnd, s_hChkStartHidden, I18n::Tr(L"При запуске программы окно не появляется на экране, а сразу ждёт в трее нажатия горячей клавиши.", L"Starts hidden in the system tray waiting for the hotkey."));
+                AddSettingsTooltip(hWnd, s_hChkDecimalComma, I18n::Tr(L"Показывать дробную часть через запятую (3,14) вместо точки (3.14).", L"Display decimal separator as comma (3,14) instead of dot (3.14)."));
+                AddSettingsTooltip(hWnd, s_hCmbPrecision, I18n::Tr(L"Количество знаков после разделителя в итоговом ответе (или автоматически без лишних нулей).", L"Fixed decimal places or automatic trimming."));
+                AddSettingsTooltip(hWnd, s_hCmbTheme, I18n::Tr(L"Цветовая тема оформления главного окна калькулятора.", L"Built-in color theme for the main window."));
+                AddSettingsTooltip(hWnd, s_hCmbView, I18n::Tr(L"Набор кнопок и наличие журнала истории на главном экране.", L"Keypad layout and history panel visibility."));
+                AddSettingsTooltip(hWnd, s_hCmbScale, I18n::Tr(L"Размер окна и шрифтов калькулятора (удобно для ноутбуков и 4K-мониторов).", L"UI scaling for laptops and high-DPI / 4K monitors."));
 
-                AddSettingsTooltip(hWnd, s_hChkAutostart, L"Добавляет калькулятор в автозагрузку текущего пользователя Windows (права администратора не требуются).");
-                AddSettingsTooltip(hWnd, s_hChkSequential, L"Выкл (по умолчанию): инженерный порядок (2+2*2 = 6). Вкл: строго слева направо (2+2*2 = 8).");
-                AddSettingsTooltip(hWnd, s_hChkExtraHotkeys, L"Ctrl+Alt+V — вставить последний ответ без открытия окна. Ctrl+Alt+E — посчитать выделенный текст.");
-                AddSettingsTooltip(hWnd, s_hSliderOpacity, L"Передвигайте ползунок, чтобы сделать окно калькулятора полупрозрачным (от 30% до 100%). Изменение видно сразу.");
-                AddSettingsTooltip(hWnd, s_hCmbVatRate, L"Выберите ставку НДС из списка или введите свою (например: 12, 16, 20, 15.5). Используется в меню «Excel / Docs / НДС».");
-                AddSettingsTooltip(hWnd, s_hCmbWordsCur, L"Валюта для команды «Копировать число прописью» в меню «Excel / Docs / НДС».");
-                AddSettingsTooltip(hWnd, s_hCmbSuffix, L"Единица измерения или валюта, которая автоматически дописывается при автовставке и копировании денежного формата.");
-                AddSettingsTooltip(hWnd, hBtnOk, L"Сохранить все настройки в ZNumLockCalc.ini и сразу применить их.");
-                AddSettingsTooltip(hWnd, hBtnCancel, L"Закрыть окно настроек без сохранения изменений.");
+                AddSettingsTooltip(hWnd, s_hChkAutostart, I18n::Tr(L"Добавляет калькулятор в автозагрузку текущего пользователя Windows (права администратора не требуются).", L"Adds calculator to current user Windows startup (no admin rights needed)."));
+                AddSettingsTooltip(hWnd, s_hChkSequential, I18n::Tr(L"Выкл (по умолчанию): инженерный порядок (2+2*2 = 6). Вкл: строго слева направо (2+2*2 = 8).", L"Off (default): math precedence (2+2*2 = 6). On: left-to-right (2+2*2 = 8)."));
+                AddSettingsTooltip(hWnd, s_hChkExtraHotkeys, I18n::Tr(L"Ctrl+Alt+V — вставить последний ответ без открытия окна. Ctrl+Alt+E — посчитать выделенный текст.", L"Ctrl+Alt+V pastes last answer directly. Ctrl+Alt+E evaluates selected text."));
+                AddSettingsTooltip(hWnd, s_hSliderOpacity, I18n::Tr(L"Передвигайте ползунок, чтобы сделать окно калькулятора полупрозрачным (от 30% до 100%). Изменение видно сразу.", L"Drag to adjust window opacity (30%–100%) with live preview."));
+                AddSettingsTooltip(hWnd, s_hCmbVatRate, I18n::Tr(L"Выберите ставку НДС из списка или введите свою (например: 12, 16, 20, 15.5). Используется в меню «Excel / Docs / НДС».", L"Select or type a custom VAT/tax rate used in Excel/Docs/VAT commands."));
+                AddSettingsTooltip(hWnd, s_hCmbWordsCur, I18n::Tr(L"Валюта для команды «Копировать число прописью» в меню «Excel / Docs / НДС».", L"Currency used for \"Copy amount in words\"."));
+                AddSettingsTooltip(hWnd, s_hCmbSuffix, I18n::Tr(L"Единица измерения или валюта, которая автоматически дописывается при автовставке и копировании денежного формата.", L"Unit or currency symbol appended on insert / money copy."));
+                AddSettingsTooltip(hWnd, s_hCmbLanguage, I18n::Tr(L"Язык интерфейса программы (переключается сразу после нажатия «Сохранить»).", L"Interface language (applied immediately on Save)."));
+                AddSettingsTooltip(hWnd, hBtnOk, I18n::Tr(L"Сохранить все настройки в ZNumLockCalc.ini и сразу применить их.", L"Save all settings to ZNumLockCalc.ini and apply immediately."));
+                AddSettingsTooltip(hWnd, hBtnCancel, I18n::Tr(L"Закрыть окно настроек без сохранения изменений.", L"Close settings without saving changes."));
             }
             return 0;
         }
@@ -645,13 +681,13 @@ static LRESULT CALLBACK SettingsWndProc(HWND hWnd, UINT msg, WPARAM wParam, LPAR
             if (wmId == IDC_BTN_CAPTURE) {
                 if (!s_capturingKey) {
                     s_capturingKey = true;
-                    SetWindowTextW(s_hBtnCapture, L"[ Нажмите... ]");
+                    SetWindowTextW(s_hBtnCapture, I18n::Tr(L"[ Нажмите... ]", L"[ Press key... ]"));
                     if (!s_hKeyHook) {
                         s_hKeyHook = SetWindowsHookExW(WH_KEYBOARD_LL, CaptureKeyboardProc, GetModuleHandle(nullptr), 0);
                     }
                 } else {
                     s_capturingKey = false;
-                    SetWindowTextW(s_hBtnCapture, L"Захватить нажатие");
+                    SetWindowTextW(s_hBtnCapture, I18n::Tr(L"Захватить нажатие", L"Capture key"));
                     if (s_hKeyHook) {
                         UnhookWindowsHookEx(s_hKeyHook);
                         s_hKeyHook = nullptr;
@@ -701,7 +737,7 @@ static LRESULT CALLBACK SettingsWndProc(HWND hWnd, UINT msg, WPARAM wParam, LPAR
                     if (wantAutostart != Platform::Autostart::IsEnabled()) {
                         std::wstring err;
                         if (!Platform::Autostart::SetEnabled(wantAutostart, err)) {
-                            MessageBoxW(hWnd, err.c_str(), L"Автозапуск Windows", MB_OK | MB_ICONWARNING);
+                            MessageBoxW(hWnd, err.c_str(), I18n::Tr(L"Автозапуск Windows", L"Windows Startup"), MB_OK | MB_ICONWARNING);
                         }
                     }
 
@@ -726,14 +762,18 @@ static LRESULT CALLBACK SettingsWndProc(HWND hWnd, UINT msg, WPARAM wParam, LPAR
                     } catch (...) {}
 
                     int wcSel = static_cast<int>(SendMessageW(s_hCmbWordsCur, CB_GETCURSEL, 0, 0));
-                    if (wcSel >= 0 && wcSel < _countof(s_wordsCurrencies)) s_pSettings->wordsCurrency = wcSel;
+                    if (wcSel >= 0 && wcSel < _countof(s_wordsCurrenciesRu)) s_pSettings->wordsCurrency = wcSel;
 
                     int sufSel = static_cast<int>(SendMessageW(s_hCmbSuffix, CB_GETCURSEL, 0, 0));
-                    if (sufSel <= 0 || sufSel >= _countof(s_suffixPresets)) {
+                    if (sufSel <= 0 || sufSel >= _countof(s_suffixValues)) {
                         s_pSettings->insertSuffix.clear();
                     } else {
-                        s_pSettings->insertSuffix = s_suffixPresets[sufSel];
+                        s_pSettings->insertSuffix = s_suffixValues[sufSel];
                     }
+
+                    int langSel = static_cast<int>(SendMessageW(s_hCmbLanguage, CB_GETCURSEL, 0, 0));
+                    s_pSettings->language = (langSel == 1) ? 1 : 0;
+                    I18n::SetLang(s_pSettings->language == 1 ? I18n::Lang::En : I18n::Lang::Ru);
 
                     int themeIdx = static_cast<int>(SendMessageW(s_hCmbTheme, CB_GETCURSEL, 0, 0));
                     if (themeIdx >= 0) s_pSettings->theme = static_cast<Storage::ThemeType>(themeIdx);
@@ -818,7 +858,7 @@ bool SettingsDialog::Show(HWND hParent, Storage::Settings& settings, ApplyCallba
     int y = (GetSystemMetrics(SM_CYSCREEN) - dlgH) / 2;
 
     HWND hWnd = CreateWindowExW(WS_EX_DLGMODALFRAME | WS_EX_TOPMOST, L"ZNumLockSettingsWnd", 
-                                L"Настройки ZNumLock Calculator", 
+                                I18n::Tr(L"Настройки ZNumLock Calculator", L"ZNumLock Calculator Settings"), 
                                 WS_POPUP | WS_CAPTION | WS_SYSMENU | WS_VISIBLE,
                                 x, y, dlgW, dlgH, hParent, nullptr, hInstance, nullptr);
 

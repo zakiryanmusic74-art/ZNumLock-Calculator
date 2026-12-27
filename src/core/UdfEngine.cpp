@@ -1,4 +1,5 @@
 #include "UdfEngine.h"
+#include "I18n.h"
 #include "MathEngine.h"
 #include "Parser.h"
 #include <fstream>
@@ -181,7 +182,7 @@ bool UdfEngine::SaveUserFunction(const std::wstring& name, const std::vector<std
                                  std::wstring& outError) {
     outError.clear();
     if (name.empty() || formula.empty()) {
-        outError = L"Имя и формула не могут быть пустыми.";
+        outError = I18n::Tr(L"Имя и формула не могут быть пустыми.", L"Name and formula cannot be empty.");
         return false;
     }
 
@@ -201,7 +202,7 @@ bool UdfEngine::SaveUserFunction(const std::wstring& name, const std::vector<std
     auto it = m_funcMap.find(lower);
     if (it != m_funcMap.end()) {
         if (m_allFunctions[it->second].isInternal) {
-            outError = L"Нельзя перезаписать встроенную функцию ядра.";
+            outError = I18n::Tr(L"Нельзя перезаписать встроенную функцию ядра.", L"Cannot overwrite a built-in core function.");
             return false;
         }
         m_allFunctions[it->second] = nf;
@@ -211,7 +212,7 @@ bool UdfEngine::SaveUserFunction(const std::wstring& name, const std::vector<std
     }
 
     if (!WriteUserFileUtf8(GetUserFilePath(), m_allFunctions)) {
-        outError = L"Не удалось записать файл Пользовательские.udf.";
+        outError = I18n::Tr(L"Не удалось записать файл Пользовательские.udf.", L"Failed to write Пользовательские.udf.");
         return false;
     }
     return true;
@@ -222,11 +223,11 @@ bool UdfEngine::DeleteUserFunction(const std::wstring& name, std::wstring& outEr
     std::wstring lower = ToLower(name);
     auto it = m_funcMap.find(lower);
     if (it == m_funcMap.end()) {
-        outError = L"Функция не найдена.";
+        outError = I18n::Tr(L"Функция не найдена.", L"Function not found.");
         return false;
     }
     if (!m_allFunctions[it->second].isUserDefined) {
-        outError = L"Удалять можно только пользовательские функции.";
+        outError = I18n::Tr(L"Удалять можно только пользовательские функции.", L"Only user-defined functions can be deleted.");
         return false;
     }
 
@@ -235,7 +236,7 @@ bool UdfEngine::DeleteUserFunction(const std::wstring& name, std::wstring& outEr
         if (i != it->second) remaining.push_back(m_allFunctions[i]);
     }
     if (!WriteUserFileUtf8(GetUserFilePath(), remaining)) {
-        outError = L"Не удалось обновить файл Пользовательские.udf.";
+        outError = I18n::Tr(L"Не удалось обновить файл Пользовательские.udf.", L"Failed to update Пользовательские.udf.");
         return false;
     }
     Reload();
@@ -345,7 +346,7 @@ const UdfFunction* UdfEngine::GetFunction(const std::wstring& name) const {
 
 Value UdfEngine::Execute(const std::wstring& name, const std::vector<Value>& args) {
     const UdfFunction* fn = GetFunction(name);
-    if (!fn) return Value::MakeError(L"Функция не найдена: " + name);
+    if (!fn) return Value::MakeError(I18n::TrS(L"Функция не найдена: ", L"Function not found: ") + name);
 
     if (fn->isInternal) {
         return m_engine.CallFunction(name, args);
@@ -354,8 +355,8 @@ Value UdfEngine::Execute(const std::wstring& name, const std::vector<Value>& arg
     // Check parameter count
     if (args.size() != fn->params.size()) {
         std::wstringstream wss;
-        wss << L"Функция " << fn->name << L" ожидает " << fn->params.size() 
-            << L" аргументов, получено " << args.size();
+        wss << I18n::Tr(L"Функция ", L"Function ") << fn->name << I18n::Tr(L" ожидает ", L" expects ") << fn->params.size()
+            << I18n::Tr(L" аргументов, получено ", L" argument(s), got ") << args.size();
         return Value::MakeError(wss.str());
     }
 

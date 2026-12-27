@@ -1,4 +1,5 @@
 #include "Settings.h"
+#include "../core/I18n.h"
 #include <shlobj.h>
 
 namespace Storage {
@@ -61,6 +62,12 @@ void Settings::Load(const std::wstring& iniPath) {
     wchar_t skinBuf[128] = {};
     GetPrivateProfileStringW(L"Options", L"SkinFile", L"", skinBuf, 128, p);
     skinFile = skinBuf;
+    int defaultLang = (GetPrivateProfileIntW(L"State", L"IsFirstRun", 1, p) != 0)
+        ? static_cast<int>(I18n::DetectSystemLang())
+        : 0;
+    language = GetPrivateProfileIntW(L"Options", L"Language", defaultLang, p);
+    if (language != 0 && language != 1) language = 0;
+    I18n::SetLang(language == 1 ? I18n::Lang::En : I18n::Lang::Ru);
     theme = static_cast<ThemeType>(GetPrivateProfileIntW(L"Options", L"Theme", 0, p));
     viewMode = static_cast<ViewMode>(GetPrivateProfileIntW(L"Options", L"ViewMode", 0, p));
     uiScalePercent = GetPrivateProfileIntW(L"Options", L"ScalePercent", 125, p);
@@ -101,6 +108,7 @@ void Settings::Save(const std::wstring& iniPath) {
     WritePrivateProfileStringW(L"Options", L"InsertSuffix", insertSuffix.c_str(), p);
     writeInt(L"Options", L"EnableExtraHotkeys", enableExtraHotkeys ? 1 : 0);
     WritePrivateProfileStringW(L"Options", L"SkinFile", skinFile.c_str(), p);
+    writeInt(L"Options", L"Language", language);
     writeInt(L"Options", L"Theme", static_cast<int>(theme));
     writeInt(L"Options", L"ViewMode", static_cast<int>(viewMode));
     writeInt(L"Options", L"ScalePercent", uiScalePercent);

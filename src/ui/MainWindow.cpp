@@ -1,4 +1,6 @@
 #include "MainWindow.h"
+#include "../core/I18n.h"
+#include "../platform/CurrencyRates.h"
 #include "SettingsDialog.h"
 #include "HistoryDialog.h"
 #include "FuncsDialog.h"
@@ -508,150 +510,147 @@ void MainWindow::UpdateToolTips() {
 
 std::wstring MainWindow::GetTooltipForId(UINT_PTR id) const {
     // Header buttons
-    if (id == 10001) return L"Главное меню калькулятора — выбор обложек, вида интерфейса, масштаба и настроек";
+    if (id == 10001) return I18n::Tr(L"Главное меню калькулятора — выбор обложек, вида интерфейса, масштаба, языка и настроек", L"Main menu — themes, skins, views, scale, language, and settings");
     if (id == 10008) {
         int c = m_settings.activeMemoryCell;
         std::wstring cellLabel = (c == 0) ? L"M" : (L"M" + std::to_wstring(c));
         if (!m_engine.IsMemoryEmpty(c)) {
-            return L"Память " + cellLabel + L" = " + FormatCurrentValue(m_engine.GetMemory(c)) + L" (клик — выбрать ячейку M0–M9)";
+            return I18n::TrS(L"Память ", L"Memory ") + cellLabel + L" = " + FormatCurrentValue(m_engine.GetMemory(c)) + I18n::TrS(L" (клик — выбрать ячейку M0–M9)", L" (click to select cell M0–M9)");
         }
-        return L"Ячейка памяти " + cellLabel + L" пуста (клик — выбрать ячейку M0–M9)";
+        return I18n::TrS(L"Ячейка памяти ", L"Memory cell ") + cellLabel + I18n::TrS(L" пуста (клик — выбрать ячейку M0–M9)", L" is empty (click to select cell M0–M9)");
     }
-    if (id == 10002) return L"Справка — каталог доступных математических функций, констант и пользовательских формул .udf";
-    if (id == 10009) return L"Предпросмотр результата в реальном времени (до нажатия Enter)";
-    if (reinterpret_cast<HWND>(id) == m_hEdit) return L"Поле ввода выражения: Enter — посчитать, Esc — очистить, ↑/↓ — история, Ctrl+Space — подсказки функций, правый клик — меню Excel/Docs/НДС";
-    if (reinterpret_cast<HWND>(id) == m_hHistory) return L"Журнал последних расчётов: двойной клик по строке — вставить в поле ввода, правый клик — копировать/сохранить/очистить";
-    if (id == 10003) return m_settings.alwaysOnTop ? L"Окно закреплено поверх всех окон (нажмите для открепления)" : L"Закрепить окно поверх всех остальных окон";
-    if (id == 10004) return L"Скрыть калькулятор в трей (быстрый вызов по клавише Insert или NumLock)";
+    if (id == 10002) return I18n::Tr(L"Справка — каталог доступных математических функций, констант и пользовательских формул .udf", L"Help — browse math functions, constants, and custom .udf formulas");
+    if (id == 10009) return I18n::Tr(L"Предпросмотр результата в реальном времени (до нажатия Enter)", L"Live result preview (before pressing Enter)");
+    if (reinterpret_cast<HWND>(id) == m_hEdit) return I18n::Tr(L"Поле ввода выражения: Enter — посчитать, Esc — очистить, ↑/↓ — история, Ctrl+Space — подсказки функций, правый клик — меню Excel/Docs/НДС", L"Expression input: Enter — calculate, Esc — clear, ↑/↓ — history, Ctrl+Space — autocomplete, right-click — Excel/Docs/VAT menu");
+    if (reinterpret_cast<HWND>(id) == m_hHistory) return I18n::Tr(L"Журнал последних расчётов: двойной клик по строке — вставить в поле ввода, правый клик — копировать/сохранить/очистить", L"Calculation history: double-click a line to insert, right-click to copy/export/clear");
+    if (id == 10003) return m_settings.alwaysOnTop ? I18n::Tr(L"Окно закреплено поверх всех окон (нажмите для открепления)", L"Always on Top enabled (click to disable)") : I18n::Tr(L"Закрепить окно поверх всех остальных окон", L"Pin window above other windows");
+    if (id == 10004) return I18n::Tr(L"Скрыть калькулятор в трей (быстрый вызов по клавише Insert или NumLock)", L"Hide to system tray (press Insert/NumLock to restore)");
 
     // Format indicators
     if (id == 10005) {
-        static const wchar_t* baseNames[] = { L"DEC (десятичная)", L"HEX (16-ричная)", L"BIN (двоичная)", L"OCT (8-ричная)" };
+        static const wchar_t* baseNamesRu[] = { L"DEC (десятичная)", L"HEX (16-ричная)", L"BIN (двоичная)", L"OCT (8-ричная)" };
+        static const wchar_t* baseNamesEn[] = { L"DEC (decimal)", L"HEX (hexadecimal)", L"BIN (binary)", L"OCT (octal)" };
         int bi = (m_settings.inputBase >= 0 && m_settings.inputBase <= 3) ? m_settings.inputBase : 0;
-        return std::wstring(L"Формат ввода чисел: ") + baseNames[bi] + L" — нажмите для переключения";
+        return I18n::TrS(L"Формат ввода чисел: ", L"Input number base: ") + (I18n::IsEn() ? baseNamesEn[bi] : baseNamesRu[bi]) + I18n::TrS(L" — нажмите для переключения", L" — click to switch");
     }
     if (id == 10006) {
-        if (m_settings.trigMode == 0) return L"Режим углов: DEG (градусы, 360° в круге) — нажмите для переключения";
-        if (m_settings.trigMode == 1) return L"Режим углов: RAD (радианы, 2π в круге) — нажмите для переключения";
-        return L"Режим углов: GRAD (грады, 400 в круге) — нажмите для переключения";
+        if (m_settings.trigMode == 0) return I18n::Tr(L"Режим углов: DEG (градусы, 360° в круге) — нажмите для переключения", L"Angle mode: DEG (degrees, 360°/circle) — click to switch");
+        if (m_settings.trigMode == 1) return I18n::Tr(L"Режим углов: RAD (радианы, 2π в круге) — нажмите для переключения", L"Angle mode: RAD (radians, 2π/circle) — click to switch");
+        return I18n::Tr(L"Режим углов: GRAD (грады, 400 в круге) — нажмите для переключения", L"Angle mode: GRAD (gradians, 400/circle) — click to switch");
     }
-    if (id == 10007) return L"Формат ответа: DEC (число), HEX (16-ричный), BIN (двоичный), SCI (научный), TIME (время), ROM (римский)";
+    if (id == 10007) return I18n::Tr(L"Формат ответа: DEC (число), HEX (16-ричный), BIN (двоичный), SCI (научный), TIME (время), ROM (римский)", L"Result format: DEC, HEX, BIN, OCT, SCI, TIME, ROM");
 
     // Keypad buttons
     for (const auto& btn : m_keypad.GetButtons()) {
         if (btn.id == id) {
-            // Trigonometry / Log / Powers
             if (btn.caption == L"&cos") {
-                if (m_inv && m_hyp) return L"arccosh(x) — гиперболический арккосинус";
-                if (m_inv) return L"arccos(x) — арккосинус: находит угол по значению его косинуса";
-                if (m_hyp) return L"cosh(x) — гиперболический косинус";
-                return L"cos(x) — косинус угла";
+                if (m_inv && m_hyp) return I18n::Tr(L"arccosh(x) — гиперболический арккосинус", L"arccosh(x) — inverse hyperbolic cosine");
+                if (m_inv) return I18n::Tr(L"arccos(x) — арккосинус: находит угол по значению его косинуса", L"arccos(x) — inverse cosine");
+                if (m_hyp) return I18n::Tr(L"cosh(x) — гиперболический косинус", L"cosh(x) — hyperbolic cosine");
+                return I18n::Tr(L"cos(x) — косинус угла", L"cos(x) — cosine of angle");
             }
             if (btn.caption == L"&sin") {
-                if (m_inv && m_hyp) return L"arcsinh(x) — гиперболический арксинус";
-                if (m_inv) return L"arcsin(x) — арксинус: находит угол по значению его синуса";
-                if (m_hyp) return L"sinh(x) — гиперболический синус";
-                return L"sin(x) — синус угла";
+                if (m_inv && m_hyp) return I18n::Tr(L"arcsinh(x) — гиперболический арксинус", L"arcsinh(x) — inverse hyperbolic sine");
+                if (m_inv) return I18n::Tr(L"arcsin(x) — арксинус: находит угол по значению его синуса", L"arcsin(x) — inverse sine");
+                if (m_hyp) return I18n::Tr(L"sinh(x) — гиперболический синус", L"sinh(x) — hyperbolic sine");
+                return I18n::Tr(L"sin(x) — синус угла", L"sin(x) — sine of angle");
             }
             if (btn.caption == L"&tan") {
-                if (m_inv && m_hyp) return L"arctanh(x) — гиперболический арктангенс";
-                if (m_inv) return L"arctan(x) — арктангенс: находит угол по значению его тангенса";
-                if (m_hyp) return L"tanh(x) — гиперболический тангенс";
-                return L"tan(x) — тангенс угла";
+                if (m_inv && m_hyp) return I18n::Tr(L"arctanh(x) — гиперболический арктангенс", L"arctanh(x) — inverse hyperbolic tangent");
+                if (m_inv) return I18n::Tr(L"arctan(x) — арктангенс: находит угол по значению его тангенса", L"arctan(x) — inverse tangent");
+                if (m_hyp) return I18n::Tr(L"tanh(x) — гиперболический тангенс", L"tanh(x) — hyperbolic tangent");
+                return I18n::Tr(L"tan(x) — тангенс угла", L"tan(x) — tangent of angle");
             }
             if (btn.caption == L"s&ec") {
-                if (m_inv) return L"arcsec(x) — арксеканс (обратный секанс)";
-                return L"sec(x) — секанс угла (величина 1 / cos(x))";
+                if (m_inv) return I18n::Tr(L"arcsec(x) — арксеканс (обратный секанс)", L"arcsec(x) — inverse secant");
+                return I18n::Tr(L"sec(x) — секанс угла (величина 1 / cos(x))", L"sec(x) — secant (1 / cos(x))");
             }
             if (btn.caption == L"c&osec") {
-                if (m_inv) return L"arccosec(x) — арккосеканс (обратный косеканс)";
-                return L"cosec(x) — косеканс угла (величина 1 / sin(x))";
+                if (m_inv) return I18n::Tr(L"arccosec(x) — арккосеканс (обратный косеканс)", L"arccosec(x) — inverse cosecant");
+                return I18n::Tr(L"cosec(x) — косеканс угла (величина 1 / sin(x))", L"cosec(x) — cosecant (1 / sin(x))");
             }
             if (btn.caption == L"s&qrt") {
-                if (m_inv) return L"sqr(x) — возведение в квадрат: x² (умножение числа само на себя)";
-                return L"sqrt(x) — квадратный корень из числа: √x";
+                if (m_inv) return I18n::Tr(L"sqr(x) — возведение в квадрат: x² (умножение числа само на себя)", L"sqr(x) — square (x²)");
+                return I18n::Tr(L"sqrt(x) — квадратный корень из числа: √x", L"sqrt(x) — square root (√x)");
             }
             if (btn.caption == L"e&xp") {
-                if (m_inv) return L"ln(x) — натуральный логарифм (по основанию e)";
-                return L"exp(x) — экспонента: математическая константа e в степени x (eˣ)";
+                if (m_inv) return I18n::Tr(L"ln(x) — натуральный логарифм (по основанию e)", L"ln(x) — natural logarithm (base e)");
+                return I18n::Tr(L"exp(x) — экспонента: математическая константа e в степени x (eˣ)", L"exp(x) — exponential function (eˣ)");
             }
             if (btn.caption == L"&10^X") {
-                if (m_inv) return L"log10(x) — десятичный логарифм (по основанию 10)";
-                return L"10^x — число 10, возведенное в степень x";
+                if (m_inv) return I18n::Tr(L"log10(x) — десятичный логарифм (по основанию 10)", L"log10(x) — base-10 logarithm");
+                return I18n::Tr(L"10^x — число 10, возведенное в степень x", L"10^x — ten to the power of x");
             }
             if (btn.caption == L"&pi") {
-                if (m_inv) return L"e ≈ 2.71828 — основание натурального логарифма (число Эйлера)";
-                return L"π ≈ 3.14159 — число Пи (отношение длины окружности к ее диаметру)";
+                if (m_inv) return I18n::Tr(L"e ≈ 2.71828 — основание натурального логарифма (число Эйлера)", L"e ≈ 2.71828 — Euler's number");
+                return I18n::Tr(L"π ≈ 3.14159 — число Пи (отношение длины окружности к ее диаметру)", L"π ≈ 3.14159 — Pi constant");
             }
             if (btn.caption == L"&degtorad") {
-                if (m_inv) return L"radtodeg(x) — перевести угол из радиан в градусы";
-                return L"degtorad(x) — перевести угол из градусов в радианы";
+                if (m_inv) return I18n::Tr(L"radtodeg(x) — перевести угол из радиан в градусы", L"radtodeg(x) — convert radians to degrees");
+                return I18n::Tr(L"degtorad(x) — перевести угол из градусов в радианы", L"degtorad(x) — convert degrees to radians");
             }
             if (btn.caption == L"gr&adtorad") {
-                if (m_inv) return L"radtograd(x) — перевести угол из радиан в грады";
-                return L"gradtorad(x) — перевести угол из градов в радианы";
+                if (m_inv) return I18n::Tr(L"radtograd(x) — перевести угол из радиан в грады", L"radtograd(x) — convert radians to gradians");
+                return I18n::Tr(L"gradtorad(x) — перевести угол из градов в радианы", L"gradtorad(x) — convert gradians to radians");
             }
             if (btn.caption == L"dmstode&g") {
-                if (m_inv) return L"degtodms(x) — перевести десятичные градусы в градусы, минуты и секунды";
-                return L"dmstodeg(x) — перевести градусы.минутыСекунды в десятичные градусы";
+                if (m_inv) return I18n::Tr(L"degtodms(x) — перевести десятичные градусы в градусы, минуты и секунды", L"degtodms(x) — convert decimal degrees to DMS");
+                return I18n::Tr(L"dmstodeg(x) — перевести градусы.минутыСекунды в десятичные градусы", L"dmstodeg(x) — convert DMS to decimal degrees");
             }
 
-            // Toolbar Commands
             if (btn.actionText == L"CMD_INV") {
-                return m_inv ? L"Inv* включен — нажмите, чтобы вернуться к прямым функциям" 
-                             : L"Inv — переключить кнопки на обратные функции (arccos, arcsin, ln, sqr...)";
+                return m_inv ? I18n::Tr(L"Inv* включен — нажмите, чтобы вернуться к прямым функциям", L"Inv* active — click for normal functions")
+                             : I18n::Tr(L"Inv — переключить кнопки на обратные функции (arccos, arcsin, ln, sqr...)", L"Inv — toggle inverse functions (arccos, arcsin, ln, sqr...)");
             }
             if (btn.actionText == L"CMD_HYP") {
-                return m_hyp ? L"Hyp* включен — нажмите, чтобы вернуться к обычным функциям" 
-                             : L"Hyp — переключить тригонометрические кнопки на гиперболические (cosh, sinh, tanh)";
+                return m_hyp ? I18n::Tr(L"Hyp* включен — нажмите, чтобы вернуться к обычным функциям", L"Hyp* active — click for standard trig functions")
+                             : I18n::Tr(L"Hyp — переключить тригонометрические кнопки на гиперболические (cosh, sinh, tanh)", L"Hyp — toggle hyperbolic functions (cosh, sinh, tanh)");
             }
-            if (btn.actionText == L"CMD_MC") return L"MC (Memory Clear) — очистить память калькулятора (сбросить в 0)";
-            if (btn.actionText == L"CMD_MR") return L"MR (Memory Recall) — вставить сохраненное число из памяти в формулу";
-            if (btn.actionText == L"CMD_MS") return L"MS (Memory Store) — записать текущий результат в память калькулятора";
-            if (btn.actionText == L"CMD_MPLUS") return L"M+ (Memory Add) — прибавить текущее число к сохраненному в памяти";
-            if (btn.actionText == L"CMD_MMINUS") return L"M- (Memory Subtract) — вычесть текущее число из сохраненного в памяти";
+            if (btn.actionText == L"CMD_MC") return I18n::Tr(L"MC (Memory Clear) — очистить память калькулятора (сбросить в 0)", L"MC — clear memory cell");
+            if (btn.actionText == L"CMD_MR") return I18n::Tr(L"MR (Memory Recall) — вставить сохраненное число из памяти в формулу", L"MR — recall stored value from memory");
+            if (btn.actionText == L"CMD_MS") return I18n::Tr(L"MS (Memory Store) — записать текущий результат в память калькулятора", L"MS — store current value in memory");
+            if (btn.actionText == L"CMD_MPLUS") return I18n::Tr(L"M+ (Memory Add) — прибавить текущее число к сохраненному в памяти", L"M+ — add current value to memory");
+            if (btn.actionText == L"CMD_MMINUS") return I18n::Tr(L"M- (Memory Subtract) — вычесть текущее число из сохраненного в памяти", L"M- — subtract current value from memory");
 
-            if (btn.actionText == L"CMD_PASTE") return L"Вставить (Paste) — вставить скопированный текст или формулу из буфера обмена";
-            if (btn.actionText == L"CMD_COPY") return L"Копировать (Copy) — скопировать текущий текст поля ввода в буфер обмена";
+            if (btn.actionText == L"CMD_PASTE") return I18n::Tr(L"Вставить (Paste) — вставить скопированный текст или формулу из буфера обмена", L"Paste from clipboard");
+            if (btn.actionText == L"CMD_COPY") return I18n::Tr(L"Копировать (Copy) — скопировать текущий текст поля ввода в буфер обмена", L"Copy current expression/result to clipboard");
             if (btn.actionText == L"CMD_ACLIP") {
-                return m_settings.autoCopyClipboard 
-                    ? L"Автобуфер включен — каждый результат сразу копируется в буфер обмена" 
-                    : L"Автобуфер (Clip) — включить автоматическое копирование каждого результата в буфер обмена";
+                return m_settings.autoCopyClipboard
+                    ? I18n::Tr(L"Автобуфер включен — каждый результат сразу копируется в буфер обмена", L"Auto-copy enabled — results are copied automatically")
+                    : I18n::Tr(L"Автобуфер (Clip) — включить автоматическое копирование каждого результата в буфер обмена", L"Clip — toggle automatic copy of results to clipboard");
             }
             if (btn.actionText == L"CMD_AINSERT") {
-                return m_settings.autoInsert 
-                    ? L"Автовставка включена — результат сразу впечатывается в ваш документ" 
-                    : L"Автовставка (Ins) — включить автоматическую вставку результата в активное окно/документ";
+                return m_settings.autoInsert
+                    ? I18n::Tr(L"Автовставка включена — результат сразу впечатывается в ваш документ", L"Auto-insert enabled — results type directly into active app")
+                    : I18n::Tr(L"Автовставка (Ins) — включить автоматическую вставку результата в активное окно/документ", L"Ins — toggle auto-inserting results into the active app");
             }
             if (btn.actionText == L"CMD_AEXEC") {
-                return m_settings.autoExecute 
-                    ? L"Автовычисление включено — при нажатии функции результат сразу считается" 
-                    : L"Автовычисление (Auto) — включить немедленный расчет функций без нажатия Enter";
+                return m_settings.autoExecute
+                    ? I18n::Tr(L"Автовычисление включено — при нажатии функции результат сразу считается", L"Auto-execute enabled — functions evaluate immediately")
+                    : I18n::Tr(L"Автовычисление (Auto) — включить немедленный расчет функций без нажатия Enter", L"Auto — toggle instant function evaluation on click");
             }
-            if (btn.actionText == L"CMD_EXPFORMAT") return L"Формат ввода чисел: DEC — десятичные (обычные числа), HEX, BIN, OCT";
-            if (btn.actionText == L"CMD_RESFORMAT") return L"Формат ответа: DEC (число), HEX (16-ричный), BIN (двоичный), SCI (научный), TIME (время), ROM (римский)";
+            if (btn.actionText == L"CMD_EXPFORMAT") return I18n::Tr(L"Формат ввода чисел: DEC — десятичные (обычные числа), HEX, BIN, OCT", L"Input base: DEC, HEX, BIN, OCT");
+            if (btn.actionText == L"CMD_RESFORMAT") return I18n::Tr(L"Формат ответа: DEC (число), HEX (16-ричный), BIN (двоичный), SCI (научный), TIME (время), ROM (римский)", L"Result format: DEC, HEX, BIN, OCT, SCI, TIME, ROM");
 
-            if (btn.actionText == L"CMD_BACKSPACE") return L"BS (Backspace) — стереть последний введенный символ";
-            if (btn.actionText == L"CMD_CLEAR") return L"C (Clear / Esc) — полностью очистить строку ввода";
-            if (btn.actionText == L"CMD_ENTER") return L"= (Enter) — вычислить математическое выражение и записать в историю";
+            if (btn.actionText == L"CMD_BACKSPACE") return I18n::Tr(L"BS (Backspace) — стереть последний введенный символ", L"Backspace — delete last character");
+            if (btn.actionText == L"CMD_CLEAR") return I18n::Tr(L"C (Clear / Esc) — полностью очистить строку ввода", L"Clear (Esc) — clear input field");
+            if (btn.actionText == L"CMD_ENTER") return I18n::Tr(L"= (Enter) — вычислить математическое выражение и записать в историю", L"= (Enter) — evaluate expression and save to history");
 
-            // Operators
-            if (btn.actionText == L"/") return L"Деление ( / )";
-            if (btn.actionText == L"*") return L"Умножение ( * )";
-            if (btn.actionText == L"-") return L"Вычитание ( - )";
-            if (btn.actionText == L"+") return L"Сложение ( + )";
-            if (btn.actionText == L"^") return L"Возведение в степень: x^y";
-            if (btn.actionText == L"\'") return L"Минуты и секунды для углов и времени: градусы'минуты'секунды";
-            if (btn.actionText == L"D") return L"Символ градусов для угловых вычислений: 45D";
-            if (btn.actionText == L"(") return L"Открывающая круглая скобка";
-            if (btn.actionText == L")") return L"Закрывающая круглая скобка";
-            if (btn.actionText == L".") return L"Десятичная точка (разделитель целой и дробной части)";
-            if (btn.actionText == L"%") return L"Процент (%) — вычисление процентов от числа";
-            if (btn.actionText == L"1/") return L"1/x — обратная величина (деление единицы на число)";
+            if (btn.actionText == L"/") return I18n::Tr(L"Деление ( / )", L"Divide ( / )");
+            if (btn.actionText == L"*") return I18n::Tr(L"Умножение ( * )", L"Multiply ( * )");
+            if (btn.actionText == L"-") return I18n::Tr(L"Вычитание ( - )", L"Subtract ( - )");
+            if (btn.actionText == L"+") return I18n::Tr(L"Сложение ( + )", L"Add ( + )");
+            if (btn.actionText == L"^") return I18n::Tr(L"Возведение в степень: x^y", L"Power: x^y");
+            if (btn.actionText == L"\'") return I18n::Tr(L"Минуты и секунды для углов и времени: градусы'минуты'секунды", L"Minutes / seconds for DMS angles and time");
+            if (btn.actionText == L"D") return I18n::Tr(L"Символ градусов для угловых вычислений: 45D", L"Degrees symbol for angle input: 45D");
+            if (btn.actionText == L"(") return I18n::Tr(L"Открывающая круглая скобка", L"Left parenthesis");
+            if (btn.actionText == L")") return I18n::Tr(L"Закрывающая круглая скобка", L"Right parenthesis");
+            if (btn.actionText == L".") return I18n::Tr(L"Десятичная точка (разделитель целой и дробной части)", L"Decimal point");
+            if (btn.actionText == L"%") return I18n::Tr(L"Процент (%) — вычисление процентов от числа", L"Percent (%)");
+            if (btn.actionText == L"1/") return I18n::Tr(L"1/x — обратная величина (деление единицы на число)", L"1/x — reciprocal");
 
-            // Digits
             if (btn.type == ButtonType::Numeric) {
-                return L"Цифра " + btn.caption;
+                return I18n::TrS(L"Цифра ", L"Digit ") + btn.caption;
             }
 
             if (!btn.tooltip.empty()) return btn.tooltip;
@@ -767,7 +766,7 @@ void MainWindow::EvaluateExpression(bool executeEnter) {
             SendMessageW(m_hEdit, EM_SETSEL, (WPARAM)len, len);
         }
     } catch (...) {
-        m_currentResultStr = L"Ошибка";
+        m_currentResultStr = I18n::Tr(L"Ошибка", L"Error");
         if (executeEnter) {
             MessageBeep(MB_ICONWARNING);
         }
@@ -803,8 +802,11 @@ void MainWindow::ClearHistoryDisplay() {
 
 void MainWindow::ClearHistory() {
     if (m_history.Size() == 0) return;
-    if (MessageBoxW(m_hWnd, L"Вы действительно хотите полностью очистить всю историю вычислений?\nЭто действие нельзя будет отменить.", 
-                    L"Очистка истории", MB_YESNO | MB_ICONQUESTION | MB_DEFBUTTON2) == IDYES) {
+    if (MessageBoxW(m_hWnd,
+                    I18n::Tr(L"Вы действительно хотите полностью очистить всю историю вычислений?\nЭто действие нельзя будет отменить.",
+                             L"Clear the entire calculation history?\nThis action cannot be undone."),
+                    I18n::Tr(L"Очистка истории", L"Clear History"),
+                    MB_YESNO | MB_ICONQUESTION | MB_DEFBUTTON2) == IDYES) {
         m_history.Clear();
         m_history.Save(Storage::History::GetDefaultHistoryPath());
         ClearHistoryDisplay();
@@ -813,53 +815,62 @@ void MainWindow::ClearHistory() {
 
 void MainWindow::ExportHistoryToFile() {
     if (m_history.Size() == 0) {
-        MessageBoxW(m_hWnd, L"История вычислений пуста — нечего сохранять.", L"Экспорт истории", MB_OK | MB_ICONINFORMATION);
+        MessageBoxW(m_hWnd, I18n::Tr(L"История вычислений пуста — нечего сохранять.", L"History is empty — nothing to export."),
+                    I18n::Tr(L"Экспорт истории", L"Export History"), MB_OK | MB_ICONINFORMATION);
         return;
     }
 
-    wchar_t szFile[MAX_PATH] = L"История_вычислений.txt";
+    wchar_t szFile[MAX_PATH] = {};
+    wcscpy_s(szFile, I18n::Tr(L"История_вычислений.txt", L"calculation_history.txt"));
     OPENFILENAMEW ofn = { sizeof(OPENFILENAMEW) };
     ofn.hwndOwner = m_hWnd;
-    ofn.lpstrFilter = L"Текстовые файлы (*.txt)\0*.txt\0Все файлы (*.*)\0*.*\0";
+    ofn.lpstrFilter = I18n::IsEn()
+        ? L"Text files (*.txt)\0*.txt\0All files (*.*)\0*.*\0"
+        : L"Текстовые файлы (*.txt)\0*.txt\0Все файлы (*.*)\0*.*\0";
     ofn.lpstrFile = szFile;
     ofn.nMaxFile = MAX_PATH;
     ofn.Flags = OFN_OVERWRITEPROMPT | OFN_PATHMUSTEXIST;
     ofn.lpstrDefExt = L"txt";
-    ofn.lpstrTitle = L"Сохранить историю вычислений в текстовый файл";
+    ofn.lpstrTitle = I18n::Tr(L"Сохранить историю вычислений в текстовый файл", L"Save calculation history to text file");
 
     if (GetSaveFileNameW(&ofn)) {
         if (m_history.ExportToFile(szFile)) {
-            MessageBoxW(m_hWnd, (L"История вычислений успешно сохранена в файл:\n\n" + std::wstring(szFile)).c_str(), 
-                        L"Экспорт истории", MB_OK | MB_ICONINFORMATION);
+            MessageBoxW(m_hWnd, (I18n::TrS(L"История вычислений успешно сохранена в файл:\n\n", L"History saved to:\n\n") + std::wstring(szFile)).c_str(),
+                        I18n::Tr(L"Экспорт истории", L"Export History"), MB_OK | MB_ICONINFORMATION);
         } else {
-            MessageBoxW(m_hWnd, L"Не удалось записать файл. Проверьте права доступа к выбранной папке.", 
-                        L"Ошибка экспорта", MB_OK | MB_ICONERROR);
+            MessageBoxW(m_hWnd, I18n::Tr(L"Не удалось записать файл. Проверьте права доступа к выбранной папке.", L"Failed to save file. Check folder permissions."),
+                        I18n::Tr(L"Ошибка экспорта", L"Export Error"), MB_OK | MB_ICONERROR);
         }
     }
 }
 
 void MainWindow::ExportHistoryToCsv() {
     if (m_history.Size() == 0) {
-        MessageBoxW(m_hWnd, L"История вычислений пуста — нечего сохранять.", L"Экспорт в CSV", MB_OK | MB_ICONINFORMATION);
+        MessageBoxW(m_hWnd, I18n::Tr(L"История вычислений пуста — нечего сохранять.", L"History is empty — nothing to export."),
+                    I18n::Tr(L"Экспорт в CSV", L"Export to CSV"), MB_OK | MB_ICONINFORMATION);
         return;
     }
 
-    wchar_t szFile[MAX_PATH] = L"История_вычислений.csv";
+    wchar_t szFile[MAX_PATH] = {};
+    wcscpy_s(szFile, I18n::Tr(L"История_вычислений.csv", L"calculation_history.csv"));
     OPENFILENAMEW ofn = { sizeof(OPENFILENAMEW) };
     ofn.hwndOwner = m_hWnd;
-    ofn.lpstrFilter = L"CSV для Excel (*.csv)\0*.csv\0Все файлы (*.*)\0*.*\0";
+    ofn.lpstrFilter = I18n::IsEn()
+        ? L"CSV for Excel (*.csv)\0*.csv\0All files (*.*)\0*.*\0"
+        : L"CSV для Excel (*.csv)\0*.csv\0Все файлы (*.*)\0*.*\0";
     ofn.lpstrFile = szFile;
     ofn.nMaxFile = MAX_PATH;
     ofn.Flags = OFN_OVERWRITEPROMPT | OFN_PATHMUSTEXIST;
     ofn.lpstrDefExt = L"csv";
-    ofn.lpstrTitle = L"Сохранить историю вычислений в CSV (для Excel)";
+    ofn.lpstrTitle = I18n::Tr(L"Сохранить историю вычислений в CSV (для Excel)", L"Save calculation history as CSV (for Excel)");
 
     if (GetSaveFileNameW(&ofn)) {
         if (m_history.ExportToCsv(szFile)) {
-            MessageBoxW(m_hWnd, (L"История успешно сохранена в CSV:\n\n" + std::wstring(szFile)).c_str(),
-                        L"Экспорт в CSV", MB_OK | MB_ICONINFORMATION);
+            MessageBoxW(m_hWnd, (I18n::TrS(L"История успешно сохранена в CSV:\n\n", L"History saved to CSV:\n\n") + std::wstring(szFile)).c_str(),
+                        I18n::Tr(L"Экспорт в CSV", L"Export to CSV"), MB_OK | MB_ICONINFORMATION);
         } else {
-            MessageBoxW(m_hWnd, L"Не удалось сохранить файл CSV.", L"Ошибка экспорта", MB_OK | MB_ICONERROR);
+            MessageBoxW(m_hWnd, I18n::Tr(L"Не удалось сохранить файл CSV.", L"Failed to save CSV file."),
+                        I18n::Tr(L"Ошибка экспорта", L"Export Error"), MB_OK | MB_ICONERROR);
         }
     }
 }
@@ -884,19 +895,19 @@ HMENU MainWindow::BuildOfficeSubmenu() const {
     HMENU hSub = CreatePopupMenu();
     wchar_t rateBuf[32];
     swprintf_s(rateBuf, L"%g", m_settings.vatRate);
-    std::wstring addVat = L"+НДС (" + std::wstring(rateBuf) + L"%)";
-    std::wstring subVat = L"−НДС (выделить " + std::wstring(rateBuf) + L"%)";
+    std::wstring addVat = I18n::TrS(L"+НДС (", L"+VAT (") + std::wstring(rateBuf) + L"%)";
+    std::wstring subVat = I18n::TrS(L"−НДС (выделить ", L"−VAT (extract ") + std::wstring(rateBuf) + L"%)";
     AppendMenuW(hSub, MF_STRING, 5001, addVat.c_str());
     AppendMenuW(hSub, MF_STRING, 5002, subVat.c_str());
-    AppendMenuW(hSub, MF_STRING, 5003, L"Копировать таблицу НДС (без НДС → в буфер)");
-    AppendMenuW(hSub, MF_STRING, 5004, L"Копировать таблицу НДС (с НДС → в буфер)");
+    AppendMenuW(hSub, MF_STRING, 5003, I18n::Tr(L"Копировать таблицу НДС (без НДС → в буфер)", L"Copy VAT table (excl. VAT → clipboard)"));
+    AppendMenuW(hSub, MF_STRING, 5004, I18n::Tr(L"Копировать таблицу НДС (с НДС → в буфер)", L"Copy VAT table (incl. VAT → clipboard)"));
     AppendMenuW(hSub, MF_SEPARATOR, 0, nullptr);
-    AppendMenuW(hSub, MF_STRING, 5010, L"Копировать для Excel (без пробелов)");
-    AppendMenuW(hSub, MF_STRING, 5011, L"Копировать как формулу (=(...))");
-    AppendMenuW(hSub, MF_STRING, 5012, L"Копировать денежный формат (+ суффикс)");
-    AppendMenuW(hSub, MF_STRING, 5013, L"Копировать число прописью");
+    AppendMenuW(hSub, MF_STRING, 5010, I18n::Tr(L"Копировать для Excel (без пробелов)", L"Copy for Excel (no spaces)"));
+    AppendMenuW(hSub, MF_STRING, 5011, I18n::Tr(L"Копировать как формулу (=(...))", L"Copy as formula (=(...))"));
+    AppendMenuW(hSub, MF_STRING, 5012, I18n::Tr(L"Копировать денежный формат (+ суффикс)", L"Copy money format (+ suffix)"));
+    AppendMenuW(hSub, MF_STRING, 5013, I18n::Tr(L"Копировать число прописью", L"Copy amount in words"));
     AppendMenuW(hSub, MF_SEPARATOR, 0, nullptr);
-    AppendMenuW(hSub, MF_STRING, 5020, L"Рассчитать столбец чисел из буфера (Excel)...");
+    AppendMenuW(hSub, MF_STRING, 5020, I18n::Tr(L"Рассчитать столбец чисел из буфера (Excel)...", L"Analyze column from clipboard (Excel)..."));
     return hSub;
 }
 
@@ -913,8 +924,8 @@ void MainWindow::HandleOfficeCommand(int cmd) {
         std::wstring tsv = Core::OfficeTools::BuildVatTableTsv(
             m_lastValue.AsDouble(), m_settings.vatRate, cmd == 5004, m_settings.decimalComma);
         Platform::AutoInsert::CopyToClipboard(m_hWnd, tsv);
-        MessageBoxW(m_hWnd, (L"Таблица НДС скопирована в буфер (для Excel/Word):\n\n" + tsv).c_str(),
-                    L"Таблица НДС", MB_OK | MB_ICONINFORMATION);
+        MessageBoxW(m_hWnd, (I18n::TrS(L"Таблица НДС скопирована в буфер (для Excel/Word):\n\n", L"VAT table copied to clipboard (for Excel/Word):\n\n") + tsv).c_str(),
+                    I18n::Tr(L"Таблица НДС", L"VAT Table"), MB_OK | MB_ICONINFORMATION);
     } else if (cmd == 5010) {
         Platform::AutoInsert::CopyToClipboard(m_hWnd,
             Core::OfficeTools::FormatForExcel(m_lastValue, m_settings.decimalComma));
@@ -926,17 +937,19 @@ void MainWindow::HandleOfficeCommand(int cmd) {
             Core::OfficeTools::FormatMoney(m_lastValue, m_settings.decimalComma, m_settings.insertSuffix));
     } else if (cmd == 5013) {
         auto cur = static_cast<Core::WordsCurrency>(m_settings.wordsCurrency);
-        std::wstring words = Core::OfficeTools::NumberToRussianWords(m_lastValue.AsDouble(), cur);
+        std::wstring words = Core::OfficeTools::NumberToWords(m_lastValue.AsDouble(), cur);
         Platform::AutoInsert::CopyToClipboard(m_hWnd, words);
-        MessageBoxW(m_hWnd, (L"Скопировано в буфер обмена:\n\n" + words).c_str(),
-                    L"Число прописью", MB_OK | MB_ICONINFORMATION);
+        MessageBoxW(m_hWnd, (I18n::TrS(L"Скопировано в буфер обмена:\n\n", L"Copied to clipboard:\n\n") + words).c_str(),
+                    I18n::Tr(L"Число прописью", L"Amount in Words"), MB_OK | MB_ICONINFORMATION);
     } else if (cmd == 5020) {
         std::wstring clip = Platform::AutoInsert::GetClipboardText(m_hWnd);
         auto nums = Core::OfficeTools::ParseNumbersColumn(clip);
         auto st = Core::OfficeTools::ComputeColumnStats(nums);
         if (!st.valid) {
-            MessageBoxW(m_hWnd, L"В буфере обмена не найдено чисел.\nСкопируйте столбец чисел в Excel и попробуйте снова.",
-                        L"Анализ столбца Excel", MB_OK | MB_ICONINFORMATION);
+            MessageBoxW(m_hWnd,
+                        I18n::Tr(L"В буфере обмена не найдено чисел.\nСкопируйте столбец чисел в Excel и попробуйте снова.",
+                                 L"No numbers found in clipboard.\nCopy a column of numbers in Excel and try again."),
+                        I18n::Tr(L"Анализ столбца Excel", L"Excel Column Analysis"), MB_OK | MB_ICONINFORMATION);
             return;
         }
         auto fmt = [&](double v) {
@@ -945,14 +958,15 @@ void MainWindow::HandleOfficeCommand(int cmd) {
             if (m_settings.decimalComma) for (wchar_t& ch : s) if (ch == L'.') ch = L',';
             return s;
         };
-        std::wstring msg = L"Количество чисел: " + std::to_wstring(st.count) +
-                           L"\nСумма: " + fmt(st.sum) +
-                           L"\nСреднее: " + fmt(st.avg) +
-                           L"\nМедиана: " + fmt(st.median) +
-                           L"\nМинимум: " + fmt(st.minVal) +
-                           L"\nМаксимум: " + fmt(st.maxVal) +
-                           L"\n\nНажмите «Да», чтобы вставить сумму в калькулятор и скопировать её.";
-        if (MessageBoxW(m_hWnd, msg.c_str(), L"Анализ столбца чисел из Excel", MB_YESNO | MB_ICONINFORMATION) == IDYES) {
+        std::wstring msg = I18n::TrS(L"Количество чисел: ", L"Count: ") + std::to_wstring(st.count) +
+                           I18n::TrS(L"\nСумма: ", L"\nSum: ") + fmt(st.sum) +
+                           I18n::TrS(L"\nСреднее: ", L"\nAverage: ") + fmt(st.avg) +
+                           I18n::TrS(L"\nМедиана: ", L"\nMedian: ") + fmt(st.median) +
+                           I18n::TrS(L"\nМинимум: ", L"\nMin: ") + fmt(st.minVal) +
+                           I18n::TrS(L"\nМаксимум: ", L"\nMax: ") + fmt(st.maxVal) +
+                           I18n::Tr(L"\n\nНажмите «Да», чтобы вставить сумму в калькулятор и скопировать её.",
+                                    L"\n\nClick Yes to insert and copy the sum.");
+        if (MessageBoxW(m_hWnd, msg.c_str(), I18n::Tr(L"Анализ столбца чисел из Excel", L"Excel Column Analysis"), MB_YESNO | MB_ICONINFORMATION) == IDYES) {
             std::wstring sumForEdit = Core::Value(st.sum).FormatDec(-1, false);
             SetEditText(sumForEdit);
             Platform::AutoInsert::CopyToClipboard(m_hWnd,
@@ -1099,12 +1113,15 @@ void MainWindow::UpdateAutoComplete(bool forceShow) {
         L"degtorad", L"radtodeg", L"dmstodeg", L"degtodms",
         L"sln", L"ddb", L"syd", L"fval", L"pval", L"npv", L"nper", L"paymt", L"ipaymt", L"ppaymt", L"irr", L"irate"
     };
-    for (const wchar_t* b : builtins) addMatch(b, true, L"встроенная");
+    for (const wchar_t* b : builtins) addMatch(b, true, I18n::Tr(L"встроенная", L"built-in"));
     addMatch(L"pi", false, L"3.14159...");
-    addMatch(L"ans", false, L"прошлый ответ");
+    addMatch(L"ans", false, I18n::Tr(L"прошлый ответ", L"last result"));
 
     for (const auto& fn : m_udfEngine.GetAllFunctions()) {
-        addMatch(fn.name, !fn.params.empty(), fn.description.empty() ? fn.category : fn.description);
+        std::wstring hint = fn.description.empty()
+            ? I18n::TranslateUdfCategory(fn.category)
+            : I18n::TranslateUdfDescription(fn.description);
+        addMatch(fn.name, !fn.params.empty(), hint);
     }
 
     if (matches.empty()) {
@@ -1234,68 +1251,74 @@ void MainWindow::ShowMainMenu() {
 
     // 1. View submenu
     HMENU hViewSub = CreatePopupMenu();
-    AppendMenuW(hViewSub, MF_STRING | (m_settings.viewMode == Storage::ViewMode::EngineeringWithHistory ? MF_CHECKED : 0), 1001, L"Инженерный с историей (как в оригинале)");
-    AppendMenuW(hViewSub, MF_STRING | (m_settings.viewMode == Storage::ViewMode::Engineering ? MF_CHECKED : 0), 1002, L"Инженерный (без истории)");
-    AppendMenuW(hViewSub, MF_STRING | (m_settings.viewMode == Storage::ViewMode::Simple ? MF_CHECKED : 0), 1003, L"Простой (компактный)");
+    AppendMenuW(hViewSub, MF_STRING | (m_settings.viewMode == Storage::ViewMode::EngineeringWithHistory ? MF_CHECKED : 0), 1001, I18n::Tr(L"Инженерный с историей (как в оригинале)", L"Engineering with History (classic)"));
+    AppendMenuW(hViewSub, MF_STRING | (m_settings.viewMode == Storage::ViewMode::Engineering ? MF_CHECKED : 0), 1002, I18n::Tr(L"Инженерный (без истории)", L"Engineering (no history)"));
+    AppendMenuW(hViewSub, MF_STRING | (m_settings.viewMode == Storage::ViewMode::Simple ? MF_CHECKED : 0), 1003, I18n::Tr(L"Простой (компактный)", L"Simple (compact)"));
     AppendMenuW(hViewSub, MF_SEPARATOR, 0, nullptr);
-    AppendMenuW(hViewSub, MF_STRING | (m_settings.viewMode == Storage::ViewMode::Programmer ? MF_CHECKED : 0), 1004, L"Программистский (HEX/DEC/OCT/BIN)");
-    AppendMenuW(hViewSub, MF_STRING | (m_settings.viewMode == Storage::ViewMode::Statistical ? MF_CHECKED : 0), 1005, L"Статистический");
-    AppendMenuW(hViewSub, MF_STRING | (m_settings.viewMode == Storage::ViewMode::Financial ? MF_CHECKED : 0), 1006, L"Финансовый (НДС, кредиты, валюты)");
-    AppendMenuW(hViewSub, MF_STRING | (m_settings.viewMode == Storage::ViewMode::Converter ? MF_CHECKED : 0), 1007, L"Перевод величин");
-    AppendMenuW(hMenu, MF_POPUP, (UINT_PTR)hViewSub, L"Вид интерфейса");
+    AppendMenuW(hViewSub, MF_STRING | (m_settings.viewMode == Storage::ViewMode::Programmer ? MF_CHECKED : 0), 1004, I18n::Tr(L"Программистский (HEX/DEC/OCT/BIN)", L"Programmer (HEX/DEC/OCT/BIN)"));
+    AppendMenuW(hViewSub, MF_STRING | (m_settings.viewMode == Storage::ViewMode::Statistical ? MF_CHECKED : 0), 1005, I18n::Tr(L"Статистический", L"Statistical"));
+    AppendMenuW(hViewSub, MF_STRING | (m_settings.viewMode == Storage::ViewMode::Financial ? MF_CHECKED : 0), 1006, I18n::Tr(L"Финансовый (НДС, кредиты, валюты)", L"Financial (VAT, loans, currencies)"));
+    AppendMenuW(hViewSub, MF_STRING | (m_settings.viewMode == Storage::ViewMode::Converter ? MF_CHECKED : 0), 1007, I18n::Tr(L"Перевод величин", L"Unit Converter"));
+    AppendMenuW(hMenu, MF_POPUP, (UINT_PTR)hViewSub, I18n::Tr(L"Вид интерфейса", L"View"));
 
     // 2. Scale submenu
     HMENU hScaleSub = CreatePopupMenu();
-    AppendMenuW(hScaleSub, MF_STRING | (m_settings.uiScalePercent == 100 ? MF_CHECKED : 0), 1031, L"100% (Компактный)");
-    AppendMenuW(hScaleSub, MF_STRING | (m_settings.uiScalePercent == 125 ? MF_CHECKED : 0), 1032, L"125% (По умолчанию / как в оригинале)");
-    AppendMenuW(hScaleSub, MF_STRING | (m_settings.uiScalePercent == 150 ? MF_CHECKED : 0), 1033, L"150% (Крупный)");
-    AppendMenuW(hScaleSub, MF_STRING | (m_settings.uiScalePercent == 175 ? MF_CHECKED : 0), 1034, L"175% (Очень крупный)");
-    AppendMenuW(hScaleSub, MF_STRING | (m_settings.uiScalePercent == 200 ? MF_CHECKED : 0), 1035, L"200% (4K мониторы)");
-    AppendMenuW(hMenu, MF_POPUP, (UINT_PTR)hScaleSub, L"Масштаб окна");
+    AppendMenuW(hScaleSub, MF_STRING | (m_settings.uiScalePercent == 100 ? MF_CHECKED : 0), 1031, I18n::Tr(L"100% (Компактный)", L"100% (Compact)"));
+    AppendMenuW(hScaleSub, MF_STRING | (m_settings.uiScalePercent == 125 ? MF_CHECKED : 0), 1032, I18n::Tr(L"125% (По умолчанию / как в оригинале)", L"125% (Default / classic)"));
+    AppendMenuW(hScaleSub, MF_STRING | (m_settings.uiScalePercent == 150 ? MF_CHECKED : 0), 1033, I18n::Tr(L"150% (Крупный)", L"150% (Large)"));
+    AppendMenuW(hScaleSub, MF_STRING | (m_settings.uiScalePercent == 175 ? MF_CHECKED : 0), 1034, I18n::Tr(L"175% (Очень крупный)", L"175% (Extra large)"));
+    AppendMenuW(hScaleSub, MF_STRING | (m_settings.uiScalePercent == 200 ? MF_CHECKED : 0), 1035, I18n::Tr(L"200% (4K мониторы)", L"200% (4K displays)"));
+    AppendMenuW(hMenu, MF_POPUP, (UINT_PTR)hScaleSub, I18n::Tr(L"Масштаб окна", L"Scale"));
 
     // 3. Theme submenu
     HMENU hThemeSub = CreatePopupMenu();
-    AppendMenuW(hThemeSub, MF_STRING | (!m_skinLoader.IsActive() && m_settings.theme == Storage::ThemeType::ClassicAuthentic ? MF_CHECKED : 0), 1011, L"Классическая Windows (Authentic)");
-    AppendMenuW(hThemeSub, MF_STRING | (!m_skinLoader.IsActive() && m_settings.theme == Storage::ThemeType::DarkEngineering ? MF_CHECKED : 0), 1012, L"Темная инженерная");
-    AppendMenuW(hThemeSub, MF_STRING | (!m_skinLoader.IsActive() && m_settings.theme == Storage::ThemeType::SlateBlue ? MF_CHECKED : 0), 1013, L"Грифельно-синяя");
+    AppendMenuW(hThemeSub, MF_STRING | (!m_skinLoader.IsActive() && m_settings.theme == Storage::ThemeType::ClassicAuthentic ? MF_CHECKED : 0), 1011, I18n::Tr(L"Классическая Windows (Authentic)", L"Classic Windows (Authentic)"));
+    AppendMenuW(hThemeSub, MF_STRING | (!m_skinLoader.IsActive() && m_settings.theme == Storage::ThemeType::DarkEngineering ? MF_CHECKED : 0), 1012, I18n::Tr(L"Темная инженерная", L"Dark Engineering"));
+    AppendMenuW(hThemeSub, MF_STRING | (!m_skinLoader.IsActive() && m_settings.theme == Storage::ThemeType::SlateBlue ? MF_CHECKED : 0), 1013, I18n::Tr(L"Грифельно-синяя", L"Slate Blue"));
     if (!m_skinNames.empty()) {
         AppendMenuW(hThemeSub, MF_SEPARATOR, 0, nullptr);
         HMENU hAprSub = CreatePopupMenu();
-        AppendMenuW(hAprSub, MF_STRING | (!m_skinLoader.IsActive() ? MF_CHECKED : 0), 6000, L"(Без обложки — встроенная тема)");
+        AppendMenuW(hAprSub, MF_STRING | (!m_skinLoader.IsActive() ? MF_CHECKED : 0), 6000, I18n::Tr(L"(Без обложки — встроенная тема)", L"(No skin — built-in theme)"));
         AppendMenuW(hAprSub, MF_SEPARATOR, 0, nullptr);
         for (size_t i = 0; i < m_skinNames.size() && i < 80; ++i) {
             UINT fl = MF_STRING | (m_skinLoader.IsActive() && m_settings.skinFile == m_skinNames[i] ? MF_CHECKED : 0);
             AppendMenuW(hAprSub, fl, 6001 + (UINT)i, m_skinNames[i].c_str());
         }
-        AppendMenuW(hThemeSub, MF_POPUP, (UINT_PTR)hAprSub, L"Оригинальные обложки (.apr)");
+        AppendMenuW(hThemeSub, MF_POPUP, (UINT_PTR)hAprSub, I18n::Tr(L"Оригинальные обложки (.apr)", L"Original skins (.apr)"));
     }
-    AppendMenuW(hMenu, MF_POPUP, (UINT_PTR)hThemeSub, L"Обложки / Тема");
+    AppendMenuW(hMenu, MF_POPUP, (UINT_PTR)hThemeSub, I18n::Tr(L"Обложки / Тема", L"Skins / Theme"));
 
     // 4. Opacity submenu
     HMENU hOpacSub = CreatePopupMenu();
     const int opacList[] = { 100, 90, 80, 70, 60, 50, 40, 30 };
     for (int i = 0; i < 8; ++i) {
         std::wstring lbl = std::to_wstring(opacList[i]) + L"%";
-        if (opacList[i] == 100) lbl += L" (непрозрачное)";
+        if (opacList[i] == 100) lbl += I18n::Tr(L" (непрозрачное)", L" (opaque)");
         AppendMenuW(hOpacSub, MF_STRING | (m_settings.opacityPercent == opacList[i] ? MF_CHECKED : 0), 1040 + i, lbl.c_str());
     }
-    AppendMenuW(hMenu, MF_POPUP, (UINT_PTR)hOpacSub, L"Прозрачность окна");
+    AppendMenuW(hMenu, MF_POPUP, (UINT_PTR)hOpacSub, I18n::Tr(L"Прозрачность окна", L"Opacity"));
+
+    // 5. Language submenu
+    HMENU hLangSub = CreatePopupMenu();
+    AppendMenuW(hLangSub, MF_STRING | (!I18n::IsEn() ? MF_CHECKED : 0), 1050, L"Русский (Russian)");
+    AppendMenuW(hLangSub, MF_STRING | (I18n::IsEn() ? MF_CHECKED : 0), 1051, L"English (Английский)");
+    AppendMenuW(hMenu, MF_POPUP, (UINT_PTR)hLangSub, I18n::Tr(L"Язык / Language", L"Language / Язык"));
 
     AppendMenuW(hMenu, MF_SEPARATOR, 0, nullptr);
     HMENU hOfficeSub = BuildOfficeSubmenu();
-    AppendMenuW(hMenu, MF_POPUP, (UINT_PTR)hOfficeSub, L"Excel / Docs / НДС");
-    AppendMenuW(hMenu, MF_STRING, 1021, L"Библиотека функций и конвертеров (.udf)...");
-    AppendMenuW(hMenu, MF_STRING, 1029, L"Мини-блокнот расчётов...");
-    AppendMenuW(hMenu, MF_STRING, 1030, L"Курсы валют и конвертер...");
-    AppendMenuW(hMenu, MF_STRING, 1022, L"История вычислений (Менеджер)...");
-    AppendMenuW(hMenu, MF_STRING, 1026, L"💾 Сохранить историю в .txt...");
-    AppendMenuW(hMenu, MF_STRING, 1028, L"📊 Экспорт истории в Excel (.csv)...");
-    AppendMenuW(hMenu, MF_STRING, 1027, L"🗑️ Очистить историю вычислений");
+    AppendMenuW(hMenu, MF_POPUP, (UINT_PTR)hOfficeSub, I18n::Tr(L"Excel / Docs / НДС", L"Excel / Docs / VAT"));
+    AppendMenuW(hMenu, MF_STRING, 1021, I18n::Tr(L"Библиотека функций и конвертеров (.udf)...", L"Function & Converter Library (.udf)..."));
+    AppendMenuW(hMenu, MF_STRING, 1029, I18n::Tr(L"Мини-блокнот расчётов...", L"Calculation Notepad..."));
+    AppendMenuW(hMenu, MF_STRING, 1030, I18n::Tr(L"Курсы валют и конвертер...", L"Currency Rates & Converter..."));
+    AppendMenuW(hMenu, MF_STRING, 1022, I18n::Tr(L"История вычислений (Менеджер)...", L"Calculation History (Manager)..."));
+    AppendMenuW(hMenu, MF_STRING, 1026, I18n::Tr(L"💾 Сохранить историю в .txt...", L"💾 Save history to .txt..."));
+    AppendMenuW(hMenu, MF_STRING, 1028, I18n::Tr(L"📊 Экспорт истории в Excel (.csv)...", L"📊 Export history to Excel (.csv)..."));
+    AppendMenuW(hMenu, MF_STRING, 1027, I18n::Tr(L"🗑️ Очистить историю вычислений", L"🗑️ Clear calculation history"));
     AppendMenuW(hMenu, MF_SEPARATOR, 0, nullptr);
-    AppendMenuW(hMenu, MF_STRING, 1023, L"Настройки горячих клавиш...");
+    AppendMenuW(hMenu, MF_STRING, 1023, I18n::Tr(L"Настройки горячих клавиш...", L"Settings & Hotkeys..."));
     AppendMenuW(hMenu, MF_SEPARATOR, 0, nullptr);
-    AppendMenuW(hMenu, MF_STRING, 1024, L"О программе ZNumLock Calculator...");
-    AppendMenuW(hMenu, MF_STRING, 1025, L"Выход");
+    AppendMenuW(hMenu, MF_STRING, 1024, I18n::Tr(L"О программе ZNumLock Calculator...", L"About ZNumLock Calculator..."));
+    AppendMenuW(hMenu, MF_STRING, 1025, I18n::Tr(L"Выход", L"Exit"));
 
     POINT pt;
     GetCursorPos(&pt);
@@ -1330,6 +1353,15 @@ void MainWindow::ShowMainMenu() {
         m_settings.Save(Storage::Settings::GetDefaultIniPath());
         ApplyOpacity();
     }
+    else if (cmd == 1050 || cmd == 1051) {
+        m_settings.language = (cmd == 1051) ? 1 : 0;
+        I18n::SetLang(m_settings.language == 1 ? I18n::Lang::En : I18n::Lang::Ru);
+        m_settings.Save(Storage::Settings::GetDefaultIniPath());
+        Platform::CurrencyRates::Instance().RebuildList();
+        m_keypad.SetView(m_settings.viewMode, m_currentScale);
+        EvaluateExpression(false);
+        InvalidateRect(m_hWnd, nullptr, TRUE);
+    }
     else if (cmd == 1021) ShowFuncsDialog();
     else if (cmd == 1029) ShowNotepadDialog();
     else if (cmd == 1030) ShowCurrencyDialog();
@@ -1338,18 +1370,25 @@ void MainWindow::ShowMainMenu() {
     else if (cmd == 1028) ExportHistoryToCsv();
     else if (cmd == 1027) ClearHistory();
     else if (cmd == 1023) SettingsDialog::Show(m_hWnd, m_settings, [this](const Storage::Settings& s) { this->ApplySettings(s); });
-    else if (cmd == 1024) MessageBoxW(m_hWnd, L"ZNumLock Calculator 1.0.0\n\nТочное воспроизведение оригинальной программы NumLock Calculator 3.3.\nАвтор реверс-инжиниринга: Google Antigravity & @zakiryan.\n\nПоддерживает формулы .udf, скины .apr, виды .itf,\nвызов по Insert/NumLock и автовставку в документы.", L"О программе", MB_OK | MB_ICONINFORMATION);
+    else if (cmd == 1024) MessageBoxW(m_hWnd,
+        I18n::Tr(
+            L"ZNumLock Calculator 1.0.0\n\nТочное воспроизведение оригинальной программы NumLock Calculator 3.3.\nАвтор реверс-инжиниринга: Google Antigravity & @zakiryan.\n\nПоддерживает формулы .udf, скины .apr, виды .itf,\nвызов по Insert/NumLock и автовставку в документы.",
+            L"ZNumLock Calculator 1.0.0\n\nFaithful remake of the classic NumLock Calculator 3.3.\nAuthors: Google Antigravity & @zakiryan.\n\nSupports .udf formulas, .apr skins, .itf views,\nInsert/NumLock hotkey toggle, and auto-insert into apps."),
+        I18n::Tr(L"О программе", L"About"), MB_OK | MB_ICONINFORMATION);
     else if (cmd == 1025) DestroyWindow(m_hWnd);
 }
 
 void MainWindow::ApplySettings(const Storage::Settings& newSettings) {
     bool themeChanged = (newSettings.theme != m_settings.theme);
     m_settings = newSettings;
+    I18n::SetLang(m_settings.language == 1 ? I18n::Lang::En : I18n::Lang::Ru);
+    Platform::CurrencyRates::Instance().RebuildList();
     if (themeChanged) {
         m_settings.skinFile.clear();
         m_skinLoader.Unload();
     }
     m_engine.trigMode = static_cast<Core::TrigMode>(m_settings.trigMode);
+    m_keypad.SetView(m_settings.viewMode, m_currentScale);
     Platform::KeyboardHook::Instance().UpdateSettings(m_settings);
 
     // Reset cached brushes so child edit/history controls adopt new theme colors cleanly
@@ -1454,7 +1493,7 @@ void MainWindow::ShowMemoryMenu() {
     for (int i = 0; i <= 9; ++i) {
         std::wstring label = L"M" + std::to_wstring(i) + L": ";
         if (m_engine.IsMemoryEmpty(i)) {
-            label += L"(пусто)";
+            label += I18n::Tr(L"(пусто)", L"(empty)");
         } else {
             label += FormatCurrentValue(m_engine.GetMemory(i));
         }
@@ -1462,9 +1501,9 @@ void MainWindow::ShowMemoryMenu() {
         AppendMenuW(hMenu, flags, 4000 + i, label.c_str());
     }
     AppendMenuW(hMenu, MF_SEPARATOR, 0, nullptr);
-    AppendMenuW(hMenu, MF_STRING, 4020, L"Вставить активную ячейку (MR)");
-    AppendMenuW(hMenu, MF_STRING, 4021, L"Очистить активную ячейку (MC)");
-    AppendMenuW(hMenu, MF_STRING, 4022, L"Очистить все ячейки (M0–M9)");
+    AppendMenuW(hMenu, MF_STRING, 4020, I18n::Tr(L"Вставить активную ячейку (MR)", L"Recall active cell (MR)"));
+    AppendMenuW(hMenu, MF_STRING, 4021, I18n::Tr(L"Очистить активную ячейку (MC)", L"Clear active cell (MC)"));
+    AppendMenuW(hMenu, MF_STRING, 4022, I18n::Tr(L"Очистить все ячейки (M0–M9)", L"Clear all cells (M0–M9)"));
 
     POINT pt;
     GetCursorPos(&pt);
@@ -1623,12 +1662,12 @@ void MainWindow::OnPaint(HDC hdc) {
     }
     HFONT oldFont = (HFONT)SelectObject(hdcMem, m_hFontTitle);
     SetTextColor(hdcMem, colors.textAccent);
-    const wchar_t* titleStr = L"Инженерный калькулятор";
-    if (m_settings.viewMode == Storage::ViewMode::Simple) titleStr = L"NumPad Simple";
-    else if (m_settings.viewMode == Storage::ViewMode::Programmer) titleStr = L"Программистский";
-    else if (m_settings.viewMode == Storage::ViewMode::Statistical) titleStr = L"Статистический";
-    else if (m_settings.viewMode == Storage::ViewMode::Financial) titleStr = L"Финансовый";
-    else if (m_settings.viewMode == Storage::ViewMode::Converter) titleStr = L"Перевод величин";
+    const wchar_t* titleStr = I18n::Tr(L"Инженерный калькулятор", L"Engineering Calculator");
+    if (m_settings.viewMode == Storage::ViewMode::Simple) titleStr = I18n::Tr(L"Простой калькулятор", L"Simple Calculator");
+    else if (m_settings.viewMode == Storage::ViewMode::Programmer) titleStr = I18n::Tr(L"Программистский", L"Programmer");
+    else if (m_settings.viewMode == Storage::ViewMode::Statistical) titleStr = I18n::Tr(L"Статистический", L"Statistical");
+    else if (m_settings.viewMode == Storage::ViewMode::Financial) titleStr = I18n::Tr(L"Финансовый", L"Financial");
+    else if (m_settings.viewMode == Storage::ViewMode::Converter) titleStr = I18n::Tr(L"Перевод величин", L"Unit Converter");
     RECT rcTitleText = { m_rcTitle.left + iconSize + Scaled(5), m_rcTitle.top, m_rcTitle.right, m_rcTitle.bottom };
     DrawTextW(hdcMem, titleStr, -1, &rcTitleText, DT_LEFT | DT_VCENTER | DT_SINGLELINE | DT_END_ELLIPSIS);
     SelectObject(hdcMem, oldFont);
@@ -2159,22 +2198,22 @@ LRESULT CALLBACK MainWindow::EditSubclassProc(HWND hWnd, UINT msg, WPARAM wParam
 
     if (msg == WM_CONTEXTMENU) {
         HMENU hMenu = CreatePopupMenu();
-        AppendMenuW(hMenu, MF_STRING, 3001, L"📋 Копировать результат\tCtrl+C");
-        AppendMenuW(hMenu, MF_STRING, 3002, L"📋 Вставить\tCtrl+V");
+        AppendMenuW(hMenu, MF_STRING, 3001, I18n::Tr(L"📋 Копировать результат\tCtrl+C", L"📋 Copy result\tCtrl+C"));
+        AppendMenuW(hMenu, MF_STRING, 3002, I18n::Tr(L"📋 Вставить\tCtrl+V", L"📋 Paste\tCtrl+V"));
         AppendMenuW(hMenu, MF_SEPARATOR, 0, nullptr);
-        AppendMenuW(hMenu, MF_STRING, 3003, L"🗑️ Очистить поле ввода\tEsc");
-        AppendMenuW(hMenu, MF_STRING, 3004, L"↵ Вычислить выражение\tEnter");
+        AppendMenuW(hMenu, MF_STRING, 3003, I18n::Tr(L"🗑️ Очистить поле ввода\tEsc", L"🗑️ Clear input\tEsc"));
+        AppendMenuW(hMenu, MF_STRING, 3004, I18n::Tr(L"↵ Вычислить выражение\tEnter", L"↵ Evaluate expression\tEnter"));
         AppendMenuW(hMenu, MF_SEPARATOR, 0, nullptr);
-        AppendMenuW(hMenu, MF_STRING, 3005, pThis && pThis->m_settings.autoCopyClipboard 
-            ? L"✓ Автобуфер (Clip) включен" 
-            : L"  Включить автобуфер (Clip)");
-        AppendMenuW(hMenu, MF_STRING, 3006, pThis && pThis->m_settings.autoInsert 
-            ? L"✓ Автовставка (Ins) включена" 
-            : L"  Включить автовставку (Ins)");
+        AppendMenuW(hMenu, MF_STRING, 3005, pThis && pThis->m_settings.autoCopyClipboard
+            ? I18n::Tr(L"✓ Автобуфер (Clip) включен", L"✓ Auto-copy (Clip) enabled")
+            : I18n::Tr(L"  Включить автобуфер (Clip)", L"  Enable auto-copy (Clip)"));
+        AppendMenuW(hMenu, MF_STRING, 3006, pThis && pThis->m_settings.autoInsert
+            ? I18n::Tr(L"✓ Автовставка (Ins) включена", L"✓ Auto-insert (Ins) enabled")
+            : I18n::Tr(L"  Включить автовставку (Ins)", L"  Enable auto-insert (Ins)"));
         if (pThis) {
             AppendMenuW(hMenu, MF_SEPARATOR, 0, nullptr);
             HMENU hOfficeSub = pThis->BuildOfficeSubmenu();
-            AppendMenuW(hMenu, MF_POPUP, (UINT_PTR)hOfficeSub, L"Excel / Docs / НДС");
+            AppendMenuW(hMenu, MF_POPUP, (UINT_PTR)hOfficeSub, I18n::Tr(L"Excel / Docs / НДС", L"Excel / Docs / VAT"));
         }
 
         POINT pt = { GET_X_LPARAM(lParam), GET_Y_LPARAM(lParam) };
@@ -2217,14 +2256,14 @@ LRESULT CALLBACK MainWindow::HistorySubclassProc(HWND hWnd, UINT msg, WPARAM wPa
 
     if (msg == WM_CONTEXTMENU) {
         HMENU hMenu = CreatePopupMenu();
-        AppendMenuW(hMenu, MF_STRING, 2001, L"↵ Вставить строку в поле ввода");
-        AppendMenuW(hMenu, MF_STRING, 2002, L"📋 Копировать выделенный текст");
-        AppendMenuW(hMenu, MF_STRING, 2003, L"📋 Копировать весь журнал истории");
+        AppendMenuW(hMenu, MF_STRING, 2001, I18n::Tr(L"↵ Вставить строку в поле ввода", L"↵ Insert line into input"));
+        AppendMenuW(hMenu, MF_STRING, 2002, I18n::Tr(L"📋 Копировать выделенный текст", L"📋 Copy selected text"));
+        AppendMenuW(hMenu, MF_STRING, 2003, I18n::Tr(L"📋 Копировать весь журнал истории", L"📋 Copy entire history"));
         AppendMenuW(hMenu, MF_SEPARATOR, 0, nullptr);
-        AppendMenuW(hMenu, MF_STRING, 2004, L"💾 Сохранить историю в файл (.txt)...");
-        AppendMenuW(hMenu, MF_STRING, 2005, L"🗑️ Очистить историю вычислений");
+        AppendMenuW(hMenu, MF_STRING, 2004, I18n::Tr(L"💾 Сохранить историю в файл (.txt)...", L"💾 Save history to .txt..."));
+        AppendMenuW(hMenu, MF_STRING, 2005, I18n::Tr(L"🗑️ Очистить историю вычислений", L"🗑️ Clear calculation history"));
         AppendMenuW(hMenu, MF_SEPARATOR, 0, nullptr);
-        AppendMenuW(hMenu, MF_STRING, 2006, L"📜 Открыть полную историю (Менеджер)...");
+        AppendMenuW(hMenu, MF_STRING, 2006, I18n::Tr(L"📜 Открыть полную историю (Менеджер)...", L"📜 Open full history (Manager)..."));
 
         POINT pt = { GET_X_LPARAM(lParam), GET_Y_LPARAM(lParam) };
         if (pt.x == -1 && pt.y == -1) GetCursorPos(&pt);

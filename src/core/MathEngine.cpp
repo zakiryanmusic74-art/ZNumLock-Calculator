@@ -1,4 +1,5 @@
 #include "MathEngine.h"
+#include "I18n.h"
 #include <algorithm>
 #include <cwctype>
 #include <random>
@@ -62,7 +63,7 @@ Value MathEngine::GetVariable(const std::wstring& name) const {
     }
     auto it = m_variables.find(lower);
     if (it != m_variables.end()) return it->second;
-    return Value::MakeError(L"Неизвестная переменная: " + name);
+    return Value::MakeError(I18n::TrS(L"Неизвестная переменная: ", L"Unknown variable: ") + name);
 }
 
 bool MathEngine::HasVariable(const std::wstring& name) const {
@@ -143,66 +144,66 @@ Value MathEngine::CallFunction(const std::wstring& name, const std::vector<Value
     };
 
     if (fn == L"sin") {
-        if (!checkArgs(1)) return Value::MakeError(L"sin требует 1 аргумент");
+        if (!checkArgs(1)) return Value::MakeError(I18n::Tr(L"sin требует 1 аргумент", L"sin requires 1 argument"));
         return Value(std::sin(ToRadians(argD(0))));
     }
     if (fn == L"cos") {
-        if (!checkArgs(1)) return Value::MakeError(L"cos требует 1 аргумент");
+        if (!checkArgs(1)) return Value::MakeError(I18n::Tr(L"cos требует 1 аргумент", L"cos requires 1 argument"));
         return Value(std::cos(ToRadians(argD(0))));
     }
     if (fn == L"tan") {
-        if (!checkArgs(1)) return Value::MakeError(L"tan требует 1 аргумент");
+        if (!checkArgs(1)) return Value::MakeError(I18n::Tr(L"tan требует 1 аргумент", L"tan requires 1 argument"));
         double rad = ToRadians(argD(0));
         double c = std::cos(rad);
-        if (std::abs(c) < 1e-15) return Value::MakeError(L"Неопределенный тангенс");
+        if (std::abs(c) < 1e-15) return Value::MakeError(I18n::Tr(L"Неопределенный тангенс", L"Undefined tangent"));
         return Value(std::tan(rad));
     }
     if (fn == L"sec") {
-        if (!checkArgs(1)) return Value::MakeError(L"sec требует 1 аргумент");
+        if (!checkArgs(1)) return Value::MakeError(I18n::Tr(L"sec требует 1 аргумент", L"sec requires 1 argument"));
         double c = std::cos(ToRadians(argD(0)));
-        if (std::abs(c) < 1e-15) return Value::MakeError(L"Деление на ноль в sec");
+        if (std::abs(c) < 1e-15) return Value::MakeError(I18n::Tr(L"Деление на ноль в sec", L"Division by zero in sec"));
         return Value(1.0 / c);
     }
     if (fn == L"cosec" || fn == L"csc") {
-        if (!checkArgs(1)) return Value::MakeError(L"cosec требует 1 аргумент");
+        if (!checkArgs(1)) return Value::MakeError(I18n::Tr(L"cosec требует 1 аргумент", L"cosec requires 1 argument"));
         double s = std::sin(ToRadians(argD(0)));
-        if (std::abs(s) < 1e-15) return Value::MakeError(L"Деление на ноль в cosec");
+        if (std::abs(s) < 1e-15) return Value::MakeError(I18n::Tr(L"Деление на ноль в cosec", L"Division by zero in cosec"));
         return Value(1.0 / s);
     }
     if (fn == L"cotan" || fn == L"cot") {
-        if (!checkArgs(1)) return Value::MakeError(L"cotan требует 1 аргумент");
+        if (!checkArgs(1)) return Value::MakeError(I18n::Tr(L"cotan требует 1 аргумент", L"cotan requires 1 argument"));
         double s = std::sin(ToRadians(argD(0)));
-        if (std::abs(s) < 1e-15) return Value::MakeError(L"Деление на ноль в cotan");
+        if (std::abs(s) < 1e-15) return Value::MakeError(I18n::Tr(L"Деление на ноль в cotan", L"Division by zero in cotan"));
         return Value(std::cos(ToRadians(argD(0))) / s);
     }
 
     // Inverse trig
     if (fn == L"arcsin" || fn == L"asin") {
-        if (!checkArgs(1)) return Value::MakeError(L"arcsin требует 1 аргумент");
+        if (!checkArgs(1)) return Value::MakeError(I18n::Tr(L"arcsin требует 1 аргумент", L"arcsin requires 1 argument"));
         double x = argD(0);
-        if (x < -1.0 || x > 1.0) return Value::MakeError(L"Аргумент arcsin вне диапазона [-1; 1]");
+        if (x < -1.0 || x > 1.0) return Value::MakeError(I18n::Tr(L"Аргумент arcsin вне диапазона [-1; 1]", L"arcsin argument out of [-1; 1]"));
         return Value(FromRadians(std::asin(x)));
     }
     if (fn == L"arccos" || fn == L"acos") {
-        if (!checkArgs(1)) return Value::MakeError(L"arccos требует 1 аргумент");
+        if (!checkArgs(1)) return Value::MakeError(I18n::Tr(L"arccos требует 1 аргумент", L"arccos requires 1 argument"));
         double x = argD(0);
-        if (x < -1.0 || x > 1.0) return Value::MakeError(L"Аргумент arccos вне диапазона [-1; 1]");
+        if (x < -1.0 || x > 1.0) return Value::MakeError(I18n::Tr(L"Аргумент arccos вне диапазона [-1; 1]", L"arccos argument out of [-1; 1]"));
         return Value(FromRadians(std::acos(x)));
     }
     if (fn == L"arctan" || fn == L"atan") {
-        if (!checkArgs(1)) return Value::MakeError(L"arctan требует 1 аргумент");
+        if (!checkArgs(1)) return Value::MakeError(I18n::Tr(L"arctan требует 1 аргумент", L"arctan requires 1 argument"));
         return Value(FromRadians(std::atan(argD(0))));
     }
     if (fn == L"arcsec" || fn == L"asec") {
-        if (!checkArgs(1)) return Value::MakeError(L"arcsec требует 1 аргумент");
+        if (!checkArgs(1)) return Value::MakeError(I18n::Tr(L"arcsec требует 1 аргумент", L"arcsec requires 1 argument"));
         double x = argD(0);
-        if (std::abs(x) < 1.0) return Value::MakeError(L"Аргумент arcsec вне диапазона");
+        if (std::abs(x) < 1.0) return Value::MakeError(I18n::Tr(L"Аргумент arcsec вне диапазона", L"arcsec argument out of domain"));
         return Value(FromRadians(std::acos(1.0 / x)));
     }
     if (fn == L"arccosec" || fn == L"acosec") {
-        if (!checkArgs(1)) return Value::MakeError(L"arccosec требует 1 аргумент");
+        if (!checkArgs(1)) return Value::MakeError(I18n::Tr(L"arccosec требует 1 аргумент", L"arccosec requires 1 argument"));
         double x = argD(0);
-        if (std::abs(x) < 1.0) return Value::MakeError(L"Аргумент arccosec вне диапазона");
+        if (std::abs(x) < 1.0) return Value::MakeError(I18n::Tr(L"Аргумент arccosec вне диапазона", L"arccosec argument out of domain"));
         return Value(FromRadians(std::asin(1.0 / x)));
     }
 
@@ -212,66 +213,66 @@ Value MathEngine::CallFunction(const std::wstring& name, const std::vector<Value
     if (fn == L"tanh") return Value(std::tanh(argD(0)));
     if (fn == L"coth") {
         double th = std::tanh(argD(0));
-        if (std::abs(th) < 1e-15) return Value::MakeError(L"Деление на ноль в coth");
+        if (std::abs(th) < 1e-15) return Value::MakeError(I18n::Tr(L"Деление на ноль в coth", L"Division by zero in coth"));
         return Value(1.0 / th);
     }
     if (fn == L"arcsinh" || fn == L"asinh") return Value(std::asinh(argD(0)));
     if (fn == L"arccosh" || fn == L"acosh") {
         double x = argD(0);
-        if (x < 1.0) return Value::MakeError(L"Аргумент arccosh < 1");
+        if (x < 1.0) return Value::MakeError(I18n::Tr(L"Аргумент arccosh < 1", L"arccosh argument < 1"));
         return Value(std::acosh(x));
     }
     if (fn == L"arctanh" || fn == L"atanh") {
         double x = argD(0);
-        if (std::abs(x) >= 1.0) return Value::MakeError(L"Аргумент arctanh вне (-1; 1)");
+        if (std::abs(x) >= 1.0) return Value::MakeError(I18n::Tr(L"Аргумент arctanh вне (-1; 1)", L"arctanh argument out of (-1; 1)"));
         return Value(std::atanh(x));
     }
     if (fn == L"hypot") {
-        if (!checkArgs(2)) return Value::MakeError(L"hypot требует 2 аргумента");
+        if (!checkArgs(2)) return Value::MakeError(I18n::Tr(L"hypot требует 2 аргумента", L"hypot requires 2 arguments"));
         return Value(std::hypot(argD(0), argD(1)));
     }
 
     // Log / Exp / Sqrt
     if (fn == L"ln") {
         double x = argD(0);
-        if (x <= 0) return Value::MakeError(L"Аргумент ln <= 0");
+        if (x <= 0) return Value::MakeError(I18n::Tr(L"Аргумент ln <= 0", L"ln argument <= 0"));
         return Value(std::log(x));
     }
     if (fn == L"exp") return Value(std::exp(argD(0)));
     if (fn == L"log10") {
         double x = argD(0);
-        if (x <= 0) return Value::MakeError(L"Аргумент log10 <= 0");
+        if (x <= 0) return Value::MakeError(I18n::Tr(L"Аргумент log10 <= 0", L"log10 argument <= 0"));
         return Value(std::log10(x));
     }
     if (fn == L"log2") {
         double x = argD(0);
-        if (x <= 0) return Value::MakeError(L"Аргумент log2 <= 0");
+        if (x <= 0) return Value::MakeError(I18n::Tr(L"Аргумент log2 <= 0", L"log2 argument <= 0"));
         return Value(std::log2(x));
     }
     if (fn == L"log") {
         if (args.size() == 1) {
             double x = argD(0);
-            if (x <= 0) return Value::MakeError(L"Аргумент log <= 0");
+            if (x <= 0) return Value::MakeError(I18n::Tr(L"Аргумент log <= 0", L"log argument <= 0"));
             return Value(std::log10(x));
         }
         if (args.size() >= 2) {
             double base = argD(0);
             double x = argD(1);
-            if (base <= 0 || base == 1.0 || x <= 0) return Value::MakeError(L"Ошибка аргументов log(base; x)");
+            if (base <= 0 || base == 1.0 || x <= 0) return Value::MakeError(I18n::Tr(L"Ошибка аргументов log(base; x)", L"Invalid arguments for log(base; x)"));
             return Value(std::log(x) / std::log(base));
         }
     }
     if (fn == L"sqr") return Value(argD(0) * argD(0));
     if (fn == L"sqrt") {
         double x = argD(0);
-        if (x < 0) return Value::MakeError(L"Квадратный корень из отрицательного числа");
+        if (x < 0) return Value::MakeError(I18n::Tr(L"Квадратный корень из отрицательного числа", L"Square root of a negative number"));
         return Value(std::sqrt(x));
     }
     if (fn == L"cbrt") return Value(std::cbrt(argD(0)));
     if (fn == L"fact") {
         int64_t n = args[0].AsInt64();
-        if (n < 0) return Value::MakeError(L"Факториал отрицательного числа");
-        if (n > 170) return Value::MakeError(L"Переполнение факториала (> 170)");
+        if (n < 0) return Value::MakeError(I18n::Tr(L"Факториал отрицательного числа", L"Factorial of a negative number"));
+        if (n > 170) return Value::MakeError(I18n::Tr(L"Переполнение факториала (> 170)", L"Factorial overflow (> 170)"));
         double res = 1.0;
         for (int64_t i = 2; i <= n; ++i) res *= static_cast<double>(i);
         return Value(res);
@@ -307,7 +308,7 @@ Value MathEngine::CallFunction(const std::wstring& name, const std::vector<Value
 
     // Flow control & String
     if (fn == L"if") {
-        if (args.size() < 2) return Value::MakeError(L"if требует минимум 2 аргумента");
+        if (args.size() < 2) return Value::MakeError(I18n::Tr(L"if требует минимум 2 аргумента", L"if requires at least 2 arguments"));
         bool cond = args[0].AsBool();
         if (cond) return args[1];
         if (args.size() >= 3) return args[2];
@@ -451,9 +452,9 @@ Value MathEngine::CallFunction(const std::wstring& name, const std::vector<Value
     // Financial
     if (fn == L"sln") {
         // SLN(Cost; Salvage; Life)
-        if (!checkArgs(3)) return Value::MakeError(L"sln требует 3 аргумента");
+        if (!checkArgs(3)) return Value::MakeError(I18n::Tr(L"sln требует 3 аргумента", L"sln requires 3 arguments"));
         double cost = argD(0), salvage = argD(1), life = argD(2);
-        if (life <= 0) return Value::MakeError(L"Срок жизни в SLN <= 0");
+        if (life <= 0) return Value::MakeError(I18n::Tr(L"Срок жизни в SLN <= 0", L"Life in SLN <= 0"));
         return Value((cost - salvage) / life);
     }
     if (fn == L"fval") {
@@ -479,7 +480,7 @@ Value MathEngine::CallFunction(const std::wstring& name, const std::vector<Value
     }
     if (fn == L"npv") {
         // NPV(Rate; PaymentTime; CashFlow1...CashFlowN)
-        if (args.size() < 3) return Value::MakeError(L"NPV требует rate, type и потоки");
+        if (args.size() < 3) return Value::MakeError(I18n::Tr(L"NPV требует rate, type и потоки", L"NPV requires rate, type, and cash flows"));
         double rate = argD(0);
         double npv = 0.0;
         for (size_t i = 2; i < args.size(); ++i) {
@@ -488,7 +489,7 @@ Value MathEngine::CallFunction(const std::wstring& name, const std::vector<Value
         return Value(npv);
     }
     if (fn == L"ddb") {
-        if (!checkArgs(4)) return Value::MakeError(L"DDB требует минимум 4 аргумента");
+        if (!checkArgs(4)) return Value::MakeError(I18n::Tr(L"DDB требует минимум 4 аргумента", L"DDB requires at least 4 arguments"));
         double cost = argD(0), salvage = argD(1), life = argD(2), period = argD(3);
         double factor = (args.size() >= 5 ? argD(4) : 2.0);
         if (cost <= 0 || life <= 0 || period <= 0 || period > life) return Value(0.0);
@@ -504,14 +505,14 @@ Value MathEngine::CallFunction(const std::wstring& name, const std::vector<Value
         return Value(depr);
     }
     if (fn == L"syd") {
-        if (!checkArgs(4)) return Value::MakeError(L"SYD требует 4 аргумента");
+        if (!checkArgs(4)) return Value::MakeError(I18n::Tr(L"SYD требует 4 аргумента", L"SYD requires 4 arguments"));
         double cost = argD(0), salvage = argD(1), life = argD(2), per = argD(3);
-        if (life <= 0) return Value::MakeError(L"Срок жизни в SYD <= 0");
+        if (life <= 0) return Value::MakeError(I18n::Tr(L"Срок жизни в SYD <= 0", L"Life in SYD <= 0"));
         double sydVal = (cost - salvage) * (life - per + 1.0) * 2.0 / (life * (life + 1.0));
         return Value(sydVal);
     }
     if (fn == L"nper") {
-        if (!checkArgs(3)) return Value::MakeError(L"NPer требует минимум 3 аргумента");
+        if (!checkArgs(3)) return Value::MakeError(I18n::Tr(L"NPer требует минимум 3 аргумента", L"NPer requires at least 3 arguments"));
         double rate = argD(0), pmt = argD(1), pv = argD(2), fv = (args.size() >= 4 ? argD(3) : 0.0);
         if (std::abs(rate) < 1e-12) {
             if (std::abs(pmt) < 1e-12) return Value(0.0);
@@ -519,18 +520,18 @@ Value MathEngine::CallFunction(const std::wstring& name, const std::vector<Value
         }
         double num = pmt - fv * rate;
         double den = pmt + pv * rate;
-        if (num * den <= 0) return Value::MakeError(L"Недопустимые параметры для NPer");
+        if (num * den <= 0) return Value::MakeError(I18n::Tr(L"Недопустимые параметры для NPer", L"Invalid parameters for NPer"));
         return Value(std::log(num / den) / std::log(1.0 + rate));
     }
     if (fn == L"ipaymt") {
-        if (!checkArgs(4)) return Value::MakeError(L"IPaymt требует минимум 4 аргумента");
+        if (!checkArgs(4)) return Value::MakeError(I18n::Tr(L"IPaymt требует минимум 4 аргумента", L"IPaymt requires at least 4 arguments"));
         double rate = argD(0), per = argD(1), nper = argD(2), pv = argD(3), fv = (args.size() >= 5 ? argD(4) : 0.0);
         double pmt = -(pv * std::pow(1.0 + rate, nper) + fv) * rate / (std::pow(1.0 + rate, nper) - 1.0);
         double pmtAtPer = pv * std::pow(1.0 + rate, per - 1.0) + pmt * (std::pow(1.0 + rate, per - 1.0) - 1.0) / rate;
         return Value(-pmtAtPer * rate);
     }
     if (fn == L"ppaymt") {
-        if (!checkArgs(4)) return Value::MakeError(L"PPaymt требует минимум 4 аргумента");
+        if (!checkArgs(4)) return Value::MakeError(I18n::Tr(L"PPaymt требует минимум 4 аргумента", L"PPaymt requires at least 4 arguments"));
         double rate = argD(0), per = argD(1), nper = argD(2), pv = argD(3), fv = (args.size() >= 5 ? argD(4) : 0.0);
         double pmt = -(pv * std::pow(1.0 + rate, nper) + fv) * rate / (std::pow(1.0 + rate, nper) - 1.0);
         double pmtAtPer = pv * std::pow(1.0 + rate, per - 1.0) + pmt * (std::pow(1.0 + rate, per - 1.0) - 1.0) / rate;
@@ -538,7 +539,7 @@ Value MathEngine::CallFunction(const std::wstring& name, const std::vector<Value
         return Value(pmt - ipmt);
     }
     if (fn == L"irr") {
-        if (args.size() < 2) return Value::MakeError(L"IRR требует ставку-догадку и денежные потоки");
+        if (args.size() < 2) return Value::MakeError(I18n::Tr(L"IRR требует ставку-догадку и денежные потоки", L"IRR requires guess rate and cash flows"));
         double rate = argD(0);
         for (int iter = 0; iter < 100; ++iter) {
             double npvVal = 0.0, dnpv = 0.0;
@@ -556,7 +557,7 @@ Value MathEngine::CallFunction(const std::wstring& name, const std::vector<Value
         return Value(rate);
     }
     if (fn == L"irate") {
-        if (!checkArgs(3)) return Value::MakeError(L"IRate требует минимум 3 аргумента");
+        if (!checkArgs(3)) return Value::MakeError(I18n::Tr(L"IRate требует минимум 3 аргумента", L"IRate requires at least 3 arguments"));
         double nper = argD(0), pmt = argD(1), pv = argD(2), fv = (args.size() >= 4 ? argD(3) : 0.0);
         double rate = 0.1;
         for (int iter = 0; iter < 100; ++iter) {
@@ -571,7 +572,7 @@ Value MathEngine::CallFunction(const std::wstring& name, const std::vector<Value
         return Value(rate);
     }
 
-    return Value::MakeError(L"Неизвестная функция: " + name);
+    return Value::MakeError(I18n::TrS(L"Неизвестная функция: ", L"Unknown function: ") + name);
 }
 
 } // namespace Core

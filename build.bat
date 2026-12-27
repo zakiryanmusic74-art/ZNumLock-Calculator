@@ -25,6 +25,7 @@ cl /utf-8 /std:c++20 /O2 /MT /EHsc /W3 /DUNICODE /D_UNICODE ^
    /I src /I src\core /I src\storage /I src\platform /I src\ui ^
    src\main.cpp ^
    src\core\Value.cpp ^
+   src\core\I18n.cpp ^
    src\core\Lexer.cpp ^
    src\core\MathEngine.cpp ^
    src\core\Parser.cpp ^

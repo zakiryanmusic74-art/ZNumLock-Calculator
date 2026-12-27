@@ -1,4 +1,5 @@
 #include "FuncsDialog.h"
+#include "../core/I18n.h"
 #include "../core/Parser.h"
 #include "../platform/AutoInsert.h"
 #include "../resources/resource.h"
@@ -74,30 +75,30 @@ static LRESULT CALLBACK UdfEditorProc(HWND hWnd, UINT msg, WPARAM wParam, LPARAM
                 HWND h = CreateWindowExW(0, L"STATIC", txt, WS_CHILD | WS_VISIBLE, 15, y, 390, 18, hWnd, nullptr, nullptr, nullptr);
                 SendMessageW(h, WM_SETFONT, (WPARAM)s_hFuncsFontBold, TRUE);
             };
-            lbl(L"Имя функции (латиница/цифры, без пробелов):", 12);
+            lbl(I18n::Tr(L"Имя функции (латиница/цифры, без пробелов):", L"Function name (letters/digits, no spaces):"), 12);
             s_ue.hName = CreateWindowExW(WS_EX_CLIENTEDGE, L"EDIT", s_ue.initName.c_str(),
                 WS_CHILD | WS_VISIBLE | ES_AUTOHSCROLL, 15, 32, 390, 24, hWnd, (HMENU)IDC_UE_NAME, nullptr, nullptr);
             SendMessageW(s_ue.hName, WM_SETFONT, (WPARAM)s_hFuncsFont, TRUE);
 
-            lbl(L"Параметры через ';' (напр. a; b — пусто для константы):", 64);
+            lbl(I18n::Tr(L"Параметры через ';' (напр. a; b — пусто для константы):", L"Parameters separated by ';' (e.g. a; b — empty for constant):"), 64);
             s_ue.hParams = CreateWindowExW(WS_EX_CLIENTEDGE, L"EDIT", s_ue.initParams.c_str(),
                 WS_CHILD | WS_VISIBLE | ES_AUTOHSCROLL, 15, 84, 390, 24, hWnd, (HMENU)IDC_UE_PARAMS, nullptr, nullptr);
             SendMessageW(s_ue.hParams, WM_SETFONT, (WPARAM)s_hFuncsFont, TRUE);
 
-            lbl(L"Формула (напр. sqrt(a^2 + b^2)):", 116);
+            lbl(I18n::Tr(L"Формула (напр. sqrt(a^2 + b^2)):", L"Formula (e.g. sqrt(a^2 + b^2)):"), 116);
             s_ue.hFormula = CreateWindowExW(WS_EX_CLIENTEDGE, L"EDIT", s_ue.initFormula.c_str(),
                 WS_CHILD | WS_VISIBLE | ES_AUTOHSCROLL, 15, 136, 390, 24, hWnd, (HMENU)IDC_UE_FORMULA, nullptr, nullptr);
             SendMessageW(s_ue.hFormula, WM_SETFONT, (WPARAM)s_hFuncsFontMono, TRUE);
 
-            lbl(L"Краткое описание (для чего нужна):", 168);
+            lbl(I18n::Tr(L"Краткое описание (для чего нужна):", L"Short description (what it calculates):"), 168);
             s_ue.hDesc = CreateWindowExW(WS_EX_CLIENTEDGE, L"EDIT", s_ue.initDesc.c_str(),
                 WS_CHILD | WS_VISIBLE | ES_AUTOHSCROLL, 15, 188, 390, 24, hWnd, (HMENU)IDC_UE_DESC, nullptr, nullptr);
             SendMessageW(s_ue.hDesc, WM_SETFONT, (WPARAM)s_hFuncsFont, TRUE);
 
-            HWND hOk = CreateWindowExW(0, L"BUTTON", L"Сохранить формулу", WS_CHILD | WS_VISIBLE | BS_DEFPUSHBUTTON,
+            HWND hOk = CreateWindowExW(0, L"BUTTON", I18n::Tr(L"Сохранить формулу", L"Save formula"), WS_CHILD | WS_VISIBLE | BS_DEFPUSHBUTTON,
                 160, 224, 145, 28, hWnd, (HMENU)IDC_UE_OK, nullptr, nullptr);
             SendMessageW(hOk, WM_SETFONT, (WPARAM)s_hFuncsFontBold, TRUE);
-            HWND hCancel = CreateWindowExW(0, L"BUTTON", L"Отмена", WS_CHILD | WS_VISIBLE | BS_PUSHBUTTON,
+            HWND hCancel = CreateWindowExW(0, L"BUTTON", I18n::Tr(L"Отмена", L"Cancel"), WS_CHILD | WS_VISIBLE | BS_PUSHBUTTON,
                 315, 224, 90, 28, hWnd, (HMENU)IDC_UE_CANCEL, nullptr, nullptr);
             SendMessageW(hCancel, WM_SETFONT, (WPARAM)s_hFuncsFont, TRUE);
 
@@ -109,12 +110,12 @@ static LRESULT CALLBACK UdfEditorProc(HWND hWnd, UINT msg, WPARAM wParam, LPARAM
                 SetWindowPos(hEdTip, HWND_TOPMOST, 0, 0, 0, 0, SWP_NOMOVE | SWP_NOSIZE | SWP_NOACTIVATE);
                 SendMessageW(hEdTip, TTM_SETDELAYTIME, TTDT_INITIAL, 350);
                 SendMessageW(hEdTip, TTM_SETMAXTIPWIDTH, 0, 320);
-                AddTipCtrl(hEdTip, hWnd, s_ue.hName, L"Короткое имя для вызова в калькуляторе, например: skidka или area_wall.");
-                AddTipCtrl(hEdTip, hWnd, s_ue.hParams, L"Имена аргументов через точку с запятой ';', например: price; pct. Оставьте пустым, если это константа.");
-                AddTipCtrl(hEdTip, hWnd, s_ue.hFormula, L"Математическое выражение с этими параметрами, например: price*(1-pct/100).");
-                AddTipCtrl(hEdTip, hWnd, s_ue.hDesc, L"Понятное пояснение своими словами, чтобы потом легко найти формулу поиском.");
-                AddTipCtrl(hEdTip, hWnd, hOk, L"Сохранить формулу в Functions\\Пользовательские.udf и сразу сделать её доступной.");
-                AddTipCtrl(hEdTip, hWnd, hCancel, L"Закрыть редактор без сохранения.");
+                AddTipCtrl(hEdTip, hWnd, s_ue.hName, I18n::Tr(L"Короткое имя для вызова в калькуляторе, например: skidka или area_wall.", L"Short identifier used in calculator, e.g. discount or wall_area."));
+                AddTipCtrl(hEdTip, hWnd, s_ue.hParams, I18n::Tr(L"Имена аргументов через точку с запятой ';', например: price; pct. Оставьте пустым, если это константа.", L"Argument names separated by ';', e.g. price; pct. Leave empty for a constant."));
+                AddTipCtrl(hEdTip, hWnd, s_ue.hFormula, I18n::Tr(L"Математическое выражение с этими параметрами, например: price*(1-pct/100).", L"Math expression using those parameters, e.g. price*(1-pct/100)."));
+                AddTipCtrl(hEdTip, hWnd, s_ue.hDesc, I18n::Tr(L"Понятное пояснение своими словами, чтобы потом легко найти формулу поиском.", L"Brief note so you can easily find the formula via search."));
+                AddTipCtrl(hEdTip, hWnd, hOk, I18n::Tr(L"Сохранить формулу в Functions\\Пользовательские.udf и сразу сделать её доступной.", L"Save formula to Functions\\Пользовательские.udf and make it available immediately."));
+                AddTipCtrl(hEdTip, hWnd, hCancel, I18n::Tr(L"Закрыть редактор без сохранения.", L"Close editor without saving."));
             }
             return 0;
         }
@@ -147,7 +148,8 @@ static LRESULT CALLBACK UdfEditorProc(HWND hWnd, UINT msg, WPARAM wParam, LPARAM
                 }
                 std::wstring err;
                 if (!s_pUdfEngine || !s_pUdfEngine->SaveUserFunction(nm, params, fm, ds, err)) {
-                    MessageBoxW(hWnd, err.empty() ? L"Ошибка сохранения формулы." : err.c_str(), L"Редактор формул", MB_OK | MB_ICONWARNING);
+                    MessageBoxW(hWnd, err.empty() ? I18n::Tr(L"Ошибка сохранения формулы.", L"Failed to save formula.") : err.c_str(),
+                                I18n::Tr(L"Редактор формул", L"Formula Editor"), MB_OK | MB_ICONWARNING);
                     return 0;
                 }
                 s_ue.saved = true;
@@ -195,7 +197,7 @@ static bool OpenUdfEditor(HWND hParent, const Core::UdfFunction* existing) {
     int y = (GetSystemMetrics(SM_CYSCREEN) - h) / 2;
 
     HWND hDlg = CreateWindowExW(ex, L"ZNumLockUdfEditorWnd",
-        existing ? L"Редактировать формулу (.udf)" : L"Новая формула (.udf)",
+        existing ? I18n::Tr(L"Редактировать формулу (.udf)", L"Edit Formula (.udf)") : I18n::Tr(L"Новая формула (.udf)", L"New Formula (.udf)"),
         style, x, y, w, h, hParent, nullptr, hInst, nullptr);
     EnableWindow(hParent, FALSE);
     MSG m;
@@ -223,7 +225,7 @@ static std::wstring ToLowerStr(const std::wstring& s) {
 
 static std::wstring BuildFunctionDetails(const Core::UdfFunction& fn) {
     std::wstring text;
-    text += L"📌 ФУНКЦИЯ: " + fn.name;
+    text += I18n::TrS(L"📌 ФУНКЦИЯ: ", L"📌 FUNCTION: ") + fn.name;
     if (!fn.params.empty()) {
         text += L"(";
         for (size_t p = 0; p < fn.params.size(); ++p) {
@@ -232,69 +234,78 @@ static std::wstring BuildFunctionDetails(const Core::UdfFunction& fn) {
         }
         text += L")";
     }
-    text += L"\r\n📂 Категория: " + (fn.category.empty() ? L"Общие" : fn.category) + L"\r\n";
+    std::wstring catDisp = fn.category.empty() ? I18n::TrS(L"Общие", L"General") : I18n::TranslateUdfCategory(fn.category);
+    std::wstring descDisp = I18n::TranslateUdfDescription(fn.description);
+    text += I18n::TrS(L"\r\n📂 Категория: ", L"\r\n📂 Category: ") + catDisp + L"\r\n";
     text += L"────────────────────────────────────────────────────────\r\n\r\n";
 
     // Purpose / What it is for
-    text += L"📝 ДЛЯ ЧЕГО НУЖНА:\r\n";
-    if (!fn.description.empty()) {
-        text += fn.description + L"\r\n\r\n";
+    text += I18n::Tr(L"📝 ДЛЯ ЧЕГО НУЖНА:\r\n", L"📝 PURPOSE:\r\n");
+    if (!descDisp.empty()) {
+        text += descDisp + L"\r\n\r\n";
     } else {
-        text += L"Инженерно-математический расчет по заданной формуле.\r\n\r\n";
+        text += I18n::Tr(L"Инженерно-математический расчет по заданной формуле.\r\n\r\n", L"Engineering/math calculation using the formula below.\r\n\r\n");
     }
 
     // Mathematical formula
-    text += L"📐 МАТЕМАТИЧЕСКАЯ ФОРМУЛА:\r\n";
+    text += I18n::Tr(L"📐 МАТЕМАТИЧЕСКАЯ ФОРМУЛА:\r\n", L"📐 FORMULA:\r\n");
     if (fn.isInternal) {
-        text += fn.name + L" — встроенная оптимизированная функция ядра калькулятора\r\n\r\n";
+        text += fn.name + I18n::Tr(L" — встроенная оптимизированная функция ядра калькулятора\r\n\r\n", L" — built-in core calculator function\r\n\r\n");
     } else {
         text += fn.name + L" = " + fn.formula + L"\r\n\r\n";
     }
 
     // Parameters explanation
     if (!fn.params.empty()) {
-        text += L"⚙️ ВХОДНЫЕ ПАРАМЕТРЫ (разделитель — точка с запятой ';'):\r\n";
+        text += I18n::Tr(L"⚙️ ВХОДНЫЕ ПАРАМЕТРЫ (разделитель — точка с запятой ';'):\r\n", L"⚙️ PARAMETERS (separated by ';'):\r\n");
         for (const auto& param : fn.params) {
             text += L"  • " + param;
-            if (param == L"x" || param == L"x1") text += L" — исходное числовое значение";
-            else if (param == L"y") text += L" — второе числовое значение";
-            else if (param == L"dn") text += L" — наружный диаметр изделия (мм)";
-            else if (param == L"sst") text += L" — толщина стенки (мм)";
-            else if (param == L"l") text += L" — длина трубы / балки (мм)";
-            else if (param == L"b") text += L" — ширина полки / стороны (мм)";
-            else if (param == L"h") text += L" — высота профиля (мм)";
-            else if (param == L"s") text += L" — толщина стенки / листа (мм)";
-            else if (param == L"t") text += L" — толщина полки (мм)";
-            else if (param == L"r") text += L" — радиус (мм)";
-            else if (param == L"a") text += L" — сторона / габарит A (мм)";
-            else text += L" — числовой аргумент";
+            if (param == L"x" || param == L"x1") text += I18n::Tr(L" — исходное числовое значение", L" — input numeric value");
+            else if (param == L"y") text += I18n::Tr(L" — второе числовое значение", L" — second numeric value");
+            else if (param == L"dn") text += I18n::Tr(L" — наружный диаметр изделия (мм)", L" — outer diameter (mm)");
+            else if (param == L"sst") text += I18n::Tr(L" — толщина стенки (мм)", L" — wall thickness (mm)");
+            else if (param == L"l") text += I18n::Tr(L" — длина трубы / балки (мм)", L" — pipe / beam length (mm)");
+            else if (param == L"b") text += I18n::Tr(L" — ширина полки / стороны (мм)", L" — width / side (mm)");
+            else if (param == L"h") text += I18n::Tr(L" — высота профиля (мм)", L" — height (mm)");
+            else if (param == L"s") text += I18n::Tr(L" — толщина стенки / листа (мм)", L" — wall / sheet thickness (mm)");
+            else if (param == L"t") text += I18n::Tr(L" — толщина полки (мм)", L" — flange thickness (mm)");
+            else if (param == L"r") text += I18n::Tr(L" — радиус (мм)", L" — radius (mm)");
+            else if (param == L"a") text += I18n::Tr(L" — сторона / габарит A (мм)", L" — side / dimension A (mm)");
+            else text += I18n::Tr(L" — числовой аргумент", L" — numeric argument");
             text += L"\r\n";
         }
         text += L"\r\n";
     }
 
     // Usage example
-    text += L"💡 ПРИМЕР ИСПОЛЬЗОВАНИЯ:\r\n";
+    text += I18n::Tr(L"💡 ПРИМЕР ИСПОЛЬЗОВАНИЯ:\r\n", L"💡 EXAMPLE:\r\n");
     if (fn.params.size() == 1) {
         text += L"  " + fn.name + L"(25)\r\n";
-        text += L"  Введите число в поле параметров ниже и нажмите кнопку «⚡ Рассчитать».\r\n";
+        text += I18n::Tr(L"  Введите число в поле параметров ниже и нажмите кнопку «⚡ Рассчитать».\r\n",
+                         L"  Enter a number below and click \"⚡ Calculate\".\r\n");
     } else if (fn.params.size() == 2) {
         text += L"  " + fn.name + L"(10; 20)\r\n";
-        text += L"  Введите два числа через ';' (например: 10; 20) и нажмите «⚡ Рассчитать».\r\n";
+        text += I18n::Tr(L"  Введите два числа через ';' (например: 10; 20) и нажмите «⚡ Рассчитать».\r\n",
+                         L"  Enter two numbers separated by ';' (e.g. 10; 20) and click \"⚡ Calculate\".\r\n");
     } else if (fn.params.size() >= 3) {
         text += L"  " + fn.name + L"(100; 5; 1000)\r\n";
-        text += L"  Введите параметры через ';' в поле ниже и нажмите «⚡ Рассчитать».\r\n";
+        text += I18n::Tr(L"  Введите параметры через ';' в поле ниже и нажмите «⚡ Рассчитать».\r\n",
+                         L"  Enter parameters separated by ';' below and click \"⚡ Calculate\".\r\n");
     } else if (fn.params.empty()) {
-        text += L"  " + fn.name + L" — константа, вставляется как готовое число.\r\n";
+        text += L"  " + fn.name + I18n::Tr(L" — константа, вставляется как готовое число.\r\n", L" — constant value.\r\n");
     }
 
     return text;
 }
 
+static std::vector<std::wstring> s_catKeys;
+
 static void PopulateCategories() {
     if (!s_hComboCat || !s_pUdfEngine) return;
     SendMessageW(s_hComboCat, CB_RESETCONTENT, 0, 0);
-    SendMessageW(s_hComboCat, CB_ADDSTRING, 0, (LPARAM)L"★ [Все категории]");
+    s_catKeys.clear();
+    SendMessageW(s_hComboCat, CB_ADDSTRING, 0, (LPARAM)I18n::Tr(L"★ [Все категории]", L"★ [All categories]"));
+    s_catKeys.push_back(L"");
 
     std::vector<std::wstring> cats;
     for (const auto& fn : s_pUdfEngine->GetAllFunctions()) {
@@ -305,7 +316,9 @@ static void PopulateCategories() {
     std::sort(cats.begin(), cats.end());
 
     for (const auto& cat : cats) {
-        SendMessageW(s_hComboCat, CB_ADDSTRING, 0, (LPARAM)cat.c_str());
+        std::wstring disp = I18n::TranslateUdfCategory(cat);
+        SendMessageW(s_hComboCat, CB_ADDSTRING, 0, (LPARAM)disp.c_str());
+        s_catKeys.push_back(cat);
     }
     SendMessageW(s_hComboCat, CB_SETCURSEL, 0, 0);
 }
@@ -317,12 +330,8 @@ static void UpdateFuncsList() {
     GetWindowTextW(s_hSearch, query, 128);
     std::wstring lowerQuery = ToLowerStr(query);
 
-    wchar_t selCatBuf[128] = {0};
     int catSel = (int)SendMessageW(s_hComboCat, CB_GETCURSEL, 0, 0);
-    if (catSel > 0) {
-        SendMessageW(s_hComboCat, CB_GETLBTEXT, catSel, (LPARAM)selCatBuf);
-    }
-    std::wstring selectedCategory = selCatBuf;
+    std::wstring selectedCategory = (catSel > 0 && catSel < (int)s_catKeys.size()) ? s_catKeys[catSel] : L"";
 
     SendMessageW(s_hList, LB_RESETCONTENT, 0, 0);
     s_filteredIndices.clear();
@@ -331,14 +340,17 @@ static void UpdateFuncsList() {
     for (size_t i = 0; i < funcs.size(); ++i) {
         const auto& fn = funcs[i];
 
-        if (!selectedCategory.empty() && selectedCategory != L"★ [Все категории]") {
-            if (fn.category != selectedCategory) continue;
-        }
+        if (!selectedCategory.empty() && fn.category != selectedCategory) continue;
+
+        std::wstring descDisp = I18n::TranslateUdfDescription(fn.description);
+        std::wstring catDisp = I18n::TranslateUdfCategory(fn.category);
 
         if (lowerQuery.empty() || 
             ToLowerStr(fn.name).find(lowerQuery) != std::wstring::npos ||
             ToLowerStr(fn.description).find(lowerQuery) != std::wstring::npos ||
+            ToLowerStr(descDisp).find(lowerQuery) != std::wstring::npos ||
             ToLowerStr(fn.category).find(lowerQuery) != std::wstring::npos ||
+            ToLowerStr(catDisp).find(lowerQuery) != std::wstring::npos ||
             ToLowerStr(fn.formula).find(lowerQuery) != std::wstring::npos) {
             
             std::wstring itemStr = fn.name;
@@ -350,8 +362,8 @@ static void UpdateFuncsList() {
                 }
                 itemStr += L")";
             }
-            if (!fn.description.empty()) {
-                itemStr += L" — " + fn.description;
+            if (!descDisp.empty()) {
+                itemStr += L" — " + descDisp;
             }
 
             SendMessageW(s_hList, LB_ADDSTRING, 0, (LPARAM)itemStr.c_str());
@@ -365,20 +377,21 @@ static void UpdateFuncsList() {
         std::wstring descText = BuildFunctionDetails(fn);
         SetWindowTextW(s_hDesc, descText.c_str());
 
-        // Fill initial parameter if single argument and we have number from calculator
         if (fn.params.size() == 1 && !s_initialCalcText.empty()) {
             SetWindowTextW(s_hParamInput, s_initialCalcText.c_str());
         } else if (fn.params.empty()) {
-            SetWindowTextW(s_hParamInput, L"(Константа)");
+            SetWindowTextW(s_hParamInput, I18n::Tr(L"(Константа)", L"(Constant)"));
         } else {
             SetWindowTextW(s_hParamInput, L"");
         }
     } else {
-        SetWindowTextW(s_hDesc, L"По вашему запросу ничего не найдено.\r\nПопробуйте изменить категорию или поисковый запрос.");
+        SetWindowTextW(s_hDesc, I18n::Tr(
+            L"По вашему запросу ничего не найдено.\r\nПопробуйте изменить категорию или поисковый запрос.",
+            L"No functions match your query.\r\nTry changing the category or search text."));
         SetWindowTextW(s_hParamInput, L"");
     }
     s_lastCalculatedResult = L"";
-    if (s_hResultLbl) SetWindowTextW(s_hResultLbl, L"Результат: —");
+    if (s_hResultLbl) SetWindowTextW(s_hResultLbl, I18n::Tr(L"Результат: —", L"Result: —"));
 }
 
 static void DoCalculate() {
@@ -392,11 +405,11 @@ static void DoCalculate() {
         Core::Parser parser(fn.name, *s_pMathEngine, s_pUdfEngine);
         Core::Value val = parser.Evaluate();
         if (val.IsError()) {
-            SetWindowTextW(s_hResultLbl, (L"Ошибка: " + val.errorMsg).c_str());
+            SetWindowTextW(s_hResultLbl, (I18n::TrS(L"Ошибка: ", L"Error: ") + val.errorMsg).c_str());
             s_lastCalculatedResult = L"";
         } else {
             s_lastCalculatedResult = val.FormatDec(-1, false);
-            SetWindowTextW(s_hResultLbl, (L"Значение = " + s_lastCalculatedResult).c_str());
+            SetWindowTextW(s_hResultLbl, (I18n::TrS(L"Значение = ", L"Value = ") + s_lastCalculatedResult).c_str());
         }
         return;
     }
@@ -408,7 +421,7 @@ static void DoCalculate() {
     while (!pStr.empty() && iswspace(pStr.back())) pStr.pop_back();
 
     if (pStr.empty()) {
-        SetWindowTextW(s_hResultLbl, L"⚠️ Введите значение параметра(ов)");
+        SetWindowTextW(s_hResultLbl, I18n::Tr(L"⚠️ Введите значение параметра(ов)", L"⚠️ Enter parameter value(s)"));
         return;
     }
 
@@ -426,19 +439,19 @@ static void DoCalculate() {
     }
 
     if (args.size() != fn.params.size()) {
-        std::wstring err = L"⚠️ Ожидается аргументов: " + std::to_wstring(fn.params.size()) + 
-                           L", введено: " + std::to_wstring(args.size());
+        std::wstring err = I18n::TrS(L"⚠️ Ожидается аргументов: ", L"⚠️ Expected args: ") + std::to_wstring(fn.params.size()) +
+                           I18n::TrS(L", введено: ", L", got: ") + std::to_wstring(args.size());
         SetWindowTextW(s_hResultLbl, err.c_str());
         return;
     }
 
     Core::Value res = s_pUdfEngine->Execute(fn.name, args);
     if (res.IsError()) {
-        SetWindowTextW(s_hResultLbl, (L"Ошибка: " + res.errorMsg).c_str());
+        SetWindowTextW(s_hResultLbl, (I18n::TrS(L"Ошибка: ", L"Error: ") + res.errorMsg).c_str());
         s_lastCalculatedResult = L"";
     } else {
         s_lastCalculatedResult = res.FormatDec(-1, false);
-        SetWindowTextW(s_hResultLbl, (L"✅ Результат = " + s_lastCalculatedResult).c_str());
+        SetWindowTextW(s_hResultLbl, (I18n::TrS(L"✅ Результат = ", L"✅ Result = ") + s_lastCalculatedResult).c_str());
     }
 }
 
@@ -458,98 +471,103 @@ LRESULT CALLBACK FuncsDialog::FuncsWndProc(HWND hWnd, UINT msg, WPARAM wParam, L
             }
 
             // 1. Top banner explaining what this library is and how to use it
-            HWND hBanner = CreateWindowExW(0, L"STATIC", 
-                L"ℹ️  Библиотека формул содержит готовые инженерные расчеты (трубы, металлопрокат), перевод мер (дюймы, футы, температура, галлоны) и математические функции.\r\n"
-                L"Выберите функцию слева, введите параметры в поле внизу для мгновенного расчета либо вставьте формулу в калькулятор.",
+            HWND hBanner = CreateWindowExW(0, L"STATIC",
+                I18n::Tr(
+                    L"ℹ️  Библиотека формул содержит готовые инженерные расчеты (трубы, металлопрокат), перевод мер (дюймы, футы, температура, галлоны) и математические функции.\r\n"
+                    L"Выберите функцию слева, введите параметры в поле внизу для мгновенного расчета либо вставьте формулу в калькулятор.",
+                    L"ℹ️  The formula library includes ready-to-use business, engineering (pipes, steel), unit conversion, and math functions.\r\n"
+                    L"Select a function on the left, enter parameters below for instant calculation, or insert the call into the calculator."),
                 WS_CHILD | WS_VISIBLE, 15, 10, 690, 42, hWnd, nullptr, nullptr, nullptr);
             SendMessageW(hBanner, WM_SETFONT, (WPARAM)s_hFuncsFont, TRUE);
 
             // 2. Category selection
-            HWND hLblCat = CreateWindowExW(0, L"STATIC", L"Категория формул:", 
+            HWND hLblCat = CreateWindowExW(0, L"STATIC", I18n::Tr(L"Категория формул:", L"Category:"),
                 WS_CHILD | WS_VISIBLE, 15, 60, 290, 18, hWnd, nullptr, nullptr, nullptr);
             SendMessageW(hLblCat, WM_SETFONT, (WPARAM)s_hFuncsFontBold, TRUE);
 
-            s_hComboCat = CreateWindowExW(0, L"COMBOBOX", L"", 
+            s_hComboCat = CreateWindowExW(0, L"COMBOBOX", L"",
                 WS_CHILD | WS_VISIBLE | CBS_DROPDOWNLIST | WS_VSCROLL,
                 15, 80, 290, 220, hWnd, (HMENU)IDC_FUNCS_COMBO_CAT, nullptr, nullptr);
             SendMessageW(s_hComboCat, WM_SETFONT, (WPARAM)s_hFuncsFont, TRUE);
 
             // 3. Search edit
-            HWND hLblSearch = CreateWindowExW(0, L"STATIC", L"Поиск (по названию или описанию):", 
+            HWND hLblSearch = CreateWindowExW(0, L"STATIC", I18n::Tr(L"Поиск (по названию или описанию):", L"Search (by name or description):"),
                 WS_CHILD | WS_VISIBLE, 320, 60, 385, 18, hWnd, nullptr, nullptr, nullptr);
             SendMessageW(hLblSearch, WM_SETFONT, (WPARAM)s_hFuncsFontBold, TRUE);
 
-            s_hSearch = CreateWindowExW(WS_EX_CLIENTEDGE, L"EDIT", L"", 
-                WS_CHILD | WS_VISIBLE | ES_AUTOHSCROLL, 
+            s_hSearch = CreateWindowExW(WS_EX_CLIENTEDGE, L"EDIT", L"",
+                WS_CHILD | WS_VISIBLE | ES_AUTOHSCROLL,
                 320, 80, 385, 25, hWnd, (HMENU)IDC_FUNCS_SEARCH, nullptr, nullptr);
             SendMessageW(s_hSearch, WM_SETFONT, (WPARAM)s_hFuncsFont, TRUE);
 
             // 4. Function list
-            s_hList = CreateWindowExW(WS_EX_CLIENTEDGE, L"LISTBOX", L"", 
+            s_hList = CreateWindowExW(WS_EX_CLIENTEDGE, L"LISTBOX", L"",
                 WS_CHILD | WS_VISIBLE | WS_VSCROLL | LBS_NOTIFY | LBS_HASSTRINGS,
                 15, 115, 290, 335, hWnd, (HMENU)IDC_FUNCS_LIST, nullptr, nullptr);
             SendMessageW(s_hList, WM_SETFONT, (WPARAM)s_hFuncsFont, TRUE);
 
             // 5. Card with full function description and formula
-            s_hDesc = CreateWindowExW(WS_EX_CLIENTEDGE, L"EDIT", L"", 
+            s_hDesc = CreateWindowExW(WS_EX_CLIENTEDGE, L"EDIT", L"",
                 WS_CHILD | WS_VISIBLE | ES_MULTILINE | ES_READONLY | WS_VSCROLL,
                 320, 115, 385, 335, hWnd, (HMENU)IDC_FUNCS_DESC, nullptr, nullptr);
             SendMessageW(s_hDesc, WM_SETFONT, (WPARAM)s_hFuncsFont, TRUE);
 
             // 6. Interactive Calculation Panel
-            HWND hLblCalcBox = CreateWindowExW(0, L"STATIC", 
-                L"⚡ Быстрый расчет: введите значение(я) параметров через ';' (например: 25 или 100; 5; 1000):", 
+            HWND hLblCalcBox = CreateWindowExW(0, L"STATIC",
+                I18n::Tr(
+                    L"⚡ Быстрый расчет: введите значение(я) параметров через ';' (например: 25 или 100; 5; 1000):",
+                    L"⚡ Quick calculate: enter parameter(s) separated by ';' (e.g. 25 or 100; 5; 1000):"),
                 WS_CHILD | WS_VISIBLE, 15, 462, 690, 20, hWnd, nullptr, nullptr, nullptr);
             SendMessageW(hLblCalcBox, WM_SETFONT, (WPARAM)s_hFuncsFontBold, TRUE);
 
-            s_hParamInput = CreateWindowExW(WS_EX_CLIENTEDGE, L"EDIT", L"", 
-                WS_CHILD | WS_VISIBLE | ES_AUTOHSCROLL, 
+            s_hParamInput = CreateWindowExW(WS_EX_CLIENTEDGE, L"EDIT", L"",
+                WS_CHILD | WS_VISIBLE | ES_AUTOHSCROLL,
                 15, 485, 290, 26, hWnd, (HMENU)IDC_FUNCS_PARAM_INPUT, nullptr, nullptr);
             SendMessageW(s_hParamInput, WM_SETFONT, (WPARAM)s_hFuncsFont, TRUE);
 
-            HWND hBtnCalc = CreateWindowExW(0, L"BUTTON", L"⚡ Рассчитать", 
-                WS_CHILD | WS_VISIBLE | BS_PUSHBUTTON, 
+            HWND hBtnCalc = CreateWindowExW(0, L"BUTTON", I18n::Tr(L"⚡ Рассчитать", L"⚡ Calculate"),
+                WS_CHILD | WS_VISIBLE | BS_PUSHBUTTON,
                 315, 484, 110, 28, hWnd, (HMENU)IDC_FUNCS_BTN_CALC, nullptr, nullptr);
             SendMessageW(hBtnCalc, WM_SETFONT, (WPARAM)s_hFuncsFontBold, TRUE);
 
-            s_hResultLbl = CreateWindowExW(0, L"STATIC", L"Результат: —", 
-                WS_CHILD | WS_VISIBLE, 
+            s_hResultLbl = CreateWindowExW(0, L"STATIC", I18n::Tr(L"Результат: —", L"Result: —"),
+                WS_CHILD | WS_VISIBLE,
                 435, 488, 270, 22, hWnd, (HMENU)IDC_FUNCS_RESULT_LBL, nullptr, nullptr);
             SendMessageW(s_hResultLbl, WM_SETFONT, (WPARAM)s_hFuncsFontBold, TRUE);
 
             // 7. Action buttons row
-            HWND hBtnInsertCall = CreateWindowExW(0, L"BUTTON", L"↵ Вставить формулу", 
-                WS_CHILD | WS_VISIBLE | BS_DEFPUSHBUTTON, 
+            HWND hBtnInsertCall = CreateWindowExW(0, L"BUTTON", I18n::Tr(L"↵ Вставить формулу", L"↵ Insert call"),
+                WS_CHILD | WS_VISIBLE | BS_DEFPUSHBUTTON,
                 15, 528, 138, 32, hWnd, (HMENU)IDC_FUNCS_BTN_INSERT_CALL, nullptr, nullptr);
             SendMessageW(hBtnInsertCall, WM_SETFONT, (WPARAM)s_hFuncsFont, TRUE);
 
-            HWND hBtnInsertRes = CreateWindowExW(0, L"BUTTON", L"Вставить ответ", 
-                WS_CHILD | WS_VISIBLE | BS_PUSHBUTTON, 
+            HWND hBtnInsertRes = CreateWindowExW(0, L"BUTTON", I18n::Tr(L"Вставить ответ", L"Insert result"),
+                WS_CHILD | WS_VISIBLE | BS_PUSHBUTTON,
                 158, 528, 112, 32, hWnd, (HMENU)IDC_FUNCS_BTN_INSERT_RES, nullptr, nullptr);
             SendMessageW(hBtnInsertRes, WM_SETFONT, (WPARAM)s_hFuncsFont, TRUE);
 
-            HWND hBtnCopyRes = CreateWindowExW(0, L"BUTTON", L"Копировать", 
-                WS_CHILD | WS_VISIBLE | BS_PUSHBUTTON, 
+            HWND hBtnCopyRes = CreateWindowExW(0, L"BUTTON", I18n::Tr(L"Копировать", L"Copy"),
+                WS_CHILD | WS_VISIBLE | BS_PUSHBUTTON,
                 275, 528, 90, 32, hWnd, (HMENU)IDC_FUNCS_BTN_COPY_RES, nullptr, nullptr);
             SendMessageW(hBtnCopyRes, WM_SETFONT, (WPARAM)s_hFuncsFont, TRUE);
 
-            HWND hBtnNew = CreateWindowExW(0, L"BUTTON", L"+ Новая", 
-                WS_CHILD | WS_VISIBLE | BS_PUSHBUTTON, 
+            HWND hBtnNew = CreateWindowExW(0, L"BUTTON", I18n::Tr(L"+ Новая", L"+ New"),
+                WS_CHILD | WS_VISIBLE | BS_PUSHBUTTON,
                 372, 528, 72, 32, hWnd, (HMENU)IDC_FUNCS_BTN_NEW, nullptr, nullptr);
             SendMessageW(hBtnNew, WM_SETFONT, (WPARAM)s_hFuncsFontBold, TRUE);
 
-            HWND hBtnEdit = CreateWindowExW(0, L"BUTTON", L"Изменить", 
-                WS_CHILD | WS_VISIBLE | BS_PUSHBUTTON, 
+            HWND hBtnEdit = CreateWindowExW(0, L"BUTTON", I18n::Tr(L"Изменить", L"Edit"),
+                WS_CHILD | WS_VISIBLE | BS_PUSHBUTTON,
                 449, 528, 82, 32, hWnd, (HMENU)IDC_FUNCS_BTN_EDIT, nullptr, nullptr);
             SendMessageW(hBtnEdit, WM_SETFONT, (WPARAM)s_hFuncsFont, TRUE);
 
-            HWND hBtnDel = CreateWindowExW(0, L"BUTTON", L"Удалить", 
-                WS_CHILD | WS_VISIBLE | BS_PUSHBUTTON, 
+            HWND hBtnDel = CreateWindowExW(0, L"BUTTON", I18n::Tr(L"Удалить", L"Delete"),
+                WS_CHILD | WS_VISIBLE | BS_PUSHBUTTON,
                 536, 528, 76, 32, hWnd, (HMENU)IDC_FUNCS_BTN_DELETE, nullptr, nullptr);
             SendMessageW(hBtnDel, WM_SETFONT, (WPARAM)s_hFuncsFont, TRUE);
 
-            HWND hBtnClose = CreateWindowExW(0, L"BUTTON", L"Закрыть", 
-                WS_CHILD | WS_VISIBLE | BS_PUSHBUTTON, 
+            HWND hBtnClose = CreateWindowExW(0, L"BUTTON", I18n::Tr(L"Закрыть", L"Close"),
+                WS_CHILD | WS_VISIBLE | BS_PUSHBUTTON,
                 620, 528, 85, 32, hWnd, (HMENU)IDC_FUNCS_BTN_CLOSE, nullptr, nullptr);
             SendMessageW(hBtnClose, WM_SETFONT, (WPARAM)s_hFuncsFont, TRUE);
 
@@ -565,19 +583,19 @@ LRESULT CALLBACK FuncsDialog::FuncsWndProc(HWND hWnd, UINT msg, WPARAM wParam, L
                 SendMessageW(s_hFuncsTip, TTM_SETDELAYTIME, TTDT_INITIAL, 350);
                 SendMessageW(s_hFuncsTip, TTM_SETDELAYTIME, TTDT_AUTOPOP, 15000);
                 SendMessageW(s_hFuncsTip, TTM_SETMAXTIPWIDTH, 0, 320);
-                AddTipCtrl(s_hFuncsTip, hWnd, s_hComboCat, L"Фильтр формул по теме (бизнес, кредиты, строительство, конвертация и др.).");
-                AddTipCtrl(s_hFuncsTip, hWnd, s_hSearch, L"Поиск по названию формулы или словам из описания (например: скидка, плитка, кредит).");
-                AddTipCtrl(s_hFuncsTip, hWnd, s_hList, L"Список доступных формул. Клик — показать описание, двойной клик — вставить в калькулятор.");
-                AddTipCtrl(s_hFuncsTip, hWnd, s_hDesc, L"Подробная карточка: назначение формулы, сама запись, параметры и пример.");
-                AddTipCtrl(s_hFuncsTip, hWnd, s_hParamInput, L"Введите значения параметров через ';' (например: 5000; 15) для проверки расчёта прямо здесь.");
-                AddTipCtrl(s_hFuncsTip, hWnd, hBtnCalc, L"Посчитать выбранную формулу с введёнными параметрами.");
-                AddTipCtrl(s_hFuncsTip, hWnd, hBtnInsertCall, L"Вставить вызов формулы в строку ввода калькулятора.");
-                AddTipCtrl(s_hFuncsTip, hWnd, hBtnInsertRes, L"Вставить готовый числовой результат в строку ввода калькулятора.");
-                AddTipCtrl(s_hFuncsTip, hWnd, hBtnCopyRes, L"Скопировать результат расчёта в буфер обмена.");
-                AddTipCtrl(s_hFuncsTip, hWnd, hBtnNew, L"Создать свою собственную формулу и сохранить её в библиотеку.");
-                AddTipCtrl(s_hFuncsTip, hWnd, hBtnEdit, L"Изменить выбранную пользовательскую формулу (или создать копию готовой).");
-                AddTipCtrl(s_hFuncsTip, hWnd, hBtnDel, L"Удалить выбранную пользовательскую формулу (встроенные защищены).");
-                AddTipCtrl(s_hFuncsTip, hWnd, hBtnClose, L"Закрыть окно библиотеки функций.");
+                AddTipCtrl(s_hFuncsTip, hWnd, s_hComboCat, I18n::Tr(L"Фильтр формул по теме (бизнес, кредиты, строительство, конвертация и др.).", L"Filter formulas by category."));
+                AddTipCtrl(s_hFuncsTip, hWnd, s_hSearch, I18n::Tr(L"Поиск по названию формулы или словам из описания (например: скидка, плитка, кредит).", L"Search by name or description keywords."));
+                AddTipCtrl(s_hFuncsTip, hWnd, s_hList, I18n::Tr(L"Список доступных формул. Клик — показать описание, двойной клик — вставить в калькулятор.", L"Available formulas. Click for details; double-click to insert."));
+                AddTipCtrl(s_hFuncsTip, hWnd, s_hDesc, I18n::Tr(L"Подробная карточка: назначение формулы, сама запись, параметры и пример.", L"Formula details: purpose, definition, parameters, and example."));
+                AddTipCtrl(s_hFuncsTip, hWnd, s_hParamInput, I18n::Tr(L"Введите значения параметров через ';' (например: 5000; 15) для проверки расчёта прямо здесь.", L"Enter parameters separated by ';' (e.g. 5000; 15) to test here."));
+                AddTipCtrl(s_hFuncsTip, hWnd, hBtnCalc, I18n::Tr(L"Посчитать выбранную формулу с введёнными параметрами.", L"Evaluate the selected formula with the entered parameters."));
+                AddTipCtrl(s_hFuncsTip, hWnd, hBtnInsertCall, I18n::Tr(L"Вставить вызов формулы в строку ввода калькулятора.", L"Insert the formula call into the calculator input."));
+                AddTipCtrl(s_hFuncsTip, hWnd, hBtnInsertRes, I18n::Tr(L"Вставить готовый числовой результат в строку ввода калькулятора.", L"Insert the calculated result into the calculator input."));
+                AddTipCtrl(s_hFuncsTip, hWnd, hBtnCopyRes, I18n::Tr(L"Скопировать результат расчёта в буфер обмена.", L"Copy the calculated result to clipboard."));
+                AddTipCtrl(s_hFuncsTip, hWnd, hBtnNew, I18n::Tr(L"Создать свою собственную формулу и сохранить её в библиотеку.", L"Create and save a custom formula."));
+                AddTipCtrl(s_hFuncsTip, hWnd, hBtnEdit, I18n::Tr(L"Изменить выбранную пользовательскую формулу (или создать копию готовой).", L"Edit selected user formula (or copy a library formula)."));
+                AddTipCtrl(s_hFuncsTip, hWnd, hBtnDel, I18n::Tr(L"Удалить выбранную пользовательскую формулу (встроенные защищены).", L"Delete selected user formula (built-in ones are protected)."));
+                AddTipCtrl(s_hFuncsTip, hWnd, hBtnClose, I18n::Tr(L"Закрыть окно библиотеки функций.", L"Close Function Library."));
             }
             return 0;
         }
@@ -606,12 +624,12 @@ LRESULT CALLBACK FuncsDialog::FuncsWndProc(HWND hWnd, UINT msg, WPARAM wParam, L
                     if (fn.params.size() == 1 && !s_initialCalcText.empty()) {
                         SetWindowTextW(s_hParamInput, s_initialCalcText.c_str());
                     } else if (fn.params.empty()) {
-                        SetWindowTextW(s_hParamInput, L"(Константа)");
+                        SetWindowTextW(s_hParamInput, I18n::Tr(L"(Константа)", L"(Constant)"));
                     } else {
                         SetWindowTextW(s_hParamInput, L"");
                     }
                     s_lastCalculatedResult = L"";
-                    SetWindowTextW(s_hResultLbl, L"Результат: —");
+                    SetWindowTextW(s_hResultLbl, I18n::Tr(L"Результат: —", L"Result: —"));
                 }
                 return 0;
             }
@@ -635,7 +653,7 @@ LRESULT CALLBACK FuncsDialog::FuncsWndProc(HWND hWnd, UINT msg, WPARAM wParam, L
                     std::wstring callStr;
                     if (fn.params.empty()) {
                         callStr = fn.name;
-                    } else if (!pStr.empty() && pStr != L"(Константа)") {
+                    } else if (!pStr.empty() && pStr != L"(Константа)" && pStr != L"(Constant)") {
                         callStr = fn.name + L"(" + pStr + L")";
                     } else {
                         callStr = fn.name + L"(";
@@ -683,8 +701,10 @@ LRESULT CALLBACK FuncsDialog::FuncsWndProc(HWND hWnd, UINT msg, WPARAM wParam, L
                 if (sel != LB_ERR && sel < static_cast<int>(s_filteredIndices.size()) && s_pUdfEngine) {
                     const auto& fn = s_pUdfEngine->GetAllFunctions()[s_filteredIndices[sel]];
                     if (fn.isInternal) {
-                        MessageBoxW(hWnd, L"Встроенную функцию ядра изменить нельзя. Создайте новую формулу с другим именем.",
-                                    L"Редактор формул", MB_OK | MB_ICONINFORMATION);
+                        MessageBoxW(hWnd, I18n::Tr(
+                                        L"Встроенную функцию ядра изменить нельзя. Создайте новую формулу с другим именем.",
+                                        L"Built-in core functions cannot be modified. Create a new formula with another name."),
+                                    I18n::Tr(L"Редактор формул", L"Formula Editor"), MB_OK | MB_ICONINFORMATION);
                     } else if (OpenUdfEditor(hWnd, &fn)) {
                         PopulateCategories();
                         UpdateFuncsList();
@@ -698,13 +718,15 @@ LRESULT CALLBACK FuncsDialog::FuncsWndProc(HWND hWnd, UINT msg, WPARAM wParam, L
                 if (sel != LB_ERR && sel < static_cast<int>(s_filteredIndices.size()) && s_pUdfEngine) {
                     const auto& fn = s_pUdfEngine->GetAllFunctions()[s_filteredIndices[sel]];
                     if (!fn.isUserDefined) {
-                        MessageBoxW(hWnd, L"Удалять можно только пользовательские формулы (из Пользовательские.udf).",
-                                    L"Удаление формулы", MB_OK | MB_ICONINFORMATION);
-                    } else if (MessageBoxW(hWnd, (L"Удалить формулу «" + fn.name + L"»?").c_str(),
-                                           L"Подтверждение", MB_YESNO | MB_ICONQUESTION) == IDYES) {
+                        MessageBoxW(hWnd, I18n::Tr(
+                                        L"Удалять можно только пользовательские формулы (из Пользовательские.udf).",
+                                        L"Only user-defined formulas (from Пользовательские.udf) can be deleted."),
+                                    I18n::Tr(L"Удаление формулы", L"Delete Formula"), MB_OK | MB_ICONINFORMATION);
+                    } else if (MessageBoxW(hWnd, (I18n::TrS(L"Удалить формулу «", L"Delete formula \"") + fn.name + I18n::TrS(L"»?", L"\"?")).c_str(),
+                                           I18n::Tr(L"Подтверждение", L"Confirm"), MB_YESNO | MB_ICONQUESTION) == IDYES) {
                         std::wstring err;
                         if (!s_pUdfEngine->DeleteUserFunction(fn.name, err)) {
-                            MessageBoxW(hWnd, err.c_str(), L"Ошибка", MB_OK | MB_ICONWARNING);
+                            MessageBoxW(hWnd, err.c_str(), I18n::Tr(L"Ошибка", L"Error"), MB_OK | MB_ICONWARNING);
                         } else {
                             PopulateCategories();
                             UpdateFuncsList();
@@ -767,7 +789,8 @@ void FuncsDialog::Show(HWND hParent, Core::UdfEngine& udfEngine, Core::MathEngin
     int y = (GetSystemMetrics(SM_CYSCREEN) - winH) / 2;
 
     HWND hWnd = CreateWindowExW(exStyle, L"ZNumLockFuncsWnd", 
-                                L"Библиотека формул, конвертеров и функций — ZNumLock Calculator", 
+                                I18n::Tr(L"Библиотека формул, конвертеров и функций — ZNumLock Calculator",
+                                         L"Function, Converter & Formula Library — ZNumLock Calculator"), 
                                 style, x, y, winW, winH, hParent, nullptr, hInstance, nullptr);
 
     if (hIconBig) SendMessageW(hWnd, WM_SETICON, ICON_BIG, (LPARAM)hIconBig);

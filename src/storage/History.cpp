@@ -1,4 +1,5 @@
 #include "History.h"
+#include "../core/I18n.h"
 #include <fstream>
 #include <sstream>
 #include <windows.h>
@@ -145,10 +146,11 @@ bool History::ExportToFile(const std::wstring& filePath) const {
     DWORD written = 0;
     WriteFile(hFile, bom, 3, &written, nullptr);
 
-    std::wstring header = L"=== История вычислений ZNumLock Calculator ===\r\n"
-                          L"Дата экспорта: " + GetCurrentTimeString() + L"\r\n"
-                          L"Всего записей: " + std::to_wstring(m_items.size()) + L"\r\n"
-                          L"==============================================\r\n\r\n";
+    std::wstring header = I18n::TrS(
+        L"=== История вычислений ZNumLock Calculator ===\r\nДата экспорта: ",
+        L"=== ZNumLock Calculator History ===\r\nExport date: ") + GetCurrentTimeString() +
+        I18n::TrS(L"\r\nВсего записей: ", L"\r\nTotal entries: ") + std::to_wstring(m_items.size()) +
+        L"\r\n==============================================\r\n\r\n";
 
     int utf8Len = WideCharToMultiByte(CP_UTF8, 0, header.c_str(), -1, nullptr, 0, nullptr, nullptr);
     if (utf8Len > 0) {
@@ -200,7 +202,7 @@ bool History::ExportToCsv(const std::wstring& filePath) const {
         return res;
     };
 
-    writeUtf8(L"Дата;Выражение;Результат;Комментарий\r\n");
+    writeUtf8(I18n::Tr(L"Дата;Выражение;Результат;Комментарий\r\n", L"Date;Expression;Result;Comment\r\n"));
     for (const auto& item : m_items) {
         writeUtf8(escCsv(item.timestamp) + L";" + escCsv(item.expression) + L";" + escCsv(item.result) + L";" + escCsv(item.comment) + L"\r\n");
     }

@@ -1,4 +1,5 @@
 #include "NotepadDialog.h"
+#include "../core/I18n.h"
 #include "../core/MathEngine.h"
 #include "../core/UdfEngine.h"
 #include "../core/Parser.h"
@@ -83,7 +84,7 @@ static void RecalculateNotepad() {
     bool seq = s_pSettings ? s_pSettings->sequentialEval : false;
 
     auto fmtVal = [&](const Core::Value& v) {
-        if (v.IsError()) return L"Ошибка: " + v.errorMsg;
+        if (v.IsError()) return I18n::TrS(L"Ошибка: ", L"Error: ") + v.errorMsg;
         std::wstring s = v.FormatDec(precision, groupDigits);
         if (comma) {
             for (wchar_t& ch : s) if (ch == L'.') ch = L',';
@@ -155,10 +156,13 @@ static std::wstring BuildCombinedText() {
 }
 
 static void SaveNotepadFile(HWND hWnd) {
-    wchar_t szFile[MAX_PATH] = L"расчёт.txt";
+    wchar_t szFile[MAX_PATH] = {};
+    wcscpy_s(szFile, I18n::Tr(L"расчёт.txt", L"calculation.txt"));
     OPENFILENAMEW ofn = { sizeof(OPENFILENAMEW) };
     ofn.hwndOwner = hWnd;
-    ofn.lpstrFilter = L"Текстовые файлы (*.txt)\0*.txt\0Все файлы (*.*)\0*.*\0";
+    ofn.lpstrFilter = I18n::IsEn()
+        ? L"Text files (*.txt)\0*.txt\0All files (*.*)\0*.*\0"
+        : L"Текстовые файлы (*.txt)\0*.txt\0Все файлы (*.*)\0*.*\0";
     ofn.lpstrFile = szFile;
     ofn.nMaxFile = MAX_PATH;
     ofn.Flags = OFN_OVERWRITEPROMPT | OFN_PATHMUSTEXIST;
@@ -168,7 +172,7 @@ static void SaveNotepadFile(HWND hWnd) {
     std::wstring text = GetWindowTextStr(s_hInput);
     HANDLE hFile = CreateFileW(szFile, GENERIC_WRITE, 0, nullptr, CREATE_ALWAYS, FILE_ATTRIBUTE_NORMAL, nullptr);
     if (hFile == INVALID_HANDLE_VALUE) {
-        MessageBoxW(hWnd, L"Не удалось сохранить файл.", L"Ошибка", MB_OK | MB_ICONERROR);
+        MessageBoxW(hWnd, I18n::Tr(L"Не удалось сохранить файл.", L"Failed to save file."), I18n::Tr(L"Ошибка", L"Error"), MB_OK | MB_ICONERROR);
         return;
     }
     unsigned char bom[3] = { 0xEF, 0xBB, 0xBF };
@@ -187,7 +191,9 @@ static void LoadNotepadFile(HWND hWnd) {
     wchar_t szFile[MAX_PATH] = L"";
     OPENFILENAMEW ofn = { sizeof(OPENFILENAMEW) };
     ofn.hwndOwner = hWnd;
-    ofn.lpstrFilter = L"Текстовые файлы (*.txt)\0*.txt\0Все файлы (*.*)\0*.*\0";
+    ofn.lpstrFilter = I18n::IsEn()
+        ? L"Text files (*.txt)\0*.txt\0All files (*.*)\0*.*\0"
+        : L"Текстовые файлы (*.txt)\0*.txt\0Все файлы (*.*)\0*.*\0";
     ofn.lpstrFile = szFile;
     ofn.nMaxFile = MAX_PATH;
     ofn.Flags = OFN_FILEMUSTEXIST | OFN_PATHMUSTEXIST;
@@ -221,16 +227,20 @@ LRESULT CALLBACK NotepadDialog::NotepadWndProc(HWND hWnd, UINT msg, WPARAM wPara
             }
 
             HWND hHint = CreateWindowExW(0, L"STATIC",
-                L"Мини-блокнот: 1 строка = 1 расчёт. Переменные задаются через ':=' — меняете число сверху, итог пересчитывается сам.",
+                I18n::Tr(
+                    L"Мини-блокнот: 1 строка = 1 расчёт. Переменные задаются через ':=' — меняете число сверху, итог пересчитывается сам.",
+                    L"Notepad: 1 line = 1 calculation. Assign variables with ':=' — change any number above and totals recalculate live."),
                 WS_CHILD | WS_VISIBLE, 15, 10, 610, 22, hWnd, nullptr, nullptr, nullptr);
             SendMessageW(hHint, WM_SETFONT, (WPARAM)s_hFontUI, TRUE);
 
-            HWND hHelp = CreateWindowExW(0, L"BUTTON", L"? Справка",
+            HWND hHelp = CreateWindowExW(0, L"BUTTON", I18n::Tr(L"? Справка", L"? Help"),
                 WS_CHILD | WS_VISIBLE | BS_PUSHBUTTON, 630, 6, 75, 25, hWnd, (HMENU)IDC_NP_BTN_HELP, nullptr, nullptr);
             SendMessageW(hHelp, WM_SETFONT, (WPARAM)s_hFontUI, TRUE);
 
             s_hInput = CreateWindowExW(WS_EX_CLIENTEDGE, L"EDIT",
-                L"цена := 1 200 // цена за штуку\r\nколво := 5 // количество\r\nсумма := цена * колво\r\nсумма - 10% // итог со скидкой 10%",
+                I18n::Tr(
+                    L"цена := 1 200 // цена за штуку\r\nколво := 5 // количество\r\nсумма := цена * колво\r\nсумма - 10% // итог со скидкой 10%",
+                    L"price := 1 200 // unit price\r\nqty := 5 // quantity\r\nsubtotal := price * qty\r\nsubtotal - 10% // total with 10% discount"),
                 WS_CHILD | WS_VISIBLE | ES_MULTILINE | ES_AUTOVSCROLL | ES_AUTOHSCROLL | ES_WANTRETURN | WS_VSCROLL,
                 15, 36, 440, 360, hWnd, (HMENU)IDC_NP_EDIT_INPUT, nullptr, nullptr);
             SendMessageW(s_hInput, WM_SETFONT, (WPARAM)s_hFontMono, TRUE);
@@ -240,27 +250,27 @@ LRESULT CALLBACK NotepadDialog::NotepadWndProc(HWND hWnd, UINT msg, WPARAM wPara
                 462, 36, 243, 360, hWnd, (HMENU)IDC_NP_EDIT_RESULTS, nullptr, nullptr);
             SendMessageW(s_hResults, WM_SETFONT, (WPARAM)s_hFontMono, TRUE);
 
-            HWND hCopy = CreateWindowExW(0, L"BUTTON", L"Копировать всё",
+            HWND hCopy = CreateWindowExW(0, L"BUTTON", I18n::Tr(L"Копировать всё", L"Copy all"),
                 WS_CHILD | WS_VISIBLE | BS_PUSHBUTTON, 15, 408, 125, 30, hWnd, (HMENU)IDC_NP_BTN_COPY_ALL, nullptr, nullptr);
             SendMessageW(hCopy, WM_SETFONT, (WPARAM)s_hFontUI, TRUE);
 
-            HWND hIns = CreateWindowExW(0, L"BUTTON", L"↵ Итог в калькулятор",
+            HWND hIns = CreateWindowExW(0, L"BUTTON", I18n::Tr(L"↵ Итог в калькулятор", L"↵ Send result"),
                 WS_CHILD | WS_VISIBLE | BS_DEFPUSHBUTTON, 146, 408, 160, 30, hWnd, (HMENU)IDC_NP_BTN_INSERT_LAST, nullptr, nullptr);
             SendMessageW(hIns, WM_SETFONT, (WPARAM)s_hFontUI, TRUE);
 
-            HWND hSave = CreateWindowExW(0, L"BUTTON", L"Сохранить...",
+            HWND hSave = CreateWindowExW(0, L"BUTTON", I18n::Tr(L"Сохранить...", L"Save..."),
                 WS_CHILD | WS_VISIBLE | BS_PUSHBUTTON, 312, 408, 100, 30, hWnd, (HMENU)IDC_NP_BTN_SAVE, nullptr, nullptr);
             SendMessageW(hSave, WM_SETFONT, (WPARAM)s_hFontUI, TRUE);
 
-            HWND hLoad = CreateWindowExW(0, L"BUTTON", L"Открыть...",
+            HWND hLoad = CreateWindowExW(0, L"BUTTON", I18n::Tr(L"Открыть...", L"Open..."),
                 WS_CHILD | WS_VISIBLE | BS_PUSHBUTTON, 418, 408, 95, 30, hWnd, (HMENU)IDC_NP_BTN_LOAD, nullptr, nullptr);
             SendMessageW(hLoad, WM_SETFONT, (WPARAM)s_hFontUI, TRUE);
 
-            HWND hClear = CreateWindowExW(0, L"BUTTON", L"Очистить",
+            HWND hClear = CreateWindowExW(0, L"BUTTON", I18n::Tr(L"Очистить", L"Clear"),
                 WS_CHILD | WS_VISIBLE | BS_PUSHBUTTON, 519, 408, 90, 30, hWnd, (HMENU)IDC_NP_BTN_CLEAR, nullptr, nullptr);
             SendMessageW(hClear, WM_SETFONT, (WPARAM)s_hFontUI, TRUE);
 
-            HWND hClose = CreateWindowExW(0, L"BUTTON", L"Закрыть",
+            HWND hClose = CreateWindowExW(0, L"BUTTON", I18n::Tr(L"Закрыть", L"Close"),
                 WS_CHILD | WS_VISIBLE | BS_PUSHBUTTON, 615, 408, 90, 30, hWnd, (HMENU)IDC_NP_BTN_CLOSE, nullptr, nullptr);
             SendMessageW(hClose, WM_SETFONT, (WPARAM)s_hFontUI, TRUE);
 
@@ -275,15 +285,15 @@ LRESULT CALLBACK NotepadDialog::NotepadWndProc(HWND hWnd, UINT msg, WPARAM wPara
                 SendMessageW(s_hNpTip, TTM_SETDELAYTIME, TTDT_INITIAL, 350);
                 SendMessageW(s_hNpTip, TTM_SETDELAYTIME, TTDT_AUTOPOP, 15000);
                 SendMessageW(s_hNpTip, TTM_SETMAXTIPWIDTH, 0, 320);
-                AddNpTip(hWnd, hHelp, L"Подробная инструкция и примеры использования мини-блокнота.");
-                AddNpTip(hWnd, s_hInput, L"Пишите по одному выражению на строку. Имя переменной задаётся через ':=' (например: цена := 1200). Заметки — после '//'.");
-                AddNpTip(hWnd, s_hResults, L"Автоматически рассчитанные ответы на каждую строку слева (обновляются мгновенно).");
-                AddNpTip(hWnd, hCopy, L"Скопировать все строки вместе с полученными ответами в буфер обмена.");
-                AddNpTip(hWnd, hIns, L"Вставить последний посчитанный ответ обратно в главное окно калькулятора.");
-                AddNpTip(hWnd, hSave, L"Сохранить этот расчёт в текстовый файл (.txt), чтобы использовать снова.");
-                AddNpTip(hWnd, hLoad, L"Загрузить ранее сохранённый расчёт из файла (.txt).");
-                AddNpTip(hWnd, hClear, L"Очистить весь текст в блокноте.");
-                AddNpTip(hWnd, hClose, L"Закрыть мини-блокнот.");
+                AddNpTip(hWnd, hHelp, I18n::Tr(L"Подробная инструкция и примеры использования мини-блокнота.", L"Detailed instructions and examples for the calculation notepad."));
+                AddNpTip(hWnd, s_hInput, I18n::Tr(L"Пишите по одному выражению на строку. Имя переменной задаётся через ':=' (например: цена := 1200). Заметки — после '//'.", L"Write one expression per line. Assign variables with ':=' (e.g. price := 1200). Comments follow '//'."));
+                AddNpTip(hWnd, s_hResults, I18n::Tr(L"Автоматически рассчитанные ответы на каждую строку слева (обновляются мгновенно).", L"Live-calculated results for each line on the left."));
+                AddNpTip(hWnd, hCopy, I18n::Tr(L"Скопировать все строки вместе с полученными ответами в буфер обмена.", L"Copy all lines together with their results to the clipboard."));
+                AddNpTip(hWnd, hIns, I18n::Tr(L"Вставить последний посчитанный ответ обратно в главное окно калькулятора.", L"Send the last calculated result back to the main calculator input."));
+                AddNpTip(hWnd, hSave, I18n::Tr(L"Сохранить этот расчёт в текстовый файл (.txt), чтобы использовать снова.", L"Save these calculations to a .txt file for reuse."));
+                AddNpTip(hWnd, hLoad, I18n::Tr(L"Загрузить ранее сохранённый расчёт из файла (.txt).", L"Load a saved calculation from a .txt file."));
+                AddNpTip(hWnd, hClear, I18n::Tr(L"Очистить весь текст в блокноте.", L"Clear all text in the notepad."));
+                AddNpTip(hWnd, hClose, I18n::Tr(L"Закрыть мини-блокнот.", L"Close the calculation notepad."));
             }
             return 0;
         }
@@ -321,16 +331,27 @@ LRESULT CALLBACK NotepadDialog::NotepadWndProc(HWND hWnd, UINT msg, WPARAM wPara
             }
             if (id == IDC_NP_BTN_HELP) {
                 MessageBoxW(hWnd,
-                    L"Как пользоваться мини-блокнотом расчётов:\n\n"
-                    L"1. Каждая строка считается отдельно сверху вниз.\n"
-                    L"2. Можно давать числам имена через ':=' — например:\n"
-                    L"     цена := 1 200\n"
-                    L"     колво := 5\n"
-                    L"     цена * колво\n"
-                    L"3. Поменяйте любое число сверху — все строки ниже пересчитаются автоматически!\n"
-                    L"4. Всё, что написано после '//', считается заметкой для вас.\n"
-                    L"5. Можно использовать все функции из библиотеки (Skidka, LoanPmt, sqrt и др.).",
-                    L"Справка — Мини-блокнот расчётов", MB_OK | MB_ICONINFORMATION);
+                    I18n::Tr(
+                        L"Как пользоваться мини-блокнотом расчётов:\n\n"
+                        L"1. Каждая строка считается отдельно сверху вниз.\n"
+                        L"2. Можно давать числам имена через ':=' — например:\n"
+                        L"     цена := 1 200\n"
+                        L"     колво := 5\n"
+                        L"     цена * колво\n"
+                        L"3. Поменяйте любое число сверху — все строки ниже пересчитаются автоматически!\n"
+                        L"4. Всё, что написано после '//', считается заметкой для вас.\n"
+                        L"5. Можно использовать все функции из библиотеки (Skidka, LoanPmt, sqrt и др.).",
+                        L"How to use the Calculation Notepad:\n\n"
+                        L"1. Each line is evaluated from top to bottom.\n"
+                        L"2. Name values with ':=' — for example:\n"
+                        L"     price := 1 200\n"
+                        L"     qty := 5\n"
+                        L"     price * qty\n"
+                        L"3. Change any number above — all lines below recalculate instantly!\n"
+                        L"4. Anything after '//' is treated as a comment.\n"
+                        L"5. All library functions are available (Skidka, LoanPmt, sqrt, etc.)."),
+                    I18n::Tr(L"Справка — Мини-блокнот расчётов", L"Help — Calculation Notepad"),
+                    MB_OK | MB_ICONINFORMATION);
                 return 0;
             }
             if (id == IDC_NP_BTN_CLOSE) {
@@ -379,7 +400,7 @@ void NotepadDialog::Show(HWND hParent, Core::MathEngine& mathEngine, Core::UdfEn
     int y = (GetSystemMetrics(SM_CYSCREEN) - winH) / 2;
 
     HWND hWnd = CreateWindowExW(exStyle, L"ZNumLockNotepadWnd",
-        L"Мини-блокнот расчётов — ZNumLock Calculator",
+        I18n::Tr(L"Мини-блокнот расчётов — ZNumLock Calculator", L"Calculation Notepad — ZNumLock Calculator"),
         style, x, y, winW, winH, hParent, nullptr, hInstance, nullptr);
 
     if (hIconBig) SendMessageW(hWnd, WM_SETICON, ICON_BIG, (LPARAM)hIconBig);

@@ -1,4 +1,5 @@
 #include "CurrencyRates.h"
+#include "../core/I18n.h"
 #include <windows.h>
 #include <winhttp.h>
 #include <sstream>
@@ -39,31 +40,34 @@ void CurrencyRates::InitDefaults() {
         { L"AED", 3.6725 },
         { L"TRY", 35.0 }
     };
-    m_lastUpdated = L"Базовые офлайн-курсы (нажмите «Обновить»)";
+    m_lastUpdated = L"";
     m_usingFallback = true;
     RebuildList();
 }
 
 void CurrencyRates::RebuildList() {
-    static const struct { const wchar_t* code; const wchar_t* name; } meta[] = {
-        { L"USD", L"USD — Доллар США" },
-        { L"EUR", L"EUR — Евро" },
-        { L"RUB", L"RUB — Российский рубль" },
-        { L"KZT", L"KZT — Казахстанский тенге" },
-        { L"CNY", L"CNY — Китайский юань" },
-        { L"BYN", L"BYN — Белорусский рубль" },
-        { L"UAH", L"UAH — Украинская гривна" },
-        { L"UZS", L"UZS — Узбекский сум" },
-        { L"KGS", L"KGS — Киргизский сом" },
-        { L"GBP", L"GBP — Фунт стерлингов" },
-        { L"AED", L"AED — Дирхам ОАЭ" },
-        { L"TRY", L"TRY — Турецкая лира" }
+    static const struct { const wchar_t* code; const wchar_t* nameRu; const wchar_t* nameEn; } meta[] = {
+        { L"USD", L"USD — Доллар США", L"USD — US Dollar" },
+        { L"EUR", L"EUR — Евро", L"EUR — Euro" },
+        { L"RUB", L"RUB — Российский рубль", L"RUB — Russian Ruble" },
+        { L"KZT", L"KZT — Казахстанский тенге", L"KZT — Kazakhstani Tenge" },
+        { L"CNY", L"CNY — Китайский юань", L"CNY — Chinese Yuan" },
+        { L"BYN", L"BYN — Белорусский рубль", L"BYN — Belarusian Ruble" },
+        { L"UAH", L"UAH — Украинская гривна", L"UAH — Ukrainian Hryvnia" },
+        { L"UZS", L"UZS — Узбекский сум", L"UZS — Uzbekistani Sum" },
+        { L"KGS", L"KGS — Киргизский сом", L"KGS — Kyrgyzstani Som" },
+        { L"GBP", L"GBP — Фунт стерлингов", L"GBP — British Pound" },
+        { L"AED", L"AED — Дирхам ОАЭ", L"AED — UAE Dirham" },
+        { L"TRY", L"TRY — Турецкая лира", L"TRY — Turkish Lira" }
     };
+    if (m_usingFallback) {
+        m_lastUpdated = I18n::Tr(L"Базовые офлайн-курсы (нажмите «Обновить»)", L"Default offline rates (click Refresh)");
+    }
     m_currencies.clear();
     for (const auto& m : meta) {
         auto it = m_ratesPerUsd.find(m.code);
         double rate = (it != m_ratesPerUsd.end()) ? it->second : 1.0;
-        m_currencies.push_back({ m.code, m.name, rate });
+        m_currencies.push_back({ m.code, I18n::Tr(m.nameRu, m.nameEn), rate });
     }
 }
 
@@ -124,7 +128,7 @@ bool CurrencyRates::FetchOnline(std::wstring& outMessage) {
     HINTERNET hSession = WinHttpOpen(L"ZNumLockCalc/1.0.0", WINHTTP_ACCESS_TYPE_DEFAULT_PROXY,
                                      WINHTTP_NO_PROXY_NAME, WINHTTP_NO_PROXY_BYPASS, 0);
     if (!hSession) {
-        outMessage = L"Не удалось инициализировать WinHTTP.";
+        outMessage = I18n::Tr(L"Не удалось инициализировать WinHTTP.", L"Failed to initialize WinHTTP.");
         return false;
     }
 
@@ -133,7 +137,7 @@ bool CurrencyRates::FetchOnline(std::wstring& outMessage) {
     HINTERNET hConnect = WinHttpConnect(hSession, L"open.er-api.com", INTERNET_DEFAULT_HTTPS_PORT, 0);
     if (!hConnect) {
         WinHttpCloseHandle(hSession);
-        outMessage = L"Нет подключения к серверу курсов валют.";
+        outMessage = I18n::Tr(L"Нет подключения к серверу курсов валют.", L"Cannot connect to exchange rate server.");
         return false;
     }
 
@@ -143,7 +147,7 @@ bool CurrencyRates::FetchOnline(std::wstring& outMessage) {
     if (!hRequest) {
         WinHttpCloseHandle(hConnect);
         WinHttpCloseHandle(hSession);
-        outMessage = L"Не удалось создать HTTPS-запрос.";
+        outMessage = I18n::Tr(L"Не удалось создать HTTPS-запрос.", L"Failed to create HTTPS request.");
         return false;
     }
 
@@ -174,13 +178,17 @@ bool CurrencyRates::FetchOnline(std::wstring& outMessage) {
     WinHttpCloseHandle(hSession);
 
     if (!ok) {
-        outMessage = L"Не удалось получить курсы (нет интернета или прокси). Используется локальный кэш.";
+        outMessage = I18n::Tr(
+            L"Не удалось получить курсы (нет интернета или прокси). Используется локальный кэш.",
+            L"Failed to fetch rates (no internet or proxy issue). Using local cache.");
         return false;
     }
 
     size_t ratesPos = body.find("\"rates\"");
     if (ratesPos == std::string::npos) {
-        outMessage = L"Неожиданный ответ сервера. Используется локальный кэш.";
+        outMessage = I18n::Tr(
+            L"Неожиданный ответ сервера. Используется локальный кэш.",
+            L"Unexpected server response. Using local cache.");
         return false;
     }
     std::string ratesJson = body.substr(ratesPos);
@@ -198,7 +206,7 @@ bool CurrencyRates::FetchOnline(std::wstring& outMessage) {
     }
 
     if (updated == 0) {
-        outMessage = L"Не удалось разобрать курсы из ответа сервера.";
+        outMessage = I18n::Tr(L"Не удалось разобрать курсы из ответа сервера.", L"Failed to parse exchange rates from server response.");
         return false;
     }
 
@@ -211,7 +219,9 @@ bool CurrencyRates::FetchOnline(std::wstring& outMessage) {
     RebuildList();
     SaveCache();
 
-    outMessage = L"Курсы успешно обновлены (" + std::to_wstring(updated) + L" валют) — " + m_lastUpdated;
+    outMessage = I18n::TrS(L"Курсы успешно обновлены (", L"Rates updated (") +
+                 std::to_wstring(updated) +
+                 I18n::TrS(L" валют) — ", L" currencies) — ") + m_lastUpdated;
     return true;
 }
 

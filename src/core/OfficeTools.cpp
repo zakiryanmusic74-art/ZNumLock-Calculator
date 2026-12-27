@@ -1,4 +1,5 @@
 #include "OfficeTools.h"
+#include "I18n.h"
 #include <algorithm>
 #include <cmath>
 #include <cwctype>
@@ -221,6 +222,122 @@ std::wstring NumberToRussianWords(double amount, WordsCurrency currency) {
     return out;
 }
 
+static std::wstring TriadToEnglishWords(int triad) {
+    if (triad == 0) return L"";
+    static const wchar_t* ones[] = {
+        L"", L"one", L"two", L"three", L"four", L"five", L"six", L"seven", L"eight", L"nine",
+        L"ten", L"eleven", L"twelve", L"thirteen", L"fourteen", L"fifteen", L"sixteen",
+        L"seventeen", L"eighteen", L"nineteen"
+    };
+    static const wchar_t* tens[] = {
+        L"", L"", L"twenty", L"thirty", L"forty", L"fifty", L"sixty", L"seventy", L"eighty", L"ninety"
+    };
+    std::wstring res;
+    int h = triad / 100;
+    int rem = triad % 100;
+    if (h > 0) {
+        res += ones[h];
+        res += L" hundred";
+    }
+    if (rem > 0) {
+        if (!res.empty()) res += L" ";
+        if (rem < 20) {
+            res += ones[rem];
+        } else {
+            res += tens[rem / 10];
+            if (rem % 10 > 0) {
+                res += L"-";
+                res += ones[rem % 10];
+            }
+        }
+    }
+    return res;
+}
+
+static std::wstring IntegerToEnglishWords(int64_t n) {
+    if (n == 0) return L"zero";
+    static const wchar_t* scales[] = { L"", L"thousand", L"million", L"billion", L"trillion" };
+    std::vector<std::wstring> parts;
+    int scaleIdx = 0;
+    while (n > 0 && scaleIdx < 5) {
+        int triad = static_cast<int>(n % 1000);
+        if (triad > 0) {
+            std::wstring chunk = TriadToEnglishWords(triad);
+            if (scaleIdx > 0) {
+                chunk += L" ";
+                chunk += scales[scaleIdx];
+            }
+            parts.push_back(chunk);
+        }
+        n /= 1000;
+        scaleIdx++;
+    }
+    std::wstring out;
+    for (int i = static_cast<int>(parts.size()) - 1; i >= 0; --i) {
+        if (!out.empty()) out += L" ";
+        out += parts[i];
+    }
+    return out;
+}
+
+std::wstring NumberToEnglishWords(double amount, WordsCurrency currency) {
+    if (!std::isfinite(amount)) return L"Invalid number";
+    bool neg = amount < 0.0;
+    double absVal = std::abs(amount);
+    if (absVal > 999999999999999.0) return L"Number is too large";
+
+    int64_t totalCents = static_cast<int64_t>(std::llround(absVal * 100.0));
+    int64_t intPart = totalCents / 100;
+    int fracPart = static_cast<int>(totalCents % 100);
+
+    std::wstring out;
+    if (neg) out += L"minus ";
+    out += IntegerToEnglishWords(intPart);
+
+    if (currency == WordsCurrency::None) {
+        if (fracPart > 0) {
+            out += L" point ";
+            if (fracPart < 10) out += L"zero ";
+            out += IntegerToEnglishWords(fracPart);
+        }
+    } else {
+        struct CurNames { const wchar_t* s; const wchar_t* p; const wchar_t* subS; const wchar_t* subP; };
+        static const CurNames names[] = {
+            { L"", L"", L"", L"" },
+            { L"ruble", L"rubles", L"kopeck", L"kopecks" },
+            { L"tenge", L"tenge", L"tiyn", L"tiyn" },
+            { L"US dollar", L"US dollars", L"cent", L"cents" },
+            { L"euro", L"euros", L"cent", L"cents" },
+            { L"yuan", L"yuan", L"fen", L"fen" },
+            { L"Belarusian ruble", L"Belarusian rubles", L"kopeck", L"kopecks" },
+            { L"hryvnia", L"hryvnias", L"kopeck", L"kopecks" },
+            { L"Uzbek sum", L"Uzbek sums", L"tiyin", L"tiyin" },
+            { L"Kyrgyz som", L"Kyrgyz soms", L"tyiyn", L"tyiyn" },
+            { L"pound sterling", L"pounds sterling", L"penny", L"pence" },
+            { L"UAE dirham", L"UAE dirhams", L"fils", L"fils" },
+            { L"Turkish lira", L"Turkish liras", L"kurus", L"kurus" }
+        };
+        int idx = static_cast<int>(currency);
+        if (idx < 1 || idx > 12) idx = 1;
+        out += L" ";
+        out += (intPart == 1) ? names[idx].s : names[idx].p;
+        wchar_t fracBuf[8];
+        swprintf_s(fracBuf, L"%02d", fracPart);
+        out += L" ";
+        out += fracBuf;
+        out += L" ";
+        out += (fracPart == 1) ? names[idx].subS : names[idx].subP;
+    }
+
+    if (!out.empty()) out[0] = towupper(out[0]);
+    return out;
+}
+
+std::wstring NumberToWords(double amount, WordsCurrency currency) {
+    return I18n::IsEn() ? NumberToEnglishWords(amount, currency)
+                        : NumberToRussianWords(amount, currency);
+}
+
 std::vector<double> ParseNumbersColumn(const std::wstring& text) {
     std::vector<double> result;
     std::wstring token;
@@ -325,10 +442,10 @@ std::wstring BuildVatTableTsv(double amount, double vatRatePercent, bool amountI
 
     std::wstring rateStr = ApplyComma(Value(vatRatePercent).FormatDec(-1, false), useComma);
     std::wstringstream wss;
-    wss << L"Показатель\tСумма\r\n"
-        << L"Сумма без НДС\t" << fmt(net) << L"\r\n"
-        << L"НДС (" << rateStr << L"%)\t" << fmt(vat) << L"\r\n"
-        << L"Итого с НДС\t" << fmt(gross);
+    wss << I18n::Tr(L"Показатель\tСумма\r\n", L"Item\tAmount\r\n")
+        << I18n::Tr(L"Сумма без НДС\t", L"Net (excl. VAT)\t") << fmt(net) << L"\r\n"
+        << I18n::Tr(L"НДС (", L"VAT (") << rateStr << L"%)\t" << fmt(vat) << L"\r\n"
+        << I18n::Tr(L"Итого с НДС\t", L"Total (incl. VAT)\t") << fmt(gross);
     return wss.str();
 }
 

@@ -2,6 +2,7 @@
 #include <commctrl.h>
 #include "ui/MainWindow.h"
 #include "platform/KeyboardHook.h"
+#include "core/I18n.h"
 
 #pragma comment(lib, "comctl32.lib")
 
@@ -28,7 +29,10 @@ int WINAPI wWinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPWSTR lpCmdLi
 
     // Initialize and run main window
     if (!UI::MainWindow::Instance().Initialize(hInstance, nCmdShow)) {
-        MessageBoxW(nullptr, L"Не удалось инициализировать окно калькулятора.", L"Ошибка запуска", MB_OK | MB_ICONERROR);
+        MessageBoxW(nullptr,
+            I18n::Tr(L"Не удалось инициализировать окно калькулятора.", L"Failed to initialize calculator window."),
+            I18n::Tr(L"Ошибка запуска", L"Startup Error"),
+            MB_OK | MB_ICONERROR);
         CloseHandle(hMutex);
         return 1;
     }

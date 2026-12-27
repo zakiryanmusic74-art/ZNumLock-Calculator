@@ -1,4 +1,5 @@
 #include "Value.h"
+#include "I18n.h"
 #include <algorithm>
 #include <bitset>
 #include <cmath>
@@ -252,7 +253,7 @@ Value Value::operator/(const Value& other) const {
 
     double denom = other.AsDouble();
     if (std::abs(denom) < 1e-15) {
-        return Value::MakeError(L"Деление на ноль");
+        return Value::MakeError(I18n::Tr(L"Деление на ноль", L"Division by zero"));
     }
     if (type == ValueType::Time && other.type == ValueType::Time) {
         return Value(timeSeconds / other.timeSeconds);
@@ -274,7 +275,7 @@ Value Value::Pow(const Value& other) const {
     double base = AsDouble();
     double exp = other.AsDouble();
     if (base < 0 && std::floor(exp) != exp) {
-        return Value::MakeError(L"Отрицательное число в дробной степени");
+        return Value::MakeError(I18n::Tr(L"Отрицательное число в дробной степени", L"Negative base with fractional exponent"));
     }
     return Value(std::pow(base, exp));
 }
@@ -283,7 +284,7 @@ Value Value::Div(const Value& other) const {
     if (IsError()) return *this;
     if (other.IsError()) return other;
     int64_t b = other.AsInt64();
-    if (b == 0) return Value::MakeError(L"Деление на ноль в div");
+    if (b == 0) return Value::MakeError(I18n::Tr(L"Деление на ноль в div", L"Division by zero in div"));
     return Value(AsInt64() / b);
 }
 
@@ -291,7 +292,7 @@ Value Value::Mod(const Value& other) const {
     if (IsError()) return *this;
     if (other.IsError()) return other;
     int64_t b = other.AsInt64();
-    if (b == 0) return Value::MakeError(L"Деление на ноль в mod");
+    if (b == 0) return Value::MakeError(I18n::Tr(L"Деление на ноль в mod", L"Division by zero in mod"));
     return Value(AsInt64() % b);
 }
 
