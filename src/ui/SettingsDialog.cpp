@@ -51,7 +51,8 @@ enum {
     IDC_COMBO_SUFFIX = 237,
     IDC_SLIDER_OPACITY = 238,
     IDC_LBL_OPACITY_VAL = 239,
-    IDC_COMBO_LANGUAGE = 240
+    IDC_COMBO_LANGUAGE = 240,
+    IDC_CHECK_UPDATES = 241
 };
 
 static HWND s_hRadioInsertSingle = nullptr;
@@ -85,6 +86,7 @@ static HWND s_hCmbVatRate = nullptr;
 static HWND s_hCmbWordsCur = nullptr;
 static HWND s_hCmbSuffix = nullptr;
 static HWND s_hCmbLanguage = nullptr;
+static HWND s_hChkUpdates = nullptr;
 static HWND s_hCmbTheme = nullptr;
 static HWND s_hCmbView = nullptr;
 static HWND s_hCmbScale = nullptr;
@@ -515,6 +517,12 @@ static LRESULT CALLBACK SettingsWndProc(HWND hWnd, UINT msg, WPARAM wParam, LPAR
             SendMessageW(s_hCmbLanguage, CB_ADDSTRING, 0, (LPARAM)L"Русский (Russian)");
             SendMessageW(s_hCmbLanguage, CB_ADDSTRING, 0, (LPARAM)L"English (Английский)");
 
+            s_hChkUpdates = CreateWindowExW(0, L"BUTTON",
+                I18n::Tr(L"Проверять обновления при запуске (1 раз в сутки)", L"Check for updates on startup (daily)"),
+                WS_CHILD | WS_VISIBLE | BS_AUTOCHECKBOX,
+                575, 448, 265, 24, hWnd, (HMENU)IDC_CHECK_UPDATES, nullptr, nullptr);
+            SendMessageW(s_hChkUpdates, WM_SETFONT, (WPARAM)hFont, TRUE);
+
             // Buttons
             HWND hBtnOk = CreateWindowExW(0, L"BUTTON", I18n::Tr(L"Сохранить", L"Save"),
                 WS_CHILD | WS_VISIBLE | BS_DEFPUSHBUTTON, 595, 600, 110, 32, hWnd, (HMENU)IDC_BTN_OK, nullptr, nullptr);
@@ -588,6 +596,7 @@ static LRESULT CALLBACK SettingsWndProc(HWND hWnd, UINT msg, WPARAM wParam, LPAR
                 }
                 SendMessageW(s_hCmbSuffix, CB_SETCURSEL, sufIdx, 0);
                 SendMessageW(s_hCmbLanguage, CB_SETCURSEL, s_pSettings->language == 1 ? 1 : 0, 0);
+                SendMessageW(s_hChkUpdates, BM_SETCHECK, s_pSettings->checkUpdates ? BST_CHECKED : BST_UNCHECKED, 0);
                 SendMessageW(s_hCmbTheme, CB_SETCURSEL, static_cast<int>(s_pSettings->theme), 0);
                 SendMessageW(s_hCmbView, CB_SETCURSEL, static_cast<int>(s_pSettings->viewMode), 0);
 
@@ -644,6 +653,7 @@ static LRESULT CALLBACK SettingsWndProc(HWND hWnd, UINT msg, WPARAM wParam, LPAR
                 AddSettingsTooltip(hWnd, s_hCmbWordsCur, I18n::Tr(L"Валюта для команды «Копировать число прописью» в меню «Excel / Docs / НДС».", L"Currency used for \"Copy amount in words\"."));
                 AddSettingsTooltip(hWnd, s_hCmbSuffix, I18n::Tr(L"Единица измерения или валюта, которая автоматически дописывается при автовставке и копировании денежного формата.", L"Unit or currency symbol appended on insert / money copy."));
                 AddSettingsTooltip(hWnd, s_hCmbLanguage, I18n::Tr(L"Язык интерфейса программы (переключается сразу после нажатия «Сохранить»).", L"Interface language (applied immediately on Save)."));
+                AddSettingsTooltip(hWnd, s_hChkUpdates, I18n::Tr(L"Тихая фоновая проверка новых релизов на GitHub не чаще раза в сутки. Если интернета нет — уведомлений не будет.", L"Silently check GitHub Releases once a day. Never interrupts when offline."));
                 AddSettingsTooltip(hWnd, hBtnOk, I18n::Tr(L"Сохранить все настройки в ZNumLockCalc.ini и сразу применить их.", L"Save all settings to ZNumLockCalc.ini and apply immediately."));
                 AddSettingsTooltip(hWnd, hBtnCancel, I18n::Tr(L"Закрыть окно настроек без сохранения изменений.", L"Close settings without saving changes."));
             }
@@ -774,6 +784,7 @@ static LRESULT CALLBACK SettingsWndProc(HWND hWnd, UINT msg, WPARAM wParam, LPAR
                     int langSel = static_cast<int>(SendMessageW(s_hCmbLanguage, CB_GETCURSEL, 0, 0));
                     s_pSettings->language = (langSel == 1) ? 1 : 0;
                     I18n::SetLang(s_pSettings->language == 1 ? I18n::Lang::En : I18n::Lang::Ru);
+                    s_pSettings->checkUpdates = (SendMessageW(s_hChkUpdates, BM_GETCHECK, 0, 0) == BST_CHECKED);
 
                     int themeIdx = static_cast<int>(SendMessageW(s_hCmbTheme, CB_GETCURSEL, 0, 0));
                     if (themeIdx >= 0) s_pSettings->theme = static_cast<Storage::ThemeType>(themeIdx);

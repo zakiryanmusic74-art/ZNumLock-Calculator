@@ -60,6 +60,9 @@ public:
     bool enableExtraHotkeys = true; // Ctrl+Alt+V (paste ans), Ctrl+Alt+E (calc selection)
     std::wstring skinFile;          // optional original .apr skin name (empty = built-in theme)
     int language = 0;               // 0 = Russian, 1 = English
+    bool checkUpdates = true;       // check GitHub Releases once per day
+    int64_t lastUpdateCheck = 0;    // unix timestamp of last check
+    std::wstring skippedUpdateVersion;
 
     int windowX = -1;
     int windowY = -1;

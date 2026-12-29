@@ -68,6 +68,13 @@ void Settings::Load(const std::wstring& iniPath) {
     language = GetPrivateProfileIntW(L"Options", L"Language", defaultLang, p);
     if (language != 0 && language != 1) language = 0;
     I18n::SetLang(language == 1 ? I18n::Lang::En : I18n::Lang::Ru);
+    checkUpdates = GetPrivateProfileIntW(L"Updates", L"CheckUpdates", 1, p) != 0;
+    wchar_t updTimeBuf[64] = {};
+    GetPrivateProfileStringW(L"Updates", L"LastCheck", L"0", updTimeBuf, 64, p);
+    try { lastUpdateCheck = std::stoll(updTimeBuf); } catch (...) { lastUpdateCheck = 0; }
+    wchar_t skipBuf[64] = {};
+    GetPrivateProfileStringW(L"Updates", L"SkippedVersion", L"", skipBuf, 64, p);
+    skippedUpdateVersion = skipBuf;
     theme = static_cast<ThemeType>(GetPrivateProfileIntW(L"Options", L"Theme", 0, p));
     viewMode = static_cast<ViewMode>(GetPrivateProfileIntW(L"Options", L"ViewMode", 0, p));
     uiScalePercent = GetPrivateProfileIntW(L"Options", L"ScalePercent", 125, p);
@@ -109,6 +116,9 @@ void Settings::Save(const std::wstring& iniPath) {
     writeInt(L"Options", L"EnableExtraHotkeys", enableExtraHotkeys ? 1 : 0);
     WritePrivateProfileStringW(L"Options", L"SkinFile", skinFile.c_str(), p);
     writeInt(L"Options", L"Language", language);
+    writeInt(L"Updates", L"CheckUpdates", checkUpdates ? 1 : 0);
+    WritePrivateProfileStringW(L"Updates", L"LastCheck", std::to_wstring(lastUpdateCheck).c_str(), p);
+    WritePrivateProfileStringW(L"Updates", L"SkippedVersion", skippedUpdateVersion.c_str(), p);
     writeInt(L"Options", L"Theme", static_cast<int>(theme));
     writeInt(L"Options", L"ViewMode", static_cast<int>(viewMode));
     writeInt(L"Options", L"ScalePercent", uiScalePercent);

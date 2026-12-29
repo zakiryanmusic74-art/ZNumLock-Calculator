@@ -38,6 +38,7 @@ cl /utf-8 /std:c++20 /O2 /MT /EHsc /W3 /DUNICODE /D_UNICODE ^
    src\platform\TrayIcon.cpp ^
    src\platform\Autostart.cpp ^
    src\platform\CurrencyRates.cpp ^
+   src\platform\Updater.cpp ^
    src\ui\SkinLoader.cpp ^
    src\ui\Keypad.cpp ^
    src\ui\SettingsDialog.cpp ^
@@ -45,9 +46,10 @@ cl /utf-8 /std:c++20 /O2 /MT /EHsc /W3 /DUNICODE /D_UNICODE ^
    src\ui\FuncsDialog.cpp ^
    src\ui\NotepadDialog.cpp ^
    src\ui\CurrencyDialog.cpp ^
+   src\ui\UpdateDialog.cpp ^
    src\ui\MainWindow.cpp ^
    /Fo"bin\\" /Fe"bin\ZNumLockCalc.exe" ^
-   /link bin\resource.res user32.lib gdi32.lib shell32.lib comctl32.lib shlwapi.lib comdlg32.lib advapi32.lib winhttp.lib /SUBSYSTEM:WINDOWS
+   /link bin\resource.res user32.lib gdi32.lib shell32.lib comctl32.lib shlwapi.lib comdlg32.lib advapi32.lib winhttp.lib bcrypt.lib /SUBSYSTEM:WINDOWS
 
 if %errorlevel% neq 0 (
     echo [ERROR] Compilation failed!

@@ -1,7 +1,13 @@
 #include "MainWindow.h"
+#include "../core/AppVersion.h"
 #include "../core/I18n.h"
 #include "../platform/CurrencyRates.h"
+#include "../platform/Updater.h"
+#include "UpdateDialog.h"
+#include <thread>
 #include "SettingsDialog.h"
+
+static constexpr UINT WM_APP_UPDATE_FOUND = WM_APP + 55;
 #include "HistoryDialog.h"
 #include "FuncsDialog.h"
 #include "NotepadDialog.h"
@@ -249,6 +255,10 @@ bool MainWindow::Initialize(HINSTANCE hInstance, int nCmdShow) {
         ShowWindow(m_hWnd, SW_SHOW);
         SetForegroundWindow(m_hWnd);
         SetFocus(m_hEdit);
+    }
+
+    if (m_settings.checkUpdates && Platform::Updater::ShouldCheckDaily(m_settings.lastUpdateCheck)) {
+        StartUpdateCheck(false);
     }
 
     return true;
@@ -1034,6 +1044,19 @@ void MainWindow::ShowCurrencyDialog() {
     });
 }
 
+void MainWindow::StartUpdateCheck(bool manual) {
+    if (m_updateChecking || !m_hWnd) return;
+    m_updateChecking = true;
+    HWND target = m_hWnd;
+    std::thread([target, manual]() {
+        if (!manual) Sleep(2500);
+        auto* info = new Platform::UpdateInfo(Platform::Updater::CheckLatest());
+        if (!PostMessageW(target, WM_APP_UPDATE_FOUND, manual ? 1 : 0, reinterpret_cast<LPARAM>(info))) {
+            delete info;
+        }
+    }).detach();
+}
+
 void MainWindow::ApplySkin(const std::wstring& skinName) {
     m_settings.skinFile = skinName;
     m_settings.Save(Storage::Settings::GetDefaultIniPath());
@@ -1316,6 +1339,7 @@ void MainWindow::ShowMainMenu() {
     AppendMenuW(hMenu, MF_STRING, 1027, I18n::Tr(L"🗑️ Очистить историю вычислений", L"🗑️ Clear calculation history"));
     AppendMenuW(hMenu, MF_SEPARATOR, 0, nullptr);
     AppendMenuW(hMenu, MF_STRING, 1023, I18n::Tr(L"Настройки горячих клавиш...", L"Settings & Hotkeys..."));
+    AppendMenuW(hMenu, MF_STRING, 1036, I18n::Tr(L"Проверить обновления...", L"Check for Updates..."));
     AppendMenuW(hMenu, MF_SEPARATOR, 0, nullptr);
     AppendMenuW(hMenu, MF_STRING, 1024, I18n::Tr(L"О программе ZNumLock Calculator...", L"About ZNumLock Calculator..."));
     AppendMenuW(hMenu, MF_STRING, 1025, I18n::Tr(L"Выход", L"Exit"));
@@ -1370,10 +1394,11 @@ void MainWindow::ShowMainMenu() {
     else if (cmd == 1028) ExportHistoryToCsv();
     else if (cmd == 1027) ClearHistory();
     else if (cmd == 1023) SettingsDialog::Show(m_hWnd, m_settings, [this](const Storage::Settings& s) { this->ApplySettings(s); });
+    else if (cmd == 1036) StartUpdateCheck(true);
     else if (cmd == 1024) MessageBoxW(m_hWnd,
         I18n::Tr(
-            L"ZNumLock Calculator 1.0.0\n\nТочное воспроизведение оригинальной программы NumLock Calculator 3.3.\nАвтор реверс-инжиниринга: Google Antigravity & @zakiryan.\n\nПоддерживает формулы .udf, скины .apr, виды .itf,\nвызов по Insert/NumLock и автовставку в документы.",
-            L"ZNumLock Calculator 1.0.0\n\nFaithful remake of the classic NumLock Calculator 3.3.\nAuthors: Google Antigravity & @zakiryan.\n\nSupports .udf formulas, .apr skins, .itf views,\nInsert/NumLock hotkey toggle, and auto-insert into apps."),
+            L"ZNumLock Calculator " APP_VERSION_STR L"\n\nТочное воспроизведение оригинальной программы NumLock Calculator 3.3.\nАвтор реверс-инжиниринга: Google Antigravity & @zakiryan.\n\nПоддерживает формулы .udf, скины .apr, виды .itf,\nвызов по Insert/NumLock, автообновление и автовставку.",
+            L"ZNumLock Calculator " APP_VERSION_STR L"\n\nFaithful remake of the classic NumLock Calculator 3.3.\nAuthors: Google Antigravity & @zakiryan.\n\nSupports .udf formulas, .apr skins, .itf views,\nInsert/NumLock hotkey, auto-update, and auto-insert."),
         I18n::Tr(L"О программе", L"About"), MB_OK | MB_ICONINFORMATION);
     else if (cmd == 1025) DestroyWindow(m_hWnd);
 }
@@ -2069,6 +2094,42 @@ LRESULT MainWindow::HandleMessage(HWND hWnd, UINT msg, WPARAM wParam, LPARAM lPa
             HDC hdc = BeginPaint(hWnd, &ps);
             OnPaint(hdc);
             EndPaint(hWnd, &ps);
+            return 0;
+        }
+
+        case WM_APP_UPDATE_FOUND: {
+            m_updateChecking = false;
+            bool manual = (wParam != 0);
+            auto* info = reinterpret_cast<Platform::UpdateInfo*>(lParam);
+            if (!info) return 0;
+            if (info->success) {
+                m_settings.lastUpdateCheck = Platform::Updater::CurrentUnixSeconds();
+                m_settings.Save(Storage::Settings::GetDefaultIniPath());
+                if (info->updateAvailable) {
+                    if (!manual && !m_settings.skippedUpdateVersion.empty() &&
+                        m_settings.skippedUpdateVersion == info->latestVersion) {
+                        delete info;
+                        return 0;
+                    }
+                    UpdateDialogResult res = UpdateDialog::Show(m_hWnd, *info, !manual);
+                    if (res == UpdateDialogResult::SkipVersion) {
+                        m_settings.skippedUpdateVersion = info->latestVersion;
+                        m_settings.Save(Storage::Settings::GetDefaultIniPath());
+                    } else if (res == UpdateDialogResult::RestartToUpdate) {
+                        delete info;
+                        DestroyWindow(m_hWnd);
+                        return 0;
+                    }
+                } else if (manual) {
+                    std::wstring msg = I18n::TrS(L"У вас установлена последняя версия: v", L"You are running the latest version: v") +
+                                       info->currentVersion;
+                    MessageBoxW(m_hWnd, msg.c_str(), I18n::Tr(L"Обновления", L"Updates"), MB_OK | MB_ICONINFORMATION);
+                }
+            } else if (manual) {
+                MessageBoxW(m_hWnd, info->errorMessage.c_str(),
+                            I18n::Tr(L"Проверка обновлений", L"Update Check"), MB_OK | MB_ICONWARNING);
+            }
+            delete info;
             return 0;
         }
 

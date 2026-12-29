@@ -1,4 +1,4 @@
-# ZNumLock Calculator `v1.0.0`
+# ZNumLock Calculator `v1.1.0`
 
 **Language / Язык:** [English](README.en.md) | **Русский**
 
@@ -12,11 +12,11 @@
 
 В списке файлов этого репозитория лежит **только исходный код**. Готовый исполняемый файл **`ZNumLockCalc.exe`** находится в разделе **Releases** (внутри портативного `.zip`-архива вместе с формулами и обложками):
 
-- **Прямая ссылка / Direct download:** [ZNumLock-Calculator-v1.0.0-Portable-x64.zip](https://github.com/zakiryanmusic74-art/ZNumLock-Calculator/releases/download/v1.0.0/ZNumLock-Calculator-v1.0.0-Portable-x64.zip)
-- **Страница последнего релиза / Latest release:** [Releases → Latest (`v1.0.0`)](https://github.com/zakiryanmusic74-art/ZNumLock-Calculator/releases/latest)
+- **Прямая ссылка / Direct download:** [ZNumLock-Calculator-v1.1.0-Portable-x64.zip](https://github.com/zakiryanmusic74-art/ZNumLock-Calculator/releases/download/v1.1.0/ZNumLock-Calculator-v1.1.0-Portable-x64.zip)
+- **Страница последнего релиза / Latest release:** [Releases → Latest (`v1.1.0`)](https://github.com/zakiryanmusic74-art/ZNumLock-Calculator/releases/latest)
 
 **Как запустить / How to run:**
-1. Скачайте `ZNumLock-Calculator-v1.0.0-Portable-x64.zip` (Download the archive).
+1. Скачайте `ZNumLock-Calculator-v1.1.0-Portable-x64.zip` (Download the archive).
 2. Полностью распакуйте архив в любую папку — рядом с `.exe` должны лежать `Functions/` и `Обложки/` (Extract all files).
 3. Запустите **`ZNumLockCalc.exe`** (Run it — no installation required).
 
@@ -25,6 +25,7 @@
 ## Возможности
 
 ### Вызов, языки и интеграция с Windows
+- **Автообновление через GitHub Releases:** тихая фоновая проверка раз в сутки (вкл/выкл в настройках) + ручная проверка через **`[▼] → Проверить обновления...`**. Обновление в 1 клик скачивает `.zip`, проверяет `SHA-256`, сохраняет `ZNumLockCalc.ini`, `history.txt`, `currency_cache.ini` и `Functions/Пользовательские.udf`, подменяет файлы и перезапускает программу.
 - **Два языка интерфейса (RU / EN):** живое переключение через меню **`[▼] → Язык / Language`** или в настройках (`[Options] Language=0|1` в `.ini`). Переводятся интерфейс, все 7 видов кнопок, подсказки, ошибки ядра, таблица НДС, «число прописью» (13 валют на русском и английском), описания всех формул `.udf` и мини-блокнот.
 - **Мгновенный вызов по горячей клавише:** `Insert` (одиночное / двойное), `NumLock` (одиночное / двойное) или любая своя комбинация (`Ctrl` / `Alt` / `Shift` / `Win` + клавиша).
 - **Асинхронный низкоуровневый хук + `RegisterHotKey`:** горячая клавиша не отваливается даже после многократного закрытия окна на крестик.
@@ -77,7 +78,7 @@ build.bat
 
 Готовый портативный исполняемый файл появится в `bin\ZNumLockCalc.exe`.
 
-Готовую сборку (`ZNumLockCalc.exe` + `Functions/` + `Обложки/`) скачивайте в разделе **[Releases (`v1.0.0`)](https://github.com/zakiryanmusic74-art/ZNumLock-Calculator/releases/latest)**.
+Готовую сборку (`ZNumLockCalc.exe` + `Functions/` + `Обложки/`) скачивайте в разделе **[Releases (`v1.1.0`)](https://github.com/zakiryanmusic74-art/ZNumLock-Calculator/releases/latest)**.
 
 ---
 

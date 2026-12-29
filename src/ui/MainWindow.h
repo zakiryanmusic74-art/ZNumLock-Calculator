@@ -83,6 +83,7 @@ private:
     bool m_hyp = false;
     bool m_trackingMouse = false;
     bool m_navigatingHistory = false;
+    bool m_updateChecking = false;
     std::wstring m_currentResultStr;
     Core::Value m_lastValue;
 
@@ -129,6 +130,7 @@ private:
     void ShowFuncsDialog();
     void ShowNotepadDialog();
     void ShowCurrencyDialog();
+    void StartUpdateCheck(bool manual);
     void ApplySkin(const std::wstring& skinName);
     void UpdateAutoComplete(bool forceShow);
     void HideAutoComplete();
