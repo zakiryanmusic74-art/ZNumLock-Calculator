@@ -1,4 +1,4 @@
-# ZNumLock Calculator `v1.2.0`
+# ZNumLock Calculator `v1.2.1`
 
 **Language / Язык:** [English](README.en.md) | **Русский**
 
@@ -12,12 +12,12 @@
 
 В списке файлов этого репозитория лежит **только исходный код**. Готовый исполняемый файл **`ZNumLockCalc.exe`** находится в разделе **Releases** (внутри портативного `.zip`-архива вместе с формулами и обложками):
 
-- **Прямая ссылка / Direct download:** [ZNumLock-Calculator-v1.2.0-Portable-x64.zip](https://github.com/zakiryanmusic74-art/ZNumLock-Calculator/releases/download/v1.2.0/ZNumLock-Calculator-v1.2.0-Portable-x64.zip)
+- **Прямая ссылка / Direct download:** [ZNumLock-Calculator-v1.2.1-Portable-x64.zip](https://github.com/zakiryanmusic74-art/ZNumLock-Calculator/releases/download/v1.2.1/ZNumLock-Calculator-v1.2.1-Portable-x64.zip)
 - **Контрольные суммы / Checksums:** `SHA256SUMS.txt` рядом с архивом в релизе
-- **Страница последнего релиза / Latest release:** [Releases → Latest (`v1.2.0`)](https://github.com/zakiryanmusic74-art/ZNumLock-Calculator/releases/latest)
+- **Страница последнего релиза / Latest release:** [Releases → Latest (`v1.2.1`)](https://github.com/zakiryanmusic74-art/ZNumLock-Calculator/releases/latest)
 
 **Как запустить / How to run:**
-1. Скачайте `ZNumLock-Calculator-v1.2.0-Portable-x64.zip` (Download the archive).
+1. Скачайте `ZNumLock-Calculator-v1.2.1-Portable-x64.zip` (Download the archive).
 2. Полностью распакуйте архив в любую папку — рядом с `.exe` должны лежать `Functions/` и `Обложки/` (Extract all files).
 3. Запустите **`ZNumLockCalc.exe`** (Run it — no installation required).
 
@@ -90,7 +90,7 @@ build.bat
 
 Готовый портативный исполняемый файл появится в `bin\ZNumLockCalc.exe`.
 
-Готовую сборку (`ZNumLockCalc.exe` + `Functions/` + `Обложки/`) и `SHA256SUMS.txt` скачивайте в разделе **[Releases (`v1.2.0`)](https://github.com/zakiryanmusic74-art/ZNumLock-Calculator/releases/latest)**.
+Готовую сборку (`ZNumLockCalc.exe` + `Functions/` + `Обложки/`) и `SHA256SUMS.txt` скачивайте в разделе **[Releases (`v1.2.1`)](https://github.com/zakiryanmusic74-art/ZNumLock-Calculator/releases/latest)**.
 
 ---
 

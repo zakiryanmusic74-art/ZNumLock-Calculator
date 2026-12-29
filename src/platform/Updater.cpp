@@ -537,33 +537,49 @@ bool DownloadAndLaunchUpdate(const UpdateInfo& info,
 
     std::wstring appDir = GetAppDir();
     std::wstring exePath = appDir + L"\\ZNumLockCalc.exe";
-    DWORD pid = GetCurrentProcessId();
+    std::wstring logPath = workDir + L"\\update.log";
 
+    // Avoid tasklist/find pipes (which can hang or be shadowed) and never combine
+    // CREATE_NO_WINDOW with DETACHED_PROCESS (Win32 ignores CREATE_NO_WINDOW in that case).
+    // Instead, retry copy /Y until the old process exits and releases the exe lock.
     std::wstringstream ss;
     ss << L"@echo off\r\n"
+       << L"setlocal EnableExtensions\r\n"
        << L"chcp 65001 >nul\r\n"
-       << L"set \"PID=" << pid << L"\"\r\n"
        << L"set \"SRC=" << extractDir << L"\"\r\n"
        << L"set \"DST=" << appDir << L"\"\r\n"
-       << L":waitloop\r\n"
-       << L"tasklist /FI \"PID eq %PID%\" 2>nul | find \"%PID%\" >nul\r\n"
-       << L"if not errorlevel 1 (\r\n"
+       << L"set \"WORK=" << workDir << L"\"\r\n"
+       << L"set \"LOG=" << logPath << L"\"\r\n"
+       << L"echo [ZNumLock Update] Starting... > \"%LOG%\"\r\n"
+       << L"set /a TRIES=0\r\n"
+       << L":waitcopy\r\n"
+       << L"set /a TRIES+=1\r\n"
+       << L"copy /Y \"%SRC%\\ZNumLockCalc.exe\" \"%DST%\\ZNumLockCalc.exe\" >nul 2>>\"%LOG%\"\r\n"
+       << L"if errorlevel 1 (\r\n"
+       << L"  if %TRIES% GEQ 40 (\r\n"
+       << L"    echo [ZNumLock Update] Timed out waiting for exe unlock. >> \"%LOG%\"\r\n"
+       << L"    goto relaunch\r\n"
+       << L"  )\r\n"
        << L"  ping -n 2 127.0.0.1 >nul\r\n"
-       << L"  goto waitloop\r\n"
+       << L"  goto waitcopy\r\n"
        << L")\r\n"
-       << L"copy /Y \"%SRC%\\ZNumLockCalc.exe\" \"%DST%\\ZNumLockCalc.exe\" >nul\r\n"
-       << L"if exist \"%SRC%\\README.txt\" copy /Y \"%SRC%\\README.txt\" \"%DST%\\README.txt\" >nul\r\n"
+       << L"echo [ZNumLock Update] Exe replaced after %TRIES% attempt(s). >> \"%LOG%\"\r\n"
+       << L"if exist \"%SRC%\\README.txt\" copy /Y \"%SRC%\\README.txt\" \"%DST%\\README.txt\" >nul 2>>\"%LOG%\"\r\n"
        << L"if exist \"%SRC%\\Functions\" (\r\n"
        << L"  if not exist \"%DST%\\Functions\" mkdir \"%DST%\\Functions\"\r\n"
        << L"  for %%F in (\"%SRC%\\Functions\\*.udf\") do (\r\n"
-       << L"    if /I not \"%%~nxF\"==\"Пользовательские.udf\" copy /Y \"%%F\" \"%DST%\\Functions\\%%~nxF\" >nul\r\n"
+       << L"    if /I not \"%%~nxF\"==\"Пользовательские.udf\" copy /Y \"%%F\" \"%DST%\\Functions\\%%~nxF\" >nul 2>>\"%LOG%\"\r\n"
        << L"  )\r\n"
        << L")\r\n"
        << L"if exist \"%SRC%\\Обложки\" (\r\n"
-       << L"  xcopy /E /I /Y \"%SRC%\\Обложки\" \"%DST%\\Обложки\" >nul\r\n"
+       << L"  xcopy /E /I /Y \"%SRC%\\Обложки\" \"%DST%\\Обложки\" >nul 2>>\"%LOG%\"\r\n"
        << L")\r\n"
-       << L"start \"\" \"" << exePath << L"\"\r\n"
-       << L"rmdir /s /q \"" << workDir << L"\" >nul 2>nul\r\n";
+       << L":relaunch\r\n"
+       << L"echo [ZNumLock Update] Relaunching exe... >> \"%LOG%\"\r\n"
+       << L"start \"\" /D \"%DST%\" \"" << exePath << L"\"\r\n"
+       << L"rd /s /q \"%SRC%\" >nul 2>nul\r\n"
+       << L"del /f /q \"%WORK%\\update.zip\" >nul 2>nul\r\n"
+       << L"exit /b 0\r\n";
 
     std::string scriptUtf8 = WideToUtf8(ss.str());
     HANDLE hScript = CreateFileW(scriptPath.c_str(), GENERIC_WRITE, 0, nullptr, CREATE_ALWAYS, FILE_ATTRIBUTE_NORMAL, nullptr);
@@ -579,9 +595,12 @@ bool DownloadAndLaunchUpdate(const UpdateInfo& info,
 
     STARTUPINFOW si = {};
     si.cb = sizeof(si);
+    si.dwFlags = STARTF_USESHOWWINDOW;
+    si.wShowWindow = SW_HIDE;
     PROCESS_INFORMATION pi = {};
     std::wstring launchCmd = L"cmd.exe /c \"" + scriptPath + L"\"";
-    if (!CreateProcessW(nullptr, &launchCmd[0], nullptr, nullptr, FALSE, CREATE_NO_WINDOW | DETACHED_PROCESS, nullptr, nullptr, &si, &pi)) {
+    if (!CreateProcessW(nullptr, &launchCmd[0], nullptr, nullptr, FALSE,
+                        CREATE_NO_WINDOW | CREATE_NEW_PROCESS_GROUP, nullptr, nullptr, &si, &pi)) {
         outError = I18n::Tr(L"Не удалось запустить скрипт обновления.", L"Failed to launch update script.");
         return false;
     }

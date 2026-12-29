@@ -1,4 +1,4 @@
-# ZNumLock Calculator `v1.2.0`
+# ZNumLock Calculator `v1.2.1`
 
 **Language / Язык:** **English** | [Русский](README.md)
 
@@ -12,12 +12,12 @@
 
 This repository's file list contains **source code only**. The ready-to-run **`ZNumLockCalc.exe`** is inside the portable `.zip` archive on the **Releases** page (together with the formula libraries and skins):
 
-- **Direct download:** [ZNumLock-Calculator-v1.2.0-Portable-x64.zip](https://github.com/zakiryanmusic74-art/ZNumLock-Calculator/releases/download/v1.2.0/ZNumLock-Calculator-v1.2.0-Portable-x64.zip)
+- **Direct download:** [ZNumLock-Calculator-v1.2.1-Portable-x64.zip](https://github.com/zakiryanmusic74-art/ZNumLock-Calculator/releases/download/v1.2.1/ZNumLock-Calculator-v1.2.1-Portable-x64.zip)
 - **Checksums:** `SHA256SUMS.txt` alongside the release archive
-- **Latest release page:** [Releases → Latest (`v1.2.0`)](https://github.com/zakiryanmusic74-art/ZNumLock-Calculator/releases/latest)
+- **Latest release page:** [Releases → Latest (`v1.2.1`)](https://github.com/zakiryanmusic74-art/ZNumLock-Calculator/releases/latest)
 
 **How to run:**
-1. Download `ZNumLock-Calculator-v1.2.0-Portable-x64.zip`.
+1. Download `ZNumLock-Calculator-v1.2.1-Portable-x64.zip`.
 2. Extract the **entire archive** into any folder (keep `Functions/` and `Обложки/` next to `ZNumLockCalc.exe`).
 3. Run **`ZNumLockCalc.exe`**.
 
@@ -90,7 +90,7 @@ build.bat
 
 The standalone portable executable is built to `bin\ZNumLockCalc.exe`.
 
-For the ready-to-use package (`ZNumLockCalc.exe` + `Functions/` + `Обложки/`) and `SHA256SUMS.txt`, download **[Releases (`v1.2.0`)](https://github.com/zakiryanmusic74-art/ZNumLock-Calculator/releases/latest)**.
+For the ready-to-use package (`ZNumLockCalc.exe` + `Functions/` + `Обложки/`) and `SHA256SUMS.txt`, download **[Releases (`v1.2.1`)](https://github.com/zakiryanmusic74-art/ZNumLock-Calculator/releases/latest)**.
 
 ---
 
