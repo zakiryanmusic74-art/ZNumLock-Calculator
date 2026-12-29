@@ -36,6 +36,7 @@ void KeyboardHook::Uninstall() {
         UnregisterHotKey(m_hWnd, HOTKEY_ID_INSERT);
         UnregisterHotKey(m_hWnd, HOTKEY_ID_PASTE_ANS);
         UnregisterHotKey(m_hWnd, HOTKEY_ID_CALC_SEL);
+        UnregisterHotKey(m_hWnd, HOTKEY_ID_MINIBAR);
     }
 }
 
@@ -55,6 +56,7 @@ void KeyboardHook::UpdateSettingsInternal() {
     UnregisterHotKey(m_hWnd, HOTKEY_ID_INSERT);
     UnregisterHotKey(m_hWnd, HOTKEY_ID_PASTE_ANS);
     UnregisterHotKey(m_hWnd, HOTKEY_ID_CALC_SEL);
+    UnregisterHotKey(m_hWnd, HOTKEY_ID_MINIBAR);
 
     if (m_mode == Storage::HotkeyMode::Custom && m_customVK != 0) {
         RegisterHotKey(m_hWnd, HOTKEY_ID, m_customMod, m_customVK);
@@ -64,6 +66,7 @@ void KeyboardHook::UpdateSettingsInternal() {
     if (m_enableExtraHotkeys) {
         RegisterHotKey(m_hWnd, HOTKEY_ID_PASTE_ANS, MOD_CONTROL | MOD_ALT, 'V');
         RegisterHotKey(m_hWnd, HOTKEY_ID_CALC_SEL, MOD_CONTROL | MOD_ALT, 'E');
+        RegisterHotKey(m_hWnd, HOTKEY_ID_MINIBAR, MOD_CONTROL | MOD_ALT, 'K');
     }
 }
 

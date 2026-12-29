@@ -8,6 +8,7 @@
 #define WM_APP_SHOW           (WM_APP + 106)
 #define WM_APP_PASTE_ANS      (WM_APP + 107)
 #define WM_APP_CALC_SELECTION (WM_APP + 108)
+#define WM_APP_MINI_BAR       (WM_APP + 109)
 
 namespace Platform {
 
@@ -24,6 +25,7 @@ public:
 
     static UINT GetPasteAnsHotkeyId() { return HOTKEY_ID_PASTE_ANS; }
     static UINT GetCalcSelHotkeyId() { return HOTKEY_ID_CALC_SEL; }
+    static UINT GetMiniBarHotkeyId() { return HOTKEY_ID_MINIBAR; }
 
     // Internal hook callback
     LRESULT ProcessHook(int nCode, WPARAM wParam, LPARAM lParam);
@@ -47,6 +49,7 @@ private:
     static const UINT HOTKEY_ID_INSERT = 9002;
     static const UINT HOTKEY_ID_PASTE_ANS = 9003;
     static const UINT HOTKEY_ID_CALC_SEL = 9004;
+    static const UINT HOTKEY_ID_MINIBAR = 9005;
 
     bool m_enableExtraHotkeys = true;
 

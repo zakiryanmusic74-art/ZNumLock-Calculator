@@ -1,4 +1,5 @@
 #include "NotepadDialog.h"
+#include "DialogTheme.h"
 #include "../core/I18n.h"
 #include "../core/MathEngine.h"
 #include "../core/UdfEngine.h"
@@ -215,6 +216,9 @@ static void LoadNotepadFile(HWND hWnd) {
 }
 
 LRESULT CALLBACK NotepadDialog::NotepadWndProc(HWND hWnd, UINT msg, WPARAM wParam, LPARAM lParam) {
+    LRESULT colorRes = 0;
+    if (DialogTheme::HandleCtlColor(msg, wParam, lParam, colorRes)) return colorRes;
+
     switch (msg) {
         case WM_CREATE: {
             if (!s_hFontUI) {
@@ -295,6 +299,7 @@ LRESULT CALLBACK NotepadDialog::NotepadWndProc(HWND hWnd, UINT msg, WPARAM wPara
                 AddNpTip(hWnd, hClear, I18n::Tr(L"Очистить весь текст в блокноте.", L"Clear all text in the notepad."));
                 AddNpTip(hWnd, hClose, I18n::Tr(L"Закрыть мини-блокнот.", L"Close the calculation notepad."));
             }
+            DialogTheme::ApplyWindowTheme(hWnd);
             return 0;
         }
 
@@ -375,6 +380,8 @@ void NotepadDialog::Show(HWND hParent, Core::MathEngine& mathEngine, Core::UdfEn
     s_pSettings = &settings;
     s_onInsert = onInsert;
 
+    DialogTheme::SetTheme(settings.theme);
+
     HINSTANCE hInstance = GetModuleHandle(nullptr);
     HICON hIconBig = (HICON)LoadImageW(hInstance, MAKEINTRESOURCEW(IDI_APP_ICON), IMAGE_ICON, 32, 32, LR_DEFAULTCOLOR);
     HICON hIconSm = (HICON)LoadImageW(hInstance, MAKEINTRESOURCEW(IDI_APP_ICON), IMAGE_ICON, 16, 16, LR_DEFAULTCOLOR);
@@ -384,7 +391,7 @@ void NotepadDialog::Show(HWND hParent, Core::MathEngine& mathEngine, Core::UdfEn
     wc.hInstance = hInstance;
     wc.lpszClassName = L"ZNumLockNotepadWnd";
     wc.hCursor = LoadCursor(nullptr, IDC_ARROW);
-    wc.hbrBackground = (HBRUSH)(COLOR_BTNFACE + 1);
+    wc.hbrBackground = DialogTheme::BgBrush();
     wc.hIcon = hIconBig;
     wc.hIconSm = hIconSm;
     RegisterClassExW(&wc);

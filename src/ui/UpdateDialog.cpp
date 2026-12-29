@@ -1,4 +1,5 @@
 #include "UpdateDialog.h"
+#include "DialogTheme.h"
 #include "../core/I18n.h"
 #include "../resources/resource.h"
 #include <commctrl.h>
@@ -50,6 +51,9 @@ static std::wstring FormatSizeText(size_t bytes) {
 }
 
 static LRESULT CALLBACK UpdateWndProc(HWND hWnd, UINT msg, WPARAM wParam, LPARAM lParam) {
+    LRESULT colorRes = 0;
+    if (DialogTheme::HandleCtlColor(msg, wParam, lParam, colorRes)) return colorRes;
+
     switch (msg) {
         case WM_CREATE: {
             if (!s_hFont) {
@@ -130,6 +134,7 @@ static LRESULT CALLBACK UpdateWndProc(HWND hWnd, UINT msg, WPARAM wParam, LPARAM
                 WS_CHILD | WS_VISIBLE | BS_PUSHBUTTON,
                 412, 296, 93, 30, hWnd, (HMENU)IDC_UPD_BTN_LATER, nullptr, nullptr);
             SendMessageW(s_hBtnLater, WM_SETFONT, (WPARAM)s_hFont, TRUE);
+            DialogTheme::ApplyWindowTheme(hWnd);
             return 0;
         }
 
@@ -233,7 +238,7 @@ UpdateDialogResult UpdateDialog::Show(HWND hParent, const Platform::UpdateInfo& 
     wc.hInstance = hInst;
     wc.lpszClassName = L"ZNumLockUpdateWnd";
     wc.hCursor = LoadCursor(nullptr, IDC_ARROW);
-    wc.hbrBackground = (HBRUSH)(COLOR_BTNFACE + 1);
+    wc.hbrBackground = DialogTheme::BgBrush();
     wc.hIcon = hIconBig;
     wc.hIconSm = hIconSm;
     RegisterClassExW(&wc);

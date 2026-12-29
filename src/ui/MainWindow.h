@@ -84,6 +84,7 @@ private:
     bool m_trackingMouse = false;
     bool m_navigatingHistory = false;
     bool m_updateChecking = false;
+    bool m_miniBar = false;
     std::wstring m_currentResultStr;
     Core::Value m_lastValue;
 
@@ -91,10 +92,22 @@ private:
     RECT m_rcHeader = {0, 0, 0, 0};
     RECT m_rcBtnMenu = {0, 0, 0, 0};
     RECT m_rcTitle = {0, 0, 0, 0};
+    RECT m_rcBtnTheme = {0, 0, 0, 0};
     RECT m_rcMemBadge = {0, 0, 0, 0};
     RECT m_rcBtnHelp = {0, 0, 0, 0};
     RECT m_rcBtnPin = {0, 0, 0, 0};
     RECT m_rcBtnClose = {0, 0, 0, 0};
+
+    RECT m_rcFavMenuBtn = {0, 0, 0, 0};
+    RECT m_rcFavEditBtn = {0, 0, 0, 0};
+    struct FavChip {
+        std::wstring name;
+        RECT rect = {0, 0, 0, 0};
+    };
+    std::vector<FavChip> m_favChips;
+    bool m_favEditMode = false;
+    int m_hoverFavIdx = -1; // -2 = star menu btn, -3 = edit btn, >=0 = chip idx
+    int m_pressFavIdx = -1;
 
     RECT m_rcExpFormat = {0, 0, 0, 0};
     RECT m_rcTrigFormat = {0, 0, 0, 0};
@@ -130,6 +143,14 @@ private:
     void ShowFuncsDialog();
     void ShowNotepadDialog();
     void ShowCurrencyDialog();
+    void ShowDateTimeDialog();
+    void ShowSplitDialog();
+    void ShowAboutDialog();
+    void ToggleMiniBar();
+    void CycleTheme();
+    void UpdateFavBarLayout(int width, int height);
+    void ShowFavoritesMenu();
+    void InsertFavoriteFunc(const std::wstring& name);
     void StartUpdateCheck(bool manual);
     void ApplySkin(const std::wstring& skinName);
     void UpdateAutoComplete(bool forceShow);

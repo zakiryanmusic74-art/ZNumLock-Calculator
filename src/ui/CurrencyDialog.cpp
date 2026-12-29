@@ -1,4 +1,5 @@
 #include "CurrencyDialog.h"
+#include "DialogTheme.h"
 #include "../core/I18n.h"
 #include "../platform/CurrencyRates.h"
 #include "../platform/AutoInsert.h"
@@ -94,6 +95,9 @@ static void RecalcCurrency() {
 }
 
 LRESULT CALLBACK CurrencyDialog::CurrencyWndProc(HWND hWnd, UINT msg, WPARAM wParam, LPARAM lParam) {
+    LRESULT colorRes = 0;
+    if (DialogTheme::HandleCtlColor(msg, wParam, lParam, colorRes)) return colorRes;
+
     switch (msg) {
         case WM_CREATE: {
             if (!s_hFont) {
@@ -185,6 +189,7 @@ LRESULT CALLBACK CurrencyDialog::CurrencyWndProc(HWND hWnd, UINT msg, WPARAM wPa
                 AddCurTip(hWnd, hCopy, I18n::Tr(L"Скопировать результат в буфер обмена.", L"Copy result to clipboard."));
                 AddCurTip(hWnd, hClose, I18n::Tr(L"Закрыть окно курсов валют.", L"Close currency converter window."));
             }
+            DialogTheme::ApplyWindowTheme(hWnd);
             return 0;
         }
 
@@ -253,7 +258,7 @@ void CurrencyDialog::Show(HWND hParent, const std::wstring& initialAmount, Inser
     wc.hInstance = hInst;
     wc.lpszClassName = L"ZNumLockCurrencyWnd";
     wc.hCursor = LoadCursor(nullptr, IDC_ARROW);
-    wc.hbrBackground = (HBRUSH)(COLOR_BTNFACE + 1);
+    wc.hbrBackground = DialogTheme::BgBrush();
     wc.hIcon = hIconBig;
     wc.hIconSm = hIconSm;
     RegisterClassExW(&wc);

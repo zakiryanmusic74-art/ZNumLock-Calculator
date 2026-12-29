@@ -1,4 +1,5 @@
 #include "HistoryDialog.h"
+#include "DialogTheme.h"
 #include "../core/I18n.h"
 #include "../platform/AutoInsert.h"
 #include "../resources/resource.h"
@@ -173,6 +174,9 @@ static void DoClearHistory(HWND hWnd) {
 }
 
 LRESULT CALLBACK HistoryDialog::HistoryWndProc(HWND hWnd, UINT msg, WPARAM wParam, LPARAM lParam) {
+    LRESULT colorRes = 0;
+    if (DialogTheme::HandleCtlColor(msg, wParam, lParam, colorRes)) return colorRes;
+
     switch (msg) {
         case WM_CREATE: {
             if (!s_hHistFont) {
@@ -265,6 +269,7 @@ LRESULT CALLBACK HistoryDialog::HistoryWndProc(HWND hWnd, UINT msg, WPARAM wPara
                 AddHistTip(hWnd, hBtnClear, I18n::Tr(L"Полностью очистить журнал истории вычислений.", L"Clear the entire calculation history log."));
                 AddHistTip(hWnd, hBtnClose, I18n::Tr(L"Закрыть окно менеджера истории.", L"Close history manager."));
             }
+            DialogTheme::ApplyWindowTheme(hWnd);
             return 0;
         }
 
@@ -393,7 +398,7 @@ void HistoryDialog::Show(HWND hParent, Storage::History& history, InsertCallback
     wc.hInstance = hInstance;
     wc.lpszClassName = L"ZNumLockHistoryWnd";
     wc.hCursor = LoadCursor(nullptr, IDC_ARROW);
-    wc.hbrBackground = (HBRUSH)(COLOR_BTNFACE + 1);
+    wc.hbrBackground = DialogTheme::BgBrush();
     wc.hIcon = hIconBig;
     wc.hIconSm = hIconSm;
     RegisterClassExW(&wc);

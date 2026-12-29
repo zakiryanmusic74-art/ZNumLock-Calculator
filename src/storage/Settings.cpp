@@ -1,6 +1,8 @@
 #include "Settings.h"
 #include "../core/I18n.h"
+#include <cwctype>
 #include <shlobj.h>
+#include <sstream>
 
 namespace Storage {
 
@@ -75,6 +77,9 @@ void Settings::Load(const std::wstring& iniPath) {
     wchar_t skipBuf[64] = {};
     GetPrivateProfileStringW(L"Updates", L"SkippedVersion", L"", skipBuf, 64, p);
     skippedUpdateVersion = skipBuf;
+    wchar_t favBuf[1024] = {};
+    GetPrivateProfileStringW(L"Options", L"Favorites", L"Skidka;AddVAT;ExtractVAT;LoanPmt;FuelPer100", favBuf, 1024, p);
+    favoriteFuncs = favBuf;
     theme = static_cast<ThemeType>(GetPrivateProfileIntW(L"Options", L"Theme", 0, p));
     viewMode = static_cast<ViewMode>(GetPrivateProfileIntW(L"Options", L"ViewMode", 0, p));
     uiScalePercent = GetPrivateProfileIntW(L"Options", L"ScalePercent", 125, p);
@@ -119,6 +124,7 @@ void Settings::Save(const std::wstring& iniPath) {
     writeInt(L"Updates", L"CheckUpdates", checkUpdates ? 1 : 0);
     WritePrivateProfileStringW(L"Updates", L"LastCheck", std::to_wstring(lastUpdateCheck).c_str(), p);
     WritePrivateProfileStringW(L"Updates", L"SkippedVersion", skippedUpdateVersion.c_str(), p);
+    WritePrivateProfileStringW(L"Options", L"Favorites", favoriteFuncs.c_str(), p);
     writeInt(L"Options", L"Theme", static_cast<int>(theme));
     writeInt(L"Options", L"ViewMode", static_cast<int>(viewMode));
     writeInt(L"Options", L"ScalePercent", uiScalePercent);
@@ -126,6 +132,55 @@ void Settings::Save(const std::wstring& iniPath) {
     writeInt(L"Window", L"X", windowX);
     writeInt(L"Window", L"Y", windowY);
     writeInt(L"State", L"IsFirstRun", isFirstRun ? 1 : 0);
+}
+
+static std::wstring ToLowerFav(const std::wstring& s) {
+    std::wstring r = s;
+    for (wchar_t& ch : r) ch = static_cast<wchar_t>(towlower(ch));
+    return r;
+}
+
+std::vector<std::wstring> Settings::GetFavoriteList() const {
+    std::vector<std::wstring> list;
+    std::wstringstream ss(favoriteFuncs);
+    std::wstring tok;
+    while (std::getline(ss, tok, L';')) {
+        while (!tok.empty() && iswspace(tok.front())) tok.erase(tok.begin());
+        while (!tok.empty() && iswspace(tok.back())) tok.pop_back();
+        if (!tok.empty()) list.push_back(tok);
+    }
+    return list;
+}
+
+bool Settings::IsFavoriteFunc(const std::wstring& name) const {
+    if (name.empty()) return false;
+    std::wstring ln = ToLowerFav(name);
+    for (const auto& f : GetFavoriteList()) {
+        if (ToLowerFav(f) == ln) return true;
+    }
+    return false;
+}
+
+bool Settings::ToggleFavoriteFunc(const std::wstring& name) {
+    if (name.empty()) return false;
+    auto list = GetFavoriteList();
+    std::wstring ln = ToLowerFav(name);
+    bool removed = false;
+    for (auto it = list.begin(); it != list.end(); ) {
+        if (ToLowerFav(*it) == ln) {
+            it = list.erase(it);
+            removed = true;
+        } else {
+            ++it;
+        }
+    }
+    if (!removed) list.push_back(name);
+    favoriteFuncs.clear();
+    for (size_t i = 0; i < list.size(); ++i) {
+        if (i > 0) favoriteFuncs += L';';
+        favoriteFuncs += list[i];
+    }
+    return !removed;
 }
 
 } // namespace Storage

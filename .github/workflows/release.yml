@@ -1,0 +1,125 @@
+name: Build & Release Portable x64
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build-and-release:
+    runs-on: windows-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup MSVC x64 toolchain
+        uses: ilammy/msvc-dev-cmd@v1
+        with:
+          arch: x64
+
+      - name: Build ZNumLockCalc.exe (static /MT)
+        shell: cmd
+        run: call build.bat
+
+      - name: Stage portable package & generate SHA256SUMS.txt
+        shell: pwsh
+        run: |
+          $tag = "${{ github.ref_name }}"
+          if (-not $tag.StartsWith("v")) { $tag = "v1.2.0" }
+          $stage = Join-Path $env:RUNNER_TEMP "ZNumLock_Portable"
+          if (Test-Path $stage) { Remove-Item $stage -Recurse -Force }
+          New-Item -ItemType Directory -Path $stage, "$stage\Functions", "$stage\Обложки" | Out-Null
+
+          Copy-Item "bin\ZNumLockCalc.exe" "$stage\ZNumLockCalc.exe" -Force
+          Copy-Item "Functions\*.udf" "$stage\Functions\" -Force
+          Get-ChildItem "Обложки" -File | Where-Object { $_.BaseName -notmatch '\s$' } | ForEach-Object {
+            Copy-Item $_.FullName (Join-Path "$stage\Обложки" $_.Name) -Force
+          }
+
+          @"
+          [Hotkey]
+          Mode=0
+          Modifiers=3
+          VK=67
+          [Options]
+          AutoInsert=0
+          AutoCopyClipboard=0
+          AutoExecute=1
+          TrigMode=0
+          InputBase=0
+          ResultFormat=0
+          AlwaysOnTop=1
+          SmartNumPadDot=1
+          GroupDigits=1
+          StartHidden=0
+          DecimalPrecision=-1
+          DecimalComma=0
+          ActiveMemoryCell=0
+          SequentialEval=0
+          OpacityPercent=100
+          VatRate=20
+          WordsCurrency=1
+          InsertSuffix=
+          EnableExtraHotkeys=1
+          SkinFile=
+          Favorites=Skidka;AddVAT;ExtractVAT;LoanPmt;FuelPer100
+          Theme=0
+          ViewMode=0
+          ScalePercent=125
+          [Updates]
+          CheckUpdates=1
+          LastCheck=0
+          SkippedVersion=
+          [Window]
+          X=-1
+          Y=-1
+          [State]
+          IsFirstRun=1
+          "@ | Set-Content -Path "$stage\ZNumLockCalc.ini" -Encoding Unicode
+
+          @"
+          ========================================================================
+            ZNumLock Calculator $tag (Portable, Windows x64) — RU / EN
+          ========================================================================
+
+          [RU]
+          Портативный калькулятор на базе NumLock Calculator 3.3 (C++20 / Win32).
+          Работает без установки, прав администратора и внешних DLL (Win 7/8/10/11).
+          - [Insert]: показать/скрыть. [Ctrl+Alt+K]: компактная строка (Mini Bar).
+          - [Ctrl+Alt+V]: вставить ans. [Ctrl+Alt+E]: посчитать выделение.
+          - [▼] -> Избранное / Даты и время / Сплит счёта / Язык / Обновления.
+
+          [EN]
+          Portable remake of NumLock Calculator 3.3 (C++20 / Win32).
+          No installer, no admin rights, no external DLLs (Win 7/8/10/11).
+          - [Insert]: show/hide. [Ctrl+Alt+K]: compact Mini Bar mode.
+          - [Ctrl+Alt+V]: paste ans. [Ctrl+Alt+E]: calculate selected text.
+          - [▼] -> Favorites / Date & Time / Bill Split / Language / Updates.
+
+          Authors / Авторы: Google Antigravity & @zakiryan
+          ========================================================================
+          "@ | Set-Content -Path "$stage\README.txt" -Encoding UTF8
+
+          $zipName = "ZNumLock-Calculator-$tag-Portable-x64.zip"
+          $zipPath = Join-Path $PWD $zipName
+          if (Test-Path $zipPath) { Remove-Item $zipPath -Force }
+          Compress-Archive -Path "$stage\*" -DestinationPath $zipPath -CompressionLevel Optimal
+
+          $hash = (Get-FileHash -Path $zipPath -Algorithm SHA256).Hash.ToLowerInvariant()
+          "$hash  $zipName" | Set-Content -Path "SHA256SUMS.txt" -Encoding ASCII
+          Write-Host "Packaged $zipName ($((Get-Item $zipPath).Length) bytes)"
+          Write-Host "SHA-256: $hash"
+
+      - name: Upload Release Assets
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: |
+            ZNumLock-Calculator-${{ github.ref_name }}-Portable-x64.zip
+            SHA256SUMS.txt
+          generate_release_notes: true

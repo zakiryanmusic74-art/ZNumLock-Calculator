@@ -1,4 +1,4 @@
-# ZNumLock Calculator `v1.1.0`
+# ZNumLock Calculator `v1.2.0`
 
 **Language / Язык:** **English** | [Русский](README.md)
 
@@ -12,17 +12,28 @@
 
 This repository's file list contains **source code only**. The ready-to-run **`ZNumLockCalc.exe`** is inside the portable `.zip` archive on the **Releases** page (together with the formula libraries and skins):
 
-- **Direct download:** [ZNumLock-Calculator-v1.1.0-Portable-x64.zip](https://github.com/zakiryanmusic74-art/ZNumLock-Calculator/releases/download/v1.1.0/ZNumLock-Calculator-v1.1.0-Portable-x64.zip)
-- **Latest release page:** [Releases → Latest (`v1.1.0`)](https://github.com/zakiryanmusic74-art/ZNumLock-Calculator/releases/latest)
+- **Direct download:** [ZNumLock-Calculator-v1.2.0-Portable-x64.zip](https://github.com/zakiryanmusic74-art/ZNumLock-Calculator/releases/download/v1.2.0/ZNumLock-Calculator-v1.2.0-Portable-x64.zip)
+- **Checksums:** `SHA256SUMS.txt` alongside the release archive
+- **Latest release page:** [Releases → Latest (`v1.2.0`)](https://github.com/zakiryanmusic74-art/ZNumLock-Calculator/releases/latest)
 
 **How to run:**
-1. Download `ZNumLock-Calculator-v1.1.0-Portable-x64.zip`.
+1. Download `ZNumLock-Calculator-v1.2.0-Portable-x64.zip`.
 2. Extract the **entire archive** into any folder (keep `Functions/` and `Обложки/` next to `ZNumLockCalc.exe`).
 3. Run **`ZNumLockCalc.exe`**.
 
 ---
 
 ## Features
+
+### What's New in `v1.2.0`
+- **New App Icon (3D Dark Engineering `2B`)** — crisp multi-size icon (`16–256 px`) with clean edges on both light and dark backgrounds.
+- **Compact Mini Bar Mode** — single-line floating input bar (`[▼] → Compact Mini Bar` or global **`Ctrl + Alt + K`**) with live preview.
+- **Pinned Favorite Formulas (`.udf`)** — 2-row quick-access bar along the bottom of the calculator (`★` button + up to **10** chips, or 6 in Simple view), `★` / `☆` toggle and `⭐ [Favorites]` filter in the library, plus **`[▼] → ⭐ Favorites (.udf)`**.
+- **Date & Time Calculator** — date difference (days, weeks, Mon–Fri workdays), add/subtract days, and `HH:MM[:SS]` time arithmetic.
+- **Bill Split & Tip Calculator** — tip %, people count, round-up step (1 / 10 / 50 / 100), copy summary, and send share to calculator.
+- **Dark Mode Across All Dialogs & Title-Bar Toggle** — one-click theme button right next to **`M`** in the title bar (`Classic → Dark → Slate`); all dialogs follow dark themes via `DWM` + `UxTheme`.
+- **Enhanced About Dialog** — new icon, version badge, **GitHub**, **Check updates**, and **Copy sys info** buttons.
+- **CI/CD & Integrity:** GitHub Actions release workflow (`.github/workflows/release.yml`) for `v*` tags and **`SHA256SUMS.txt`**.
 
 ### Hotkeys, Languages & Windows Integration
 - **Auto-update via GitHub Releases:** silent daily background check (toggleable in Settings) + manual check via **`[▼] → Check for Updates...`**. One-click update downloads the `.zip`, verifies `SHA-256`, preserves `ZNumLockCalc.ini`, `history.txt`, `currency_cache.ini`, and `Functions/Пользовательские.udf`, replaces app files, and restarts.
@@ -35,7 +46,8 @@ This repository's file list contains **source code only**. The ready-to-run **`Z
 - **Auto-insert** results into the active app, **auto-copy (`Clip`)**, **smart NumPad decimal dot**, **always on top**, **100%–200% scaling**, and multi-monitor position recovery.
 - **Extra global shortcuts** (toggleable in Settings):
   - `Ctrl + Alt + V` — paste last answer (`ans`) without opening the window;
-  - `Ctrl + Alt + E` — evaluate highlighted expression in any app.
+  - `Ctrl + Alt + E` — evaluate highlighted expression in any app;
+  - `Ctrl + Alt + K` — toggle compact floating `Mini Bar`.
 
 ### 7 Interface Views
 1. **Engineering with History** (classic layout).
@@ -78,7 +90,7 @@ build.bat
 
 The standalone portable executable is built to `bin\ZNumLockCalc.exe`.
 
-For the ready-to-use package (`ZNumLockCalc.exe` + `Functions/` + `Обложки/`), download **[Releases (`v1.1.0`)](https://github.com/zakiryanmusic74-art/ZNumLock-Calculator/releases/latest)**.
+For the ready-to-use package (`ZNumLockCalc.exe` + `Functions/` + `Обложки/`) and `SHA256SUMS.txt`, download **[Releases (`v1.2.0`)](https://github.com/zakiryanmusic74-art/ZNumLock-Calculator/releases/latest)**.
 
 ---
 

@@ -1,4 +1,5 @@
 #include "SettingsDialog.h"
+#include "DialogTheme.h"
 #include "../core/I18n.h"
 #include "../platform/Autostart.h"
 #include "../resources/resource.h"
@@ -302,6 +303,9 @@ static LRESULT CALLBACK CaptureKeyboardProc(int nCode, WPARAM wParam, LPARAM lPa
 }
 
 static LRESULT CALLBACK SettingsWndProc(HWND hWnd, UINT msg, WPARAM wParam, LPARAM lParam) {
+    LRESULT colorRes = 0;
+    if (DialogTheme::HandleCtlColor(msg, wParam, lParam, colorRes)) return colorRes;
+
     switch (msg) {
         case WM_CREATE: {
             s_hDlgWnd = hWnd;
@@ -468,8 +472,8 @@ static LRESULT CALLBACK SettingsWndProc(HWND hWnd, UINT msg, WPARAM wParam, LPAR
                 WS_CHILD | WS_VISIBLE | BS_AUTOCHECKBOX, 575, 76, 260, 24, hWnd, (HMENU)IDC_CHECK_SEQUENTIAL, nullptr, nullptr);
             SendMessageW(s_hChkSequential, WM_SETFONT, (WPARAM)hFont, TRUE);
 
-            s_hChkExtraHotkeys = CreateWindowExW(0, L"BUTTON", I18n::Tr(L"Ctrl+Alt+V (ans) и Ctrl+Alt+E (расчёт)", L"Ctrl+Alt+V (ans) & Ctrl+Alt+E (calc)"),
-                WS_CHILD | WS_VISIBLE | BS_AUTOCHECKBOX, 575, 104, 260, 24, hWnd, (HMENU)IDC_CHECK_EXTRA_HOTKEYS, nullptr, nullptr);
+            s_hChkExtraHotkeys = CreateWindowExW(0, L"BUTTON", I18n::Tr(L"Ctrl+Alt+V/E/K (ans, расчёт, строка)", L"Ctrl+Alt+V/E/K (ans, calc, mini bar)"),
+                WS_CHILD | WS_VISIBLE | BS_AUTOCHECKBOX, 575, 104, 270, 24, hWnd, (HMENU)IDC_CHECK_EXTRA_HOTKEYS, nullptr, nullptr);
             SendMessageW(s_hChkExtraHotkeys, WM_SETFONT, (WPARAM)hFont, TRUE);
 
             createLabel(I18n::Tr(L"Прозрачность окна:", L"Window opacity:"), 575, 144, 175, 20);
@@ -647,7 +651,7 @@ static LRESULT CALLBACK SettingsWndProc(HWND hWnd, UINT msg, WPARAM wParam, LPAR
 
                 AddSettingsTooltip(hWnd, s_hChkAutostart, I18n::Tr(L"Добавляет калькулятор в автозагрузку текущего пользователя Windows (права администратора не требуются).", L"Adds calculator to current user Windows startup (no admin rights needed)."));
                 AddSettingsTooltip(hWnd, s_hChkSequential, I18n::Tr(L"Выкл (по умолчанию): инженерный порядок (2+2*2 = 6). Вкл: строго слева направо (2+2*2 = 8).", L"Off (default): math precedence (2+2*2 = 6). On: left-to-right (2+2*2 = 8)."));
-                AddSettingsTooltip(hWnd, s_hChkExtraHotkeys, I18n::Tr(L"Ctrl+Alt+V — вставить последний ответ без открытия окна. Ctrl+Alt+E — посчитать выделенный текст.", L"Ctrl+Alt+V pastes last answer directly. Ctrl+Alt+E evaluates selected text."));
+                AddSettingsTooltip(hWnd, s_hChkExtraHotkeys, I18n::Tr(L"Ctrl+Alt+V — вставить последний ответ без открытия окна. Ctrl+Alt+E — посчитать выделенный текст. Ctrl+Alt+K — открыть/скрыть компактную строку (Mini Bar).", L"Ctrl+Alt+V pastes last answer directly. Ctrl+Alt+E evaluates selected text. Ctrl+Alt+K toggles the floating Mini Bar."));
                 AddSettingsTooltip(hWnd, s_hSliderOpacity, I18n::Tr(L"Передвигайте ползунок, чтобы сделать окно калькулятора полупрозрачным (от 30% до 100%). Изменение видно сразу.", L"Drag to adjust window opacity (30%–100%) with live preview."));
                 AddSettingsTooltip(hWnd, s_hCmbVatRate, I18n::Tr(L"Выберите ставку НДС из списка или введите свою (например: 12, 16, 20, 15.5). Используется в меню «Excel / Docs / НДС».", L"Select or type a custom VAT/tax rate used in Excel/Docs/VAT commands."));
                 AddSettingsTooltip(hWnd, s_hCmbWordsCur, I18n::Tr(L"Валюта для команды «Копировать число прописью» в меню «Excel / Docs / НДС».", L"Currency used for \"Copy amount in words\"."));
@@ -657,6 +661,7 @@ static LRESULT CALLBACK SettingsWndProc(HWND hWnd, UINT msg, WPARAM wParam, LPAR
                 AddSettingsTooltip(hWnd, hBtnOk, I18n::Tr(L"Сохранить все настройки в ZNumLockCalc.ini и сразу применить их.", L"Save all settings to ZNumLockCalc.ini and apply immediately."));
                 AddSettingsTooltip(hWnd, hBtnCancel, I18n::Tr(L"Закрыть окно настроек без сохранения изменений.", L"Close settings without saving changes."));
             }
+            DialogTheme::ApplyWindowTheme(hWnd);
             return 0;
         }
 
@@ -849,6 +854,8 @@ bool SettingsDialog::Show(HWND hParent, Storage::Settings& settings, ApplyCallba
     s_result = false;
     s_capturingKey = false;
 
+    DialogTheme::SetTheme(settings.theme);
+
     HINSTANCE hInstance = GetModuleHandle(nullptr);
     HICON hIconBig = (HICON)LoadImageW(hInstance, MAKEINTRESOURCEW(IDI_APP_ICON), IMAGE_ICON, 32, 32, LR_DEFAULTCOLOR);
     HICON hIconSm = (HICON)LoadImageW(hInstance, MAKEINTRESOURCEW(IDI_APP_ICON), IMAGE_ICON, 16, 16, LR_DEFAULTCOLOR);
@@ -858,7 +865,7 @@ bool SettingsDialog::Show(HWND hParent, Storage::Settings& settings, ApplyCallba
     wc.hInstance = hInstance;
     wc.lpszClassName = L"ZNumLockSettingsWnd";
     wc.hCursor = LoadCursor(nullptr, IDC_ARROW);
-    wc.hbrBackground = (HBRUSH)(COLOR_BTNFACE + 1);
+    wc.hbrBackground = DialogTheme::BgBrush();
     wc.hIcon = hIconBig;
     wc.hIconSm = hIconSm;
     RegisterClassExW(&wc);

@@ -47,9 +47,13 @@ cl /utf-8 /std:c++20 /O2 /MT /EHsc /W3 /DUNICODE /D_UNICODE ^
    src\ui\NotepadDialog.cpp ^
    src\ui\CurrencyDialog.cpp ^
    src\ui\UpdateDialog.cpp ^
+   src\ui\DialogTheme.cpp ^
+   src\ui\AboutDialog.cpp ^
+   src\ui\DateTimeDialog.cpp ^
+   src\ui\SplitDialog.cpp ^
    src\ui\MainWindow.cpp ^
    /Fo"bin\\" /Fe"bin\ZNumLockCalc.exe" ^
-   /link bin\resource.res user32.lib gdi32.lib shell32.lib comctl32.lib shlwapi.lib comdlg32.lib advapi32.lib winhttp.lib bcrypt.lib /SUBSYSTEM:WINDOWS
+   /link bin\resource.res user32.lib gdi32.lib shell32.lib comctl32.lib shlwapi.lib comdlg32.lib advapi32.lib winhttp.lib bcrypt.lib dwmapi.lib uxtheme.lib /SUBSYSTEM:WINDOWS
 
 if %errorlevel% neq 0 (
     echo [ERROR] Compilation failed!

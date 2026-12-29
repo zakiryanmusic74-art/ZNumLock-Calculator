@@ -1,6 +1,7 @@
 #pragma once
 
 #include <string>
+#include <vector>
 #include <windows.h>
 
 namespace Storage {
@@ -63,6 +64,11 @@ public:
     bool checkUpdates = true;       // check GitHub Releases once per day
     int64_t lastUpdateCheck = 0;    // unix timestamp of last check
     std::wstring skippedUpdateVersion;
+    std::wstring favoriteFuncs = L"Skidka;AddVAT;ExtractVAT;LoanPmt;FuelPer100";
+
+    std::vector<std::wstring> GetFavoriteList() const;
+    bool IsFavoriteFunc(const std::wstring& name) const;
+    bool ToggleFavoriteFunc(const std::wstring& name); // returns true if now pinned
 
     int windowX = -1;
     int windowY = -1;
